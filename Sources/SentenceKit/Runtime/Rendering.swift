@@ -1,0 +1,128 @@
+extension Clause where Saturation == Complete {
+  /// Builds the sentence and its tree.
+  public func render() -> Rendering {
+    Linearizer.render(_resolve(in: GrammarEnvironment()))
+  }
+}
+
+/// A finished sentence: its text, its words, and which word affects which.
+public struct Rendering: Sendable, Hashable, Codable {
+  /// "She picked up the phone."
+  public let text: String
+  public let tokens: [Token]
+  /// The main verb, with everything that depends on it below.
+  public let tree: SyntaxNode
+
+  /// The node that a word belongs to. "picked" and "up" share one node.
+  public func node(containing token: Token) -> SyntaxNode? {
+    tree.first { $0.id == token.nodeID }
+  }
+
+  /// The node that `node` affects. `nil` for the main verb.
+  public func head(of node: SyntaxNode) -> SyntaxNode? {
+    tree.first { $0.children.contains { $0.id == node.id } }
+  }
+
+  /// The node that a word affects. `nil` for the main verb.
+  public func head(of token: Token) -> SyntaxNode? {
+    node(containing: token).flatMap(head(of:))
+  }
+}
+
+extension Rendering: CustomStringConvertible {
+  public var description: String { text }
+}
+
+/// One tappable piece of the sentence.
+public struct Token: Sendable, Hashable, Codable, Identifiable {
+  /// The position in `Rendering.tokens`.
+  public let id: Int
+  public let text: String
+  /// Offsets into `Rendering.text`, counted in characters.
+  public let range: Range<Int>
+  public let nodeID: SyntaxNode.ID
+}
+
+/// A word, and the words that affect it.
+public struct SyntaxNode: Sendable, Hashable, Codable, Identifiable {
+  public let id: Int
+  /// The words of this node only. Words with others between them are joined by "…": "picked … up".
+  public let text: String
+  /// Empty when the word isn't spoken, like the left-out relative pronoun in "the phone he left".
+  public let tokenIDs: [Token.ID]
+  /// How this node affects the node above it.
+  public let role: Role
+  /// For a relative pronoun: the noun that it stands for.
+  public let referentID: SyntaxNode.ID?
+  /// In the order of the sentence.
+  public let children: [SyntaxNode]
+
+  /// Searches this node and everything below it.
+  public func first(where predicate: (SyntaxNode) -> Bool) -> SyntaxNode? {
+    if predicate(self) { return self }
+    for child in children {
+      if let found = child.first(where: predicate) { return found }
+    }
+    return nil
+  }
+}
+
+public enum Role: String, Sendable, Hashable, Codable, CaseIterable {
+  case root
+  case subject
+  case object
+  case complement
+  case determiner
+  case adjective
+  case relativeClause
+  case prepositionalPhrase
+  case prepositionObject
+  case auxiliary
+  case negation
+  case frequency
+  case manner
+  case place
+  case time
+
+  /// A short Japanese note on what a word with this role does to `head`.
+  public func influence(on head: String) -> String {
+    switch self {
+    case .root: "文の中心"
+    case .subject: "\(head) の主語"
+    case .object: "\(head) の目的語"
+    case .complement: "\(head) の補語（主語を説明する）"
+    case .determiner: "\(head) を限定する"
+    case .adjective: "どんな \(head) か"
+    case .relativeClause: "どの \(head) かを説明する節"
+    case .prepositionalPhrase: "\(head) にかかる前置詞句"
+    case .prepositionObject: "\(head) の目的語"
+    case .auxiliary: "\(head) を助けて、時制や疑問・否定を表す"
+    case .negation: "\(head) を打ち消す"
+    case .frequency: "どのくらいの頻度で \(head) か"
+    case .manner: "どのように \(head) か"
+    case .place: "どこで・どこへ \(head) か"
+    case .time: "いつ \(head) か"
+    }
+  }
+}
+
+extension SyntaxNode {
+  /// The tree as text, for logs and previews.
+  public var treeDescription: String {
+    var lines = ["\(text)  … \(Role.root.influence(on: ""))"]
+    appendChildren(to: &lines, indent: "", root: self)
+    return lines.joined(separator: "\n")
+  }
+
+  private func appendChildren(to lines: inout [String], indent: String, root: SyntaxNode) {
+    for (index, child) in children.enumerated() {
+      let isLast = index == children.count - 1
+      var note = child.role.influence(on: text)
+      if let referentID = child.referentID, let referent = root.first(where: { $0.id == referentID }) {
+        note += "（＝\(referent.text)）"
+      }
+      lines.append("\(indent)\(isLast ? "└─ " : "├─ ")\(child.text)  … \(note)")
+      child.appendChildren(to: &lines, indent: indent + (isLast ? "   " : "│  "), root: root)
+    }
+  }
+}
