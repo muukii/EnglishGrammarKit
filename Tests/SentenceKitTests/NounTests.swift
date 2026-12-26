@@ -4,50 +4,54 @@ import Testing
 @Suite struct NounTests {
 
   /// Renders a noun as an object, and returns only the noun.
-  private func object(_ nominal: some Nominal<some ArgumentForm, some ReferentKind>) -> String {
-    String(Like(subject: I(), object: nominal).render().text.dropFirst("I like ".count).dropLast())
+  private func object(_ phrase: some NounPhrase<some ArgumentForm, some GrammaticalNumber, some ReferentKind>) -> String {
+    String(Like(subject: I, object: phrase).render().text.dropFirst("I like ".count).dropLast())
   }
 
   @Test func articleFollowsTheNextWord() {
-    #expect(object(Phone().a()) == "a phone")
-    #expect(object(Phone().a().old()) == "an old phone")
-    #expect(object(Phone().old().a()) == "an old phone")
-    #expect(object(Apple().a()) == "an apple")
-    #expect(object(Apple().a().red()) == "a red apple")
-    #expect(object(Umbrella().a()) == "an umbrella")
-    #expect(object(University().a()) == "a university")
-    #expect(object(University().a().interesting()) == "an interesting university")
+    #expect(object(phone.a()) == "a phone")
+    #expect(object(phone.a().old()) == "an old phone")
+    #expect(object(phone.old().a()) == "an old phone")
+    #expect(object(apple.a()) == "an apple")
+    #expect(object(apple.a().red()) == "a red apple")
+    #expect(object(umbrella.a()) == "an umbrella")
+    #expect(object(university.a()) == "a university")
+    #expect(object(university.a().interesting()) == "an interesting university")
   }
 
   @Test func adjectiveOrder() {
-    #expect(object(Dog().a().black().old().beautiful().big()) == "a beautiful big old black dog")
+    #expect(object(dog.a().black().old().beautiful().big()) == "a beautiful big old black dog")
     // The same category keeps the written order.
-    #expect(object(Dog().the().interesting().good()) == "the interesting good dog")
+    #expect(object(dog.the().interesting().good()) == "the interesting good dog")
   }
 
   @Test func plurals() {
-    #expect(object(Phone().plural()) == "phones")
-    #expect(object(City().plural().the()) == "the cities")
-    #expect(object(Box().plural().my()) == "my boxes")
-    #expect(object(Child().plural().young()) == "young children")
-    #expect(object(Woman().plural().this()) == "these women")
-    #expect(object(Woman().this()) == "this woman")
+    #expect(object(phone.plural()) == "phones")
+    #expect(object(city.plural().the()) == "the cities")
+    #expect(object(box.plural().my()) == "my boxes")
+    #expect(object(child.plural().young()) == "young children")
+    #expect(object(woman.plural().these()) == "these women")
+    #expect(object(woman.this()) == "this woman")
+    #expect(object(phone.plural().many()) == "many phones")
+    #expect(object(phone.every().old()) == "every old phone")
   }
 
   @Test func pluralStaysOnItsNoun() {
-    #expect(object(Phone().on(Table().the()).plural()) == "phones on the table")
-    #expect(object(Phone().on(Table().the().in(Room().my())).plural().the()) == "the phones on the table in my room")
+    #expect(object(phone.on(table.the()).plural()) == "phones on the table")
+    #expect(object(phone.on(table.the().in(room.my())).plural().the()) == "the phones on the table in my room")
   }
 
   @Test func uncountable() {
-    #expect(object(Coffee()) == "coffee")
-    #expect(object(Coffee().good()) == "good coffee")
-    #expect(object(English()) == "English")
+    #expect(object(coffee) == "coffee")
+    #expect(object(coffee.good()) == "good coffee")
+    #expect(object(English) == "English")
+    #expect(object(water.this()) == "this water")
+    #expect(object(water.much()) == "much water")
   }
 
   @Test func pronounCase() {
-    #expect(Like(subject: She(), object: He()).render().text == "She likes him.")
-    #expect(Like(subject: They(), object: I()).render().text == "They like me.")
-    #expect(Give(subject: I(), object: Book().the()).to(They()).tense(.past).render().text == "I gave the book to them.")
+    #expect(Like(subject: she, object: he).render().text == "She likes him.")
+    #expect(Like(subject: they, object: I).render().text == "They like me.")
+    #expect(Give(subject: I, object: book.the()).to(they).tense(.past).render().text == "I gave the book to them.")
   }
 }

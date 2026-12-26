@@ -27,7 +27,7 @@ struct Linearizer {
 
   private var pieces: [Piece] = []
 
-  static func render(_ clause: ResolvedClause) -> Rendering {
+  static func render(_ clause: _ResolvedClause) -> Rendering {
     var linearizer = Linearizer()
     let root = Node(.root)
     linearizer.speak(clause, as: root, front: nil)
@@ -66,7 +66,7 @@ struct Linearizer {
   // MARK: - Clauses
 
   /// - Parameter front: The relative pronoun at the front of the clause. It is handed to whatever has the gap.
-  private mutating func speak(_ clause: ResolvedClause, as verb: Node, front: Node?) {
+  private mutating func speak(_ clause: _ResolvedClause, as verb: Node, front: Node?) {
     var front = front
     if case .question(let word) = clause.mood {
       let node = Node(.object)
@@ -104,14 +104,19 @@ struct Linearizer {
     // "picked up the phone", but "picked it up"
     let particleFollowsObject = clause.object?.isPronoun ?? false
     if let particle = clause.verb.particle, !particleFollowsObject { speak(particle, as: verb) }
+    if let object = clause.indirectObject { speak(object, .indirectObject, under: verb, front: front) }
     if let object = clause.object { speak(object, .object, under: verb, front: front) }
     if let particle = clause.verb.particle, particleFollowsObject { speak(particle, as: verb) }
 
+    let complementRole: Role = clause.object == nil ? .complement : .objectComplement
     switch clause.complement {
     case nil: break
-    case .adjective(let adjective): speak(adjective.word.text, .complement, under: verb)
-    case .nominal(let nominal): speak(nominal, .complement, under: verb, front: front)
-    case .place(let phrase): speak(phrase, .complement, under: verb, front: front)
+    case .adjective(let adjective): speak(adjective.word.text, complementRole, under: verb)
+    case .phrase(let phrase): speak(phrase, complementRole, under: verb, front: front)
+    case .place(let phrase): speak(phrase, .place, under: verb, front: front)
+    }
+    if let phrase = clause.prepositionalObject {
+      speak(phrase, .prepositionalPhrase, under: verb, front: front)
     }
 
     for case .mannerAfterObject(let adverb) in clause.adjuncts { speak(adverb, .manner, under: verb) }
@@ -127,26 +132,26 @@ struct Linearizer {
   }
 
   /// The word that moves in questions and carries "n't": a form of "be", or "do" where English needs it.
-  private mutating func speakOperator(of clause: ResolvedClause, isInverted: Bool, as verb: Node) {
+  private mutating func speakOperator(of clause: _ResolvedClause, isInverted: Bool, as verb: Node) {
     if clause.verb.isBe {
       speak(clause.finiteVerb, as: verb)
     } else if isInverted || clause.polarity != .affirmative {
-      speak(VerbLexeme.do.finite(clause.tense.base, clause.subject.agreement), .auxiliary, under: verb)
+      speak(VerbForms.do.finite(clause.tense.base, clause.subject.agreement), .auxiliary, under: verb)
     }
     if contractsNegation(clause) {
       speak("n't", .negation, under: verb, joinsPrevious: true)
     }
   }
 
-  private func contractsNegation(_ clause: ResolvedClause) -> Bool {
+  private func contractsNegation(_ clause: _ResolvedClause) -> Bool {
     // There is no contracted "am not".
     clause.polarity == .negative(.contracted) && clause.finiteVerb != "am"
   }
 
-  // MARK: - Nominals
+  // MARK: - Noun phrases
 
-  private mutating func speak(_ nominal: ResolvedNominal, _ role: Role, under parent: Node, front: Node?) {
-    guard case .word(let word) = nominal.head else {
+  private mutating func speak(_ phrase: _ResolvedNounPhrase, _ role: Role, under parent: Node, front: Node?) {
+    guard case .word(let word) = phrase.head else {
       // The word was already spoken at the front, or isn't spoken at all. Only its place in the tree is left.
       guard let front else { preconditionFailure("A gap outside of a relative clause or a question.") }
       front.role = role
@@ -158,18 +163,17 @@ struct Linearizer {
     let head = Node(role)
     parent.children.append(head)
 
-    if let determiner = nominal.determiner {
-      switch determiner.kind {
-      case .indefinite:
-        speak("a", .determiner, under: head)
-        pieces[pieces.count - 1].isIndefiniteArticle = true
-      case .fixed(let singular, let plural):
-        speak(nominal.agreement.number == .plural ? plural : singular, .determiner, under: head)
-      }
+    switch phrase.determiner {
+    case nil: break
+    case .indefinite:
+      speak("a", .determiner, under: head)
+      pieces[pieces.count - 1].isIndefiniteArticle = true
+    case .word(let word):
+      speak(word, .determiner, under: head)
     }
 
     // `sorted(by:)` isn't documented to be stable, so the written order is part of the key.
-    let adjectives = nominal.adjectives.enumerated().sorted {
+    let adjectives = phrase.adjectives.enumerated().sorted {
       ($0.element.category.rawValue, $0.offset) < ($1.element.category.rawValue, $1.offset)
     }
     for (_, adjective) in adjectives {
@@ -178,11 +182,11 @@ struct Linearizer {
 
     speak(word.text, as: head, sound: word.sound)
 
-    for phrase in nominal.prepositionalPhrases {
+    for phrase in phrase.prepositionalPhrases {
       speak(phrase, .prepositionalPhrase, under: head, front: nil)
     }
 
-    for relative in nominal.relativeClauses {
+    for relative in phrase.relativeClauses {
       let verb = Node(.relativeClause)
       head.children.append(verb)
       let pronoun = Node(.object)

@@ -1,7 +1,7 @@
 extension Clause where Saturation == Complete {
   /// Builds the sentence and its tree.
   public func render() -> Rendering {
-    Linearizer.render(_resolve(in: GrammarEnvironment()))
+    Linearizer.render(_resolve(in: _GrammarEnvironment()))
   }
 }
 
@@ -70,8 +70,10 @@ public struct SyntaxNode: Sendable, Hashable, Codable, Identifiable {
 public enum Role: String, Sendable, Hashable, Codable, CaseIterable {
   case root
   case subject
+  case indirectObject
   case object
   case complement
+  case objectComplement
   case determiner
   case adjective
   case relativeClause
@@ -89,8 +91,10 @@ public enum Role: String, Sendable, Hashable, Codable, CaseIterable {
     switch self {
     case .root: "文の中心"
     case .subject: "\(head) の主語"
+    case .indirectObject: "\(head) の間接目的語（受け手）"
     case .object: "\(head) の目的語"
     case .complement: "\(head) の補語（主語を説明する）"
+    case .objectComplement: "\(head) の補語（目的語を説明する）"
     case .determiner: "\(head) を限定する"
     case .adjective: "どんな \(head) か"
     case .relativeClause: "どの \(head) かを説明する節"
