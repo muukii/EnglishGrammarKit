@@ -8,6 +8,7 @@
 /// | 第2文型 SVC | ``LinkingVerb`` | `subject:complement:` |
 /// | 第3文型 SVO | ``TransitiveVerb`` | `subject:object:` |
 /// | 第4文型 SVOO | ``DitransitiveVerb`` | `subject:indirectObject:directObject:` |
+/// | 第4文型を第3文型に | ``GiveTypeVerb`` | `subject:object:to:` |
 /// | 第5文型 SVOC | ``ComplexTransitiveVerb`` | `subject:object:complement:` |
 /// | 前置詞で相手を取る | ``PrepositionalVerb`` | `subject:to:` / `for:` / `at:` |
 /// | 場所も必要 | ``PlacementVerb`` | `subject:object:place:` |
@@ -207,6 +208,29 @@ extension VerbClause where Head: DitransitiveVerb {
   }
 }
 
+// MARK: - 第4文型を第3文型に書き換えた形
+
+extension VerbClause where Head: GiveTypeVerb {
+  /// She gave a book to him.
+  public init<S: NounPhrase, O: NounPhrase, R: NounPhrase>(subject: S, object: O, to recipient: R)
+  where S.Form: ArgumentForm, O.Form: ArgumentForm, R.Form: ArgumentForm, Saturation == Complete {
+    self.init(
+      subject: .phrase(subject), object: .phrase(object), prepositionalObject: (.to, .phrase(recipient)))
+  }
+  public init<A: Antecedent, O: NounPhrase, R: NounPhrase>(subject: Gap<A>, object: O, to recipient: R)
+  where O.Form: ArgumentForm, R.Form: ArgumentForm, Saturation == MissingSubject<A> {
+    self.init(subject: .gap, object: .phrase(object), prepositionalObject: (.to, .phrase(recipient)))
+  }
+  public init<S: NounPhrase, A: Antecedent, R: NounPhrase>(subject: S, object: Gap<A>, to recipient: R)
+  where S.Form: ArgumentForm, R.Form: ArgumentForm, Saturation == MissingObject<A> {
+    self.init(subject: .phrase(subject), object: .gap, prepositionalObject: (.to, .phrase(recipient)))
+  }
+  public init<S: NounPhrase, O: NounPhrase, A: Antecedent>(subject: S, object: O, to recipient: Gap<A>)
+  where S.Form: ArgumentForm, O.Form: ArgumentForm, Saturation == MissingObject<A> {
+    self.init(subject: .phrase(subject), object: .phrase(object), prepositionalObject: (.to, .gap))
+  }
+}
+
 // MARK: - 第5文型 SVOC
 
 extension VerbClause where Head: ComplexTransitiveVerb {
@@ -250,11 +274,27 @@ extension VerbClause where Head: ComplexTransitiveVerb {
       subject: .phrase(subject), object: .phrase(object), complement: .phrase(.phrase(complement)))
   }
   public init<A: Antecedent, O: NounPhrase, C: NounPhrase>(subject: Gap<A>, object: O, complement: C)
-  where O.Form: ArgumentForm, C.Form: ArgumentForm, O.Number == C.Number, Saturation == MissingSubject<A> {
+  where
+    O.Form: ArgumentForm, C.Form: ArgumentForm, C.Referent == Person, O.Number == C.Number, Saturation == MissingSubject<A>
+  {
     self.init(subject: .gap, object: .phrase(object), complement: .phrase(.phrase(complement)))
   }
   public init<S: NounPhrase, A: Antecedent, C: NounPhrase>(subject: S, object: Gap<A>, complement: C)
-  where S.Form: ArgumentForm, C.Form: ArgumentForm, A.Number == C.Number, Saturation == MissingObject<A> {
+  where
+    S.Form: ArgumentForm, C.Form: ArgumentForm, C.Referent == Person, A.Number == C.Number, Saturation == MissingObject<A>
+  {
+    self.init(subject: .phrase(subject), object: .gap, complement: .phrase(.phrase(complement)))
+  }
+  public init<A: Antecedent, O: NounPhrase, C: NounPhrase>(subject: Gap<A>, object: O, complement: C)
+  where
+    O.Form: ArgumentForm, C.Form: ArgumentForm, C.Referent == Thing, Saturation == MissingSubject<A>
+  {
+    self.init(subject: .gap, object: .phrase(object), complement: .phrase(.phrase(complement)))
+  }
+  public init<S: NounPhrase, A: Antecedent, C: NounPhrase>(subject: S, object: Gap<A>, complement: C)
+  where
+    S.Form: ArgumentForm, C.Form: ArgumentForm, C.Referent == Thing, Saturation == MissingObject<A>
+  {
     self.init(subject: .phrase(subject), object: .gap, complement: .phrase(.phrase(complement)))
   }
 }

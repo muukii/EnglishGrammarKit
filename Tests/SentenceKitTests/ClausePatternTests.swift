@@ -25,7 +25,7 @@ import Testing
   }
 
   @Test func theOtherWayToGive() {
-    #expect(Give(subject: she, object: it).to(he).tense(.past).render().text == "She gave it to him.")
+    #expect(Give(subject: she, object: it, to: he).tense(.past).render().text == "She gave it to him.")
     #expect(Buy(subject: she, object: it).for(he).tense(.past).render().text == "She bought it for him.")
   }
 
@@ -44,6 +44,19 @@ import Testing
     #expect(Make(subject: she, object: they, complement: team.a()).tense(.past).render().text == "She made them a team.")
   }
 
+  /// A gap elsewhere in the clause changes nothing about its complement.
+  @Test func complementsNextToAGap() {
+    #expect(
+      See(subject: I, object: teacher.the().who { Make(subject: $0, object: they, complement: team.a()) })
+        .tense(.past).render().text == "I saw the teacher who made them a team.")
+    #expect(
+      See(subject: I, object: student.plural().the().that { Make(subject: she, object: $0, complement: team.a()) })
+        .tense(.past).render().text == "I saw the students that she made a team.")
+    #expect(
+      See(subject: I, object: man.the().that { Make(subject: she, object: $0, complement: teacher.a()) })
+        .tense(.past).render().text == "I saw the man that she made a teacher.")
+  }
+
   @Test func predicateOnlyAdjectives() {
     #expect(Be(subject: child.the(), complement: .asleep).render().text == "The child is asleep.")
     #expect(Look(subject: she, complement: .afraid).render().text == "She looks afraid.")
@@ -57,6 +70,18 @@ import Testing
     #expect(
       Like(subject: I, object: music.the().that { Listen(subject: she, to: $0) }).render().text
         == "I like the music that she listens to.")
+  }
+
+  @Test func recipients() {
+    #expect(Write(subject: she, to: he).tense(.past).render().text == "She wrote to him.")
+    #expect(Write(subject: she, object: letter.a(), to: he).tense(.past).render().text == "She wrote a letter to him.")
+    #expect(Who { Give(subject: she, object: book.the(), to: $0) }.tense(.past).render().text == "Who did she give the book to?")
+    #expect(What { Give(subject: she, object: $0, to: he) }.tense(.past).render().text == "What did she give to him?")
+  }
+
+  @Test func directions() {
+    #expect(Arrive(subject: she).place(.home).tense(.past).render().text == "She arrived home.")
+    #expect(Arrive(subject: she).at(school.the()).tense(.past).render().text == "She arrived at the school.")
   }
 
   @Test func places() {

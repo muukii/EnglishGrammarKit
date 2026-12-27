@@ -91,7 +91,7 @@ extension Clause {
 }
 
 extension Clause where Head: TakesTo {
-  /// 行き先か受け手: went to the city / gave a book to him
+  /// 行き先か話し相手: went to the city / talked to him
   public func to<N: NounPhrase>(_ object: N) -> some Clause<Head, Saturation>
   where N.Form: ArgumentForm { prepositional(.to, object) }
 

@@ -18,7 +18,7 @@ public typealias Come<S: Saturation> = VerbClause<ComeVerb, S>
 public enum SleepVerb: IntransitiveVerb { public static let forms = VerbForms("sleep", past: "slept") }
 public typealias Sleep<S: Saturation> = VerbClause<SleepVerb, S>
 
-public enum ArriveVerb: IntransitiveVerb { public static let forms = VerbForms("arrive") }
+public enum ArriveVerb: IntransitiveVerb, TakesDirectionAdverb { public static let forms = VerbForms("arrive") }
 public typealias Arrive<S: Saturation> = VerbClause<ArriveVerb, S>
 
 public enum WorkVerb: IntransitiveVerb { public static let forms = VerbForms("work") }
@@ -100,10 +100,16 @@ public typealias Study<S: Saturation> = VerbClause<StudyVerb, S>
 public enum GiveVerb: GiveTypeVerb { public static let forms = VerbForms("give", past: "gave") }
 public typealias Give<S: Saturation> = VerbClause<GiveVerb, S>
 
-public enum ReadVerb: IntransitiveVerb, GiveTypeVerb { public static let forms = VerbForms("read", past: "read") }
+public enum ReadVerb: IntransitiveVerb, GiveTypeVerb, PrepositionalVerb {
+  public typealias Preposition = To
+  public static let forms = VerbForms("read", past: "read")
+}
 public typealias Read<S: Saturation> = VerbClause<ReadVerb, S>
 
-public enum WriteVerb: IntransitiveVerb, GiveTypeVerb { public static let forms = VerbForms("write", past: "wrote") }
+public enum WriteVerb: IntransitiveVerb, GiveTypeVerb, PrepositionalVerb {
+  public typealias Preposition = To
+  public static let forms = VerbForms("write", past: "wrote")
+}
 public typealias Write<S: Saturation> = VerbClause<WriteVerb, S>
 
 public enum BuyVerb: BuyTypeVerb { public static let forms = VerbForms("buy", past: "bought") }

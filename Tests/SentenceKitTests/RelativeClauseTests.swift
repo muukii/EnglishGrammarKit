@@ -132,7 +132,7 @@ import Testing
 
   @Test func insideAQuestion() {
     let sentence = What { what in
-      Give(subject: he, object: what).to(friend.the().who { Come(subject: $0) })
+      Give(subject: he, object: what, to: friend.the().who { Come(subject: $0) })
     }
     .tense(.past)
     #expect(sentence.render().text == "What did he give to the friend who came?")

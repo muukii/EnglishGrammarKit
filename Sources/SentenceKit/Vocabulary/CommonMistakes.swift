@@ -62,6 +62,17 @@ extension BuyVerb: TakesTo {}
 @available(*, unavailable, message: "make の受け手は to ではなく for で表します: make coffee for him")
 extension MakeVerb: TakesTo {}
 
+// MARK: - 受け手を modifier で足してしまう
+
+@available(*, unavailable, message: "受け手は引数の to: に書きます: Give(subject: she, object: it, to: he)")
+extension GiveVerb: TakesTo {}
+
+@available(*, unavailable, message: "受け手は引数の to: に書きます: Read(subject: she, object: it, to: he)")
+extension ReadVerb: TakesTo {}
+
+@available(*, unavailable, message: "受け手は引数の to: に書きます: Write(subject: she, object: it, to: he)")
+extension WriteVerb: TakesTo {}
+
 // MARK: - about を付けてしまう
 
 @available(*, unavailable, message: "discuss は他動詞です。about は要りません: discuss the movie")
@@ -87,6 +98,6 @@ extension PresentTime {
 
 extension PlaceAdverb {
   // DirectionAdverb にもあるので、移動の動詞ではそちらが選ばれます。
-  @available(*, unavailable, message: "home は go や come と一緒に使います。ほかの動詞では at home とします")
+  @available(*, unavailable, message: "home は go / come / arrive などと一緒に使います。ほかの動詞では at home とします")
   public static var home: PlaceAdverb { fatalError() }
 }

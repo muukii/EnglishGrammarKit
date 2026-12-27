@@ -138,6 +138,7 @@ import Testing
     #expect(Who { PickUp(subject: $0, object: it) }.negative().render().text == "Who does not pick it up?")
     #expect(Who { Go(subject: she).with($0) }.tense(.past).render().text == "Who did she go with?")
     #expect(What { Be(subject: $0, complement: .on(table.the())) }.render().text == "What is on the table?")
+    #expect(What { Talk(subject: she).about($0) }.render().text == "What does she talk about?")
     #expect(What { Be(subject: it, complement: $0) }.render().text == "What is it?")
     #expect(What { Listen(subject: they, to: $0) }.render().text == "What do they listen to?")
     #expect(What { Read(subject: they, object: $0) }.render().text == "What do they read?")

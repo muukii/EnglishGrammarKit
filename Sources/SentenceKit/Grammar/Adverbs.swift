@@ -37,9 +37,9 @@ public struct PlaceAdverb: Sendable, Hashable {
   public init(_ text: String) { self.text = text }
 }
 
-/// 行き先を表す副詞。移動の動詞にだけ付き、to は要りません: home
+/// 行き先を表す副詞。移動や到着の動詞に付き、to は要りません: home
 ///
-/// - 正: `She went home.`
+/// - 正: `She went home.` / `She arrived home.`
 /// - 誤: `She went to home.` / `She studied home.`
 public struct DirectionAdverb: Sendable, Hashable {
   let text: String
@@ -71,7 +71,7 @@ extension Clause {
   }
 }
 
-extension Clause where Head: MotionVerb {
+extension Clause where Head: TakesDirectionAdverb {
   /// 行き先を表す副詞を付けます: went home
   public func place(_ adverb: DirectionAdverb) -> some Clause<Head, Saturation> {
     adjunct(.place(adverb.text))

@@ -69,8 +69,11 @@ public protocol ComplexTransitiveVerb: TransitiveVerb {}
 
 /// give 型の授与動詞。第3文型にすると、受け手は to で表します。
 ///
+/// 受け手は1人だけなので、2つの形のどちらかを選びます。
+///
 /// - 正: `She gave him a book.` = `She gave a book to him.`
-public protocol GiveTypeVerb: DitransitiveVerb, TakesTo {}
+/// - 誤: `She gave him a book to her.` → 受け手が2人いる
+public protocol GiveTypeVerb: DitransitiveVerb {}
 
 /// buy 型の授与動詞。第3文型にすると、受け手は for で表します。
 ///
@@ -82,11 +85,19 @@ public protocol BuyTypeVerb: DitransitiveVerb {}
 ///
 /// - 正: `She went to school.` / `She went home.`
 /// - 誤: `She studied home.` → studied at home
-public protocol MotionVerb: IntransitiveVerb, TakesTo {}
+public protocol MotionVerb: IntransitiveVerb, TakesTo, TakesDirectionAdverb {}
 
-/// 行き先や受け手を to で表せる動詞。
+/// home のような、行き先を表す副詞を取れる動詞。
 ///
-/// - 正: `She went to the city.` / `She gave it to him.`
+/// arrive は to を取りませんが、home は取れます。
+///
+/// - 正: `She went home.` / `She arrived home.`
+/// - 誤: `She studied home.` → studied at home
+public protocol TakesDirectionAdverb: Verb {}
+
+/// 行き先や話し相手を to で表せる動詞。
+///
+/// - 正: `She went to the city.` / `She talked to him.`
 /// - 誤: `She arrived to the city.` → arrived in the city
 public protocol TakesTo: Verb {}
 
@@ -96,7 +107,7 @@ public protocol TakesTo: Verb {}
 /// - 誤: `She discussed about the movie.` → discuss は他動詞
 public protocol TakesAbout: Verb {}
 
-/// 決まった前置詞で相手を表す動詞: listen to, wait for, look at
+/// 決まった前置詞で相手を表せる動詞: listen to, wait for, look at, write to
 ///
 /// 日本語の「〜を」につられて、前置詞を忘れやすい動詞です。
 ///

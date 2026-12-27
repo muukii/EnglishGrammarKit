@@ -92,18 +92,19 @@ extension Clause {
   }
 }
 
-struct WordQuestion<Content: Clause>: Clause {
+/// Turns a clause into a question. The result is finished, so it can't get a gap afterwards.
+struct QuestionClause<Content: Clause>: Clause {
   typealias Head = Content.Head
-  typealias Saturation = Complete
+  typealias Saturation = Question
 
-  let word: String
   let content: Content
+  let mood: Mood
 
   var body: Self { self }
 
   func _resolve(in environment: _GrammarEnvironment) -> _ResolvedClause {
     var environment = environment
-    environment.mood = .question(word: word)
+    environment.mood = mood
     environment.antecedent = .thirdSingular
     return content._resolve(in: environment)
   }

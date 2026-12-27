@@ -56,9 +56,10 @@
 |---|---|---|---|
 | listen to のように、相手の前に決まった前置詞が要る動詞がある | ``PrepositionalVerb`` | `Preposition/ListenWithoutTo`, `Preposition/WaitWithTo` | 12 |
 | arrive は at か in を取る | ``TakesTo`` | `Preposition/ArriveTo` | 13, 14 |
+| 受け手は、間接目的語か to のどちらか1つで表す | ``GiveTypeVerb`` | `ClausePattern/TwoRecipients` | 9 |
 | give 型は to、buy 型は for | ``GiveTypeVerb``, ``BuyTypeVerb`` | `Preposition/BuyTo` | 9 |
 | discuss に about は要らない | ``TakesAbout`` | `Preposition/DiscussAbout` | 15 |
-| go home に to は要らない。home だけで使えるのは移動の動詞 | ``MotionVerb``, ``DirectionAdverb`` | `Preposition/HomeWithoutMotion` | 13 |
+| go home に to は要らない。home だけで使えるのは移動や到着の動詞 | ``TakesDirectionAdverb``, ``DirectionAdverb`` | `Preposition/HomeWithoutMotion` | 13 |
 
 ### 5. 副詞と時制
 
@@ -84,6 +85,7 @@
 | 規則 | 型 | 弾かれる例 | 出典 |
 |---|---|---|---|
 | 関係代名詞の節は、疑問文の語順にならない | ``Complete`` | `Question/InsideRelativeClause` | |
+| 出来上がった疑問文から、あとで場所を空けない | ``Question`` | `Question/GapAfterQuestion` | |
 | what や who で尋ねるものは、文から抜ける | ``What``, ``Who`` | `Question/WhatFilledTwice` | |
 
 ### runtimeが自動で直すこと
@@ -205,6 +207,7 @@
 - ``BuyTypeVerb``
 - ``MotionVerb``
 - ``TakesTo``
+- ``TakesDirectionAdverb``
 - ``TakesAbout``
 - ``VerbPreposition``
 - ``PlacePhrase``
@@ -214,7 +217,9 @@
 - ``Clause``
 - ``VerbClause``
 - ``Saturation``
+- ``Sentence``
 - ``Complete``
+- ``Question``
 - ``Incomplete``
 
 ### 時制と否定

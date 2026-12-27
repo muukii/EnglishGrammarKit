@@ -1,4 +1,4 @@
-extension Clause where Saturation == Complete {
+extension Clause where Saturation: Sentence {
   /// Builds the sentence and its tree.
   public func render() -> Rendering {
     Linearizer.render(_resolve(in: _GrammarEnvironment()))

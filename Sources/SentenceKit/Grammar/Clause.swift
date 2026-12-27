@@ -28,13 +28,22 @@ extension Clause {
 
 /// 節に必要なものがそろっているか。
 ///
-/// 主語や目的語に ``Gap`` を渡すと、そこが空いた節になります。文になれるのは ``Complete`` だけです。
+/// 主語や目的語に ``Gap`` を渡すと、そこが空いた節になります。文になれるのは ``Sentence`` だけです。
 public protocol Saturation: Sendable {}
 
-/// すべてそろった節。1つの文になれます。
+/// 1つの文として言い切れる節。`render()` で英文にできます。
+public protocol Sentence: Saturation {}
+
+/// すべてそろった節。
 ///
 /// - 正: `He left the phone.`
-public enum Complete: Saturation {}
+public enum Complete: Sentence {}
+
+/// 疑問文になった節。もう出来上がっているので、あとから場所を空けたり、もう一度疑問文にしたりはできません。
+///
+/// - 正: `Does she talk about the movie?`
+/// - 誤: `What does she talk about?` を、Yes / No の疑問文から作る
+public enum Question: Sentence {}
 
 /// 1か所が空いた節。関係代名詞や疑問詞が、空いた場所の代わりをします。
 ///

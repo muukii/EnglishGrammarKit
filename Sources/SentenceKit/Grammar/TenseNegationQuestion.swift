@@ -68,8 +68,8 @@ extension Clause where Saturation == Complete {
   ///
   /// - 正: `Does she go?` / `Is she busy?`
   /// - 誤: `the phone that did he leave`
-  public func question() -> some Clause<Head, Complete> {
-    environment { $0.mood = .yesNoQuestion }
+  public func question() -> some Clause<Head, Question> {
+    QuestionClause(content: self, mood: .yesNoQuestion)
   }
 }
 
@@ -97,7 +97,9 @@ public struct What<Content: Clause>: Clause {
   @available(*, unavailable, message: "節に空いた場所がありません。What did she pick up it? のように、二重に書いていませんか")
   public init(_ content: (Gap<Something>) -> Content) where Content.Saturation == Complete { fatalError() }
 
-  public var body: some Clause<Content.Head, Complete> { WordQuestion(word: "what", content: content) }
+  public var body: some Clause<Content.Head, Question> {
+    QuestionClause(content: content, mood: .question(word: "what"))
+  }
 }
 
 /// who で尋ねる疑問文。
@@ -117,7 +119,9 @@ public struct Who<Content: Clause>: Clause {
   @available(*, unavailable, message: "節に空いた場所がありません。Who did she see him? のように、二重に書いていませんか")
   public init(_ content: (Gap<Someone>) -> Content) where Content.Saturation == Complete { fatalError() }
 
-  public var body: some Clause<Content.Head, Complete> { WordQuestion(word: "who", content: content) }
+  public var body: some Clause<Content.Head, Question> {
+    QuestionClause(content: content, mood: .question(word: "who"))
+  }
 }
 
 /// what が尋ねるもの。

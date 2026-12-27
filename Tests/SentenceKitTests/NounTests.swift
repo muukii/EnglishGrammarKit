@@ -52,6 +52,6 @@ import Testing
   @Test func pronounCase() {
     #expect(Like(subject: she, object: he).render().text == "She likes him.")
     #expect(Like(subject: they, object: I).render().text == "They like me.")
-    #expect(Give(subject: I, object: book.the()).to(they).tense(.past).render().text == "I gave the book to them.")
+    #expect(Give(subject: I, object: book.the(), to: they).tense(.past).render().text == "I gave the book to them.")
   }
 }
