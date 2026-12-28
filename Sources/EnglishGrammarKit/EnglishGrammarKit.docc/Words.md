@@ -79,7 +79,7 @@ She { Eat { A { Apple() } } }
 どの形容詞も補語になれます。名詞の前にも置けるのは ``AttributiveAdjective`` だけです。asleep や afraid は、名詞の前に置けません。
 
 ```swift
-The { Child() }.predicate(Be { Asleep() })
+The { Child() }.predicate { Be { Asleep() } }
 // → The child is asleep.
 ```
 

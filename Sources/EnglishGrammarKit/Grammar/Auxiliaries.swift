@@ -194,7 +194,7 @@ extension VerbHeaded where Polarity == Affirmative {
 // MARK: - 主語のない動詞句に、短縮形は付けられない
 
 extension VerbHeaded where Aspect == SimpleAspect, Saturation: LacksSubject {
-  @available(*, unavailable, message: "短縮形の 've や 's は主語に付きます。You().predicate(…) のあとに .perfect(.contracted) を書きます")
+  @available(*, unavailable, message: "短縮形の 've や 's は主語に付きます。You { … } のあとに .perfect(.contracted) を書きます")
   public func perfect(_: Contraction) -> Self { self }
 }
 

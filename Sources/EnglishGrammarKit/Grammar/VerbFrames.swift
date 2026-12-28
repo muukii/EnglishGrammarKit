@@ -40,7 +40,7 @@ public struct VerbFrame<Head: Verb, Pattern: SentencePattern, Saturation: LacksS
   }
 }
 
-@available(*, unavailable, message: "動詞句のままでは、主語や目的語になれません。Gerund(…) か ToInfinitive(…) にします")
+@available(*, unavailable, message: "動詞句のままでは、主語や目的語になれません。Gerund { … } か ToInfinitive { … } にします")
 extension VerbFrame: Nominal, _OrdinarySubject, SubjectPosition, _Argument where Saturation == Subjectless {
   public typealias Number = Singular
   public typealias Referent = Thing

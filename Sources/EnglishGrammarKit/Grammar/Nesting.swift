@@ -24,16 +24,13 @@ public typealias _NotNested = () -> Never
 
 // MARK: - 主語の中に、述語を書く
 
-/// A predicate that was checked against its subject. It makes the clause once the subject is there.
+/// A predicate that was checked against its subject.
 ///
-/// `Result` stands for the whole type of the clause. With its parts as separate parameters, Swift 6.0 can't type
+/// `Phrase` stands for the whole phrase. With its parts as separate parameters, Swift 6.0 can't type
 /// `x = She { Eat().perfect() }` when it knows the type of `x`.
-public struct _Predicated<Subject: SubjectPosition, Result>: Sendable {
-  let clause: @Sendable (Subject) -> Result
+public struct _Predicated<Subject: SubjectPosition, Phrase: VerbHeaded, State: Saturation>: Sendable {
+  let phrase: Phrase
 }
-
-public typealias _PredicatedBy<S: SubjectPosition, P: VerbHeaded, State: Saturation> =
-  _Predicated<S, PredicateClause<S, P, State>>
 
 /// The polarity and aspect of a predicate that doesn't compile.
 ///
@@ -45,13 +42,23 @@ public enum _Undecided: Polarity, Aspect {
 extension SubjectPosition {
   /// 述語を中に書いて、節にします。`.predicate(…)` と同じ型です。
   ///
-  /// 戻り値は ``SubjectPredicate`` です。
-  ///
   /// - 正: `She { Buy { A { Gift() } } }` → She buys a gift.
   /// - 誤: `Phone { Be { Old() } }` → 可算名詞の単数は、まだ主語になれない
-  public func callAsFunction<Result>(
-    @_PredicateBuilder _ predicate: () -> _Predicated<Self, Result>
-  ) -> Result { predicate().clause(self) }
+  public func callAsFunction<P: VerbHeaded, State: Saturation>(
+    @_PredicateBuilder _ predicate: () -> _Predicated<Self, P, State>
+  ) -> PredicateClause<Self, P, State> { joined(with: predicate().phrase) }
+
+  // The label `content` keeps this out of `.predicate(Be { … })`. Without it, the compiler tries both functions there
+  // and can't explain a mistake in a long sentence anymore.
+
+  /// 述語を中に書いて、節にします。主語が長いときの形です。
+  ///
+  /// `The { … }` のすぐ後ろには、Swiftの構文で `{ }` を続けられないので、間に `predicate` と書きます。
+  ///
+  /// - 正: `The { Phone().old() }.predicate { Be { Great() } }` → The old phone is great.
+  public func predicate<P: VerbHeaded, State: Saturation>(
+    @_PredicateBuilder content predicate: () -> _Predicated<Self, P, State>
+  ) -> PredicateClause<Self, P, State> { joined(with: predicate().phrase) }
 }
 
 extension _BareSingular {
@@ -59,49 +66,48 @@ extension _BareSingular {
   public func callAsFunction<P: VerbHeaded>(
     _ predicate: () -> P
   ) -> PredicateClause<FormalIt, P, P.Saturation.WithSubject> where P.Saturation: _PredicateState { fatalError() }
+  @available(*, unavailable, message: "可算名詞の単数には a / the / my などが必要です")
+  public func predicate<P: VerbHeaded>(
+    content predicate: () -> P
+  ) -> PredicateClause<FormalIt, P, P.Saturation.WithSubject> where P.Saturation: _PredicateState { fatalError() }
 }
 
 public typealias _NotPredicated<S: SubjectPosition> =
-  _Predicated<S, SubjectPredicate<UnstatedTense, S, _NoPhrase, _Undecided, _Undecided, Complete>>
-
-private func _predicated<S, P: VerbHeaded, State>(_ phrase: P) -> _PredicatedBy<S, P, State> {
-  let predicate = phrase._structure.predicate
-  return _Predicated { SubjectPredicate(finiteness: UnstatedTense(), subject: $0, predicate: predicate) }
-}
+  _Predicated<S, SubjectPredicate<Nonfinite, Unspoken, _NoPhrase, _Undecided, _Undecided, Subjectless>, Complete>
 
 @resultBuilder
 public enum _PredicateBuilder {
   @_disfavoredOverload
-  public static func buildBlock<S: Nominal, P: VerbHeaded>(_ phrase: P) -> _PredicatedBy<S, P, P.Saturation.WithSubject>
-  where P.Saturation: _PredicateState, P.Predicate._SubjectDemand == _AnySubject { _predicated(phrase) }
+  public static func buildBlock<S: Nominal, P: VerbHeaded>(_ phrase: P) -> _Predicated<S, P, P.Saturation.WithSubject>
+  where P.Saturation: _PredicateState, P.Predicate._SubjectDemand == _AnySubject { _Predicated(phrase: phrase) }
 
-  public static func buildBlock<S: Nominal, P: VerbHeaded>(_ phrase: P) -> _PredicatedBy<S, P, P.Saturation.WithSubject>
-  where S.Referent == Person, S.Number == Singular, P.Saturation: _PredicateState, P.Predicate._SubjectDemand: _FitsOnePerson { _predicated(phrase) }
+  public static func buildBlock<S: Nominal, P: VerbHeaded>(_ phrase: P) -> _Predicated<S, P, P.Saturation.WithSubject>
+  where S.Referent == Person, S.Number == Singular, P.Saturation: _PredicateState, P.Predicate._SubjectDemand: _FitsOnePerson { _Predicated(phrase: phrase) }
 
-  public static func buildBlock<A: Antecedent, P: VerbHeaded>(_ phrase: P) -> _PredicatedBy<Gap<A>, P, MissingSubject<A>>
-  where A.Referent == Person, A.Number == Singular, P.Saturation: _GapPredicateState, P.Predicate._SubjectDemand: _FitsOnePerson { _predicated(phrase) }
+  public static func buildBlock<A: Antecedent, P: VerbHeaded>(_ phrase: P) -> _Predicated<Gap<A>, P, MissingSubject<A>>
+  where A.Referent == Person, A.Number == Singular, P.Saturation: _GapPredicateState, P.Predicate._SubjectDemand: _FitsOnePerson { _Predicated(phrase: phrase) }
 
-  public static func buildBlock<S: Nominal, P: VerbHeaded>(_ phrase: P) -> _PredicatedBy<S, P, P.Saturation.WithSubject>
-  where S.Referent == Person, S.Number == Plural, P.Saturation: _PredicateState, P.Predicate._SubjectDemand: _FitsManyPeople { _predicated(phrase) }
+  public static func buildBlock<S: Nominal, P: VerbHeaded>(_ phrase: P) -> _Predicated<S, P, P.Saturation.WithSubject>
+  where S.Referent == Person, S.Number == Plural, P.Saturation: _PredicateState, P.Predicate._SubjectDemand: _FitsManyPeople { _Predicated(phrase: phrase) }
 
-  public static func buildBlock<A: Antecedent, P: VerbHeaded>(_ phrase: P) -> _PredicatedBy<Gap<A>, P, MissingSubject<A>>
-  where A.Referent == Person, A.Number == Plural, P.Saturation: _GapPredicateState, P.Predicate._SubjectDemand: _FitsManyPeople { _predicated(phrase) }
+  public static func buildBlock<A: Antecedent, P: VerbHeaded>(_ phrase: P) -> _Predicated<Gap<A>, P, MissingSubject<A>>
+  where A.Referent == Person, A.Number == Plural, P.Saturation: _GapPredicateState, P.Predicate._SubjectDemand: _FitsManyPeople { _Predicated(phrase: phrase) }
 
-  public static func buildBlock<S: Nominal, P: VerbHeaded>(_ phrase: P) -> _PredicatedBy<S, P, P.Saturation.WithSubject>
-  where S.Referent == Thing, P.Saturation: _PredicateState, P.Predicate._SubjectDemand: _FitsThing { _predicated(phrase) }
+  public static func buildBlock<S: Nominal, P: VerbHeaded>(_ phrase: P) -> _Predicated<S, P, P.Saturation.WithSubject>
+  where S.Referent == Thing, P.Saturation: _PredicateState, P.Predicate._SubjectDemand: _FitsThing { _Predicated(phrase: phrase) }
 
-  public static func buildBlock<A: Antecedent, P: VerbHeaded>(_ phrase: P) -> _PredicatedBy<Gap<A>, P, MissingSubject<A>>
-  where A.Referent == Thing, P.Saturation: _GapPredicateState, P.Predicate._SubjectDemand: _FitsThing { _predicated(phrase) }
+  public static func buildBlock<A: Antecedent, P: VerbHeaded>(_ phrase: P) -> _Predicated<Gap<A>, P, MissingSubject<A>>
+  where A.Referent == Thing, P.Saturation: _GapPredicateState, P.Predicate._SubjectDemand: _FitsThing { _Predicated(phrase: phrase) }
 
-  public static func buildBlock<P: VerbHeaded>(_ phrase: P) -> _PredicatedBy<FormalIt, P, Complete>
-  where P.Saturation: _PredicateState, P.Predicate._SubjectDemand: _FitsFormalIt { _predicated(phrase) }
+  public static func buildBlock<P: VerbHeaded>(_ phrase: P) -> _Predicated<FormalIt, P, Complete>
+  where P.Saturation: _PredicateState, P.Predicate._SubjectDemand: _FitsFormalIt { _Predicated(phrase: phrase) }
 
   @_disfavoredOverload
-  @available(*, unavailable, message: "主語の { } の中には、述語になる動詞句を書きます: She { Sleep() }")
+  @available(*, unavailable, message: "主語や .predicate の { } の中には、述語になる動詞句を書きます: She { Sleep() }")
   public static func buildBlock<S: SubjectPosition>() -> _NotPredicated<S> { fatalError() }
 
   @_disfavoredOverload
-  @available(*, unavailable, message: "主語の { } の中には、述語になる動詞句を書きます: She { Sleep() }")
+  @available(*, unavailable, message: "主語や .predicate の { } の中には、述語になる動詞句を書きます: She { Sleep() }")
   public static func buildBlock<S: SubjectPosition, X>(_ part: X) -> _NotPredicated<S> { fatalError() }
 
   @_disfavoredOverload

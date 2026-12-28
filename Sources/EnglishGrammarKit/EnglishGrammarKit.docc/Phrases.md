@@ -93,10 +93,10 @@ She { Like { Dog().plural().big() } }
 ``PrepositionalPhrase`` は、前置詞と目的語のまとまりです。名詞に付けると形容詞の働き、節に付けると副詞の働きをします。英文が同じでも、型は違います。
 
 ```swift
-I { See { The { Man() }.in(The { Room() }) } }
+I { See { The { Man() }.in { The { Room() } } } }
 // → I see the man in the room.
 
-I { See { The { Man() } } }.in(The { Room() })
+I { See { The { Man() } } }.in { The { Room() } }
 // → I see the man in the room.
 ```
 
@@ -105,14 +105,14 @@ I { See { The { Man() } } }.in(The { Room() })
 前置詞の後ろにも名詞句が要ります。
 
 ```swift
-She { Go() }.to(City())
+She { Go() }.to { City() }
 // error: 可算名詞の単数には a / the / my などが必要です
 ```
 
 go to school のように、本来の目的で行く場所だけは、冠詞が要りません（``ActivityPlaceNoun``）。
 
 ```swift
-She { Go() }.to(School())
+She { Go() }.to { School() }
 // → She goes to school.
 ```
 

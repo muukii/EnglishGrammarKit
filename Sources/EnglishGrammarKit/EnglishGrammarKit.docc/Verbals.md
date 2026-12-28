@@ -82,13 +82,13 @@ She { Come() }
 
 ```swift
 She { Talk() }
-  .about(Gerund { Buy { Gift().plural() } })
+  .about { Gerund { Buy { Gift().plural() } } }
 // → She talks about buying gifts.
 ```
 
 ```swift
 She { Talk() }
-  .about(ToInfinitive { Buy { Gift().plural() } })
+  .about { ToInfinitive { Buy { Gift().plural() } } }
 // error: 前置詞の後ろに to 不定詞は置けません。動名詞にします
 ```
 

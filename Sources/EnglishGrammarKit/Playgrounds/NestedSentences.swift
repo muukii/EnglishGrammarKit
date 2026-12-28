@@ -12,7 +12,7 @@ internal import Playgrounds
       The { Phone().old() }.that { phone in
         He { Leave { phone } }
           .tense(Past())
-          .on(The { Table() })
+          .on { The { Table() } }
       }
     }
   }
@@ -26,7 +26,7 @@ internal import Playgrounds
 
 #Playground("Buying gifts can be stressful, but …") {
   let sentence = Gerund { Buy { Gift().plural() } }
-    .predicate(Be { Stressful() })
+    .predicate { Be { Stressful() } }
     .modal(Can())
     .but(
       FormalIt {

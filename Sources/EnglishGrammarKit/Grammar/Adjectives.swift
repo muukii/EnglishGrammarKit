@@ -58,7 +58,7 @@ extension ProperName: TakesAdjective {}
 @available(*, unavailable, message: "someone / something の前に形容詞は置けません。後ろに置きます: something good")
 extension Indefinite: TakesAdjective {}
 
-@available(*, unavailable, message: "形容詞は、that の節や to 不定詞より先に付けます: Phone().the().old().that { … }")
+@available(*, unavailable, message: "形容詞は、that の節や to 不定詞より先に付けます: The { Phone().old() }.that { … }")
 extension Described: TakesAdjective {}
 
 // MARK: - 形容詞

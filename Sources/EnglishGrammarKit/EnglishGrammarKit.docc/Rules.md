@@ -130,10 +130,12 @@
 
 | 規則 | 型 | 弾かれる例 | 出典 |
 |---|---|---|---|
-| 主語の中には、述語を1つだけ書く | ``SubjectPosition``, ``VerbPhrase`` | `Nesting/ObjectAsPredicate`, `Nesting/TwoPredicates`, `Nesting/TwoSubjects` | |
+| 主語の中には、述語を1つだけ書く | ``SubjectPosition``, ``VerbPhrase`` | `Nesting/ObjectAsPredicate`, `Nesting/ObjectAsLongPredicate`, `Nesting/TwoPredicates`, `Nesting/TwoSubjects`, `Nesting/SubjectInLongPredicate` | |
 | 動詞の中には、その動詞が必要とするものを書く。多くても2つ | ``SentencePattern`` | `Nesting/MissingObject`, `Nesting/ObjectOnIntransitive`, `Nesting/ThreeParts` | |
 | 名詞が2つ並んで、文型が決まらないときは、引数の名前で書き分ける | ``SVOO``, ``SVOC`` | `Nesting/AmbiguousNouns` | |
-| 可算名詞の単数は、`{ }` の中でも限定詞が要る | ``CountableNoun``, ``NounPhrase`` | `Nesting/SubjectNeedsDeterminer`, `Nesting/ObjectNeedsDeterminer`, `Nesting/SecondObjectNeedsDeterminer`, `Nesting/NounAfterPreposition`, `Nesting/DeepInLongSentence` | 1 |
+| 可算名詞の単数は、`{ }` の中でも限定詞が要る | ``CountableNoun``, ``NounPhrase`` | `Nesting/SubjectNeedsDeterminer`, `Nesting/LongSubjectNeedsDeterminer`, `Nesting/ObjectNeedsDeterminer`, `Nesting/SecondObjectNeedsDeterminer`, `Nesting/NounAfterPreposition`, `Nesting/PrepositionNeedsDeterminer`, `Nesting/DeepInLongSentence` | 1 |
+| 前置詞の中には、目的語になる名詞句か動名詞を書く | ``PrepositionObject`` | `Nesting/VerbAfterPreposition` | |
+| どの前置詞を取れるかは、ドットでも動詞で決まる | ``TakesTo`` | `Nesting/PrepositionOfVerb` | 13, 14 |
 | 限定詞の中に、限定詞は書かない | ``Determined`` | `Nesting/OneDeterminer` | 3 |
 | 時制は節に付ける。中の動詞句には付かない | ``Nonfinite`` | `Nesting/TenseInPredicate` | 21 |
 | 否定と完了形は、中と外を合わせて1つだけ | ``Affirmative``, ``SimpleAspect`` | `Nesting/NegativeInsideAndOutside`, `Nesting/PerfectInsideAndOutside` | |

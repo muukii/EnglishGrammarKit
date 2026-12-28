@@ -12,7 +12,7 @@ public protocol SubjectPosition: _Argument {
 /// A subject with a meaning of its own: anything but the formal "it".
 public protocol _OrdinarySubject: SubjectPosition {}
 extension Gap: _OrdinarySubject {}
-@available(*, unavailable, message: "形式主語の it には、本当の主語が必要です: FormalIt().predicate(Be(complement: Great(), to: …))")
+@available(*, unavailable, message: "形式主語の it には、本当の主語が必要です: FormalIt { Be { Great(); ToInfinitive { … } } }")
 extension FormalIt: _OrdinarySubject {}
 
 // MARK: - 述語が主語に求めること
@@ -53,11 +53,11 @@ extension _FormalSubject: _FitsThing {}
 
 public protocol _FitsFormalIt {}
 extension _FormalSubject: _FitsFormalIt {}
-@available(*, unavailable, message: "形式主語の it には、本当の主語が必要です: FormalIt().predicate(Be(complement: Great(), to: …))")
+@available(*, unavailable, message: "形式主語の it には、本当の主語が必要です: FormalIt { Be { Great(); ToInfinitive { … } } }")
 extension _AnySubject: _FitsFormalIt {}
-@available(*, unavailable, message: "形式主語の it には、本当の主語が必要です: FormalIt().predicate(Be(complement: Great(), to: …))")
+@available(*, unavailable, message: "形式主語の it には、本当の主語が必要です: FormalIt { Be { Great(); ToInfinitive { … } } }")
 extension _OnePerson: _FitsFormalIt {}
-@available(*, unavailable, message: "形式主語の it には、本当の主語が必要です: FormalIt().predicate(Be(complement: Great(), to: …))")
+@available(*, unavailable, message: "形式主語の it には、本当の主語が必要です: FormalIt { Be { Great(); ToInfinitive { … } } }")
 extension _ManyPeople: _FitsFormalIt {}
 
 // MARK: - 主語に述語を続ける
@@ -67,7 +67,7 @@ public typealias PredicateClause<Subject: SubjectPosition, P: VerbHeaded, State:
   SubjectPredicate<UnstatedTense, Subject, P.Predicate, P.Polarity, P.Aspect, State>
 
 extension SubjectPosition {
-  fileprivate func joined<P: VerbHeaded, State: Saturation>(with phrase: P) -> PredicateClause<Self, P, State> {
+  func joined<P: VerbHeaded, State: Saturation>(with phrase: P) -> PredicateClause<Self, P, State> {
     SubjectPredicate(finiteness: UnstatedTense(), subject: self, predicate: phrase._structure.predicate)
   }
 }

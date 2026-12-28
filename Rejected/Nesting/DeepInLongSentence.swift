@@ -5,7 +5,7 @@ import EnglishGrammarKit
 // The compiler has to find the reason before it gives up on a sentence of this length.
 let sentence =
   Gerund { Buy { Gift().plural() } }
-  .predicate(Be { Stressful() })
+  .predicate { Be { Stressful() } }
   .modal(Can())
   .but(
     FormalIt {
