@@ -4,6 +4,8 @@
 
 型の力で文法を完全に制御できるかを試す、実験的なプロジェクトです。型の名前の短さや、コンパイルの速さよりも、型で文法を守ることを優先します。
 
+文法書の形の説明は、[EnglishGrammarKitの本](https://muukii.github.io/EnglishGrammarKit/)で読めます。
+
 文の構造をSwiftUIのmodifierのように書くと、正しい英文と「どの単語がどこにかかるか」の木が出ます。文法に合わない文は、コンパイルできません。
 
 ```swift
@@ -251,6 +253,7 @@ sentence.node(containing: token)?.role       // .determiner
 swift test
 Scripts/check-rejected.sh   # 間違った文が、想定した理由で弾かれるか
 Scripts/check-book.sh       # 本とREADMEの例が、書いてあるとおりになるか
+Scripts/build-docs.sh _site # 本をWebページにする（mainに入ると、GitHub Pagesに公開される）
 ```
 
 Swift 6.0以降が必要です。Appleのプラットフォームでは、macOS 14かiOS 17以降で使えます。
