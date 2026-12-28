@@ -25,6 +25,8 @@
 ///
 /// 主語を渡せば節（``Clause``）、`subject:` を書かなければ動詞句（``VerbPhrase``）です。
 public struct VerbFrame<Head: Verb, Pattern: SentencePattern, Saturation: EnglishGrammarKit.Saturation>: _PrimitiveVerbHeaded {
+  public typealias Aspect = SimpleAspect
+  public typealias Polarity = Affirmative
   let pattern: Pattern
 
   init(_ pattern: Pattern) { self.pattern = pattern }

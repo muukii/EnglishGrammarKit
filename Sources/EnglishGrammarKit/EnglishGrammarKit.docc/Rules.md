@@ -70,6 +70,8 @@
 | 現在完了は、yesterday のような終わった時の語と使わない | ``PresentTime``, ``PerfectVerb`` | `Tense/PerfectWithYesterday` | 20 |
 | 時制を持てるのは、動詞のまとまりの先頭だけ。時制は1つの節に1回 | ``Finite``, ``TakesTense`` | `Tense/TenseTwice`, `Tense/TenseTwiceInQuestion` | 21 |
 | 助動詞の後ろは原形で、時制は付かない | ``Modal``, ``Finite`` | `Modal/TenseAfterModal`, `Modal/ModalAfterTense` | 21 |
+| 完了形は同じ動詞に1回だけ付ける | ``SimpleAspect``, ``PerfectAspect`` | `Modal/RepeatedPerfect`, `Modal/RepeatedPerfectAfterQuestion` | |
+| 否定は同じ動詞に1回だけ付ける | ``Affirmative``, ``Negative`` | `Modal/RepeatedNegative`, `Modal/RepeatedNegativeAfterQuestion` | |
 | 助動詞は2つ重ねられない | ``TakesModal`` | `Modal/TwoModals` | 21 |
 | to や -ing の中に助動詞は置けない | ``TakesModal`` | `Modal/InsideInfinitive` | 21 |
 
@@ -135,7 +137,6 @@
 ### 型にしていないこと
 
 - **意味:** She put the city on the phone. のような文も、文法が合えば通ります。
-- **2回書けるもの:** 否定と完了形は、2回付けてもコンパイルできます。英文では1回分になります。
 - **人どうし以外の数:** They are a team. や The problem is my friends. が正しいので、制限していません。
 - **まったく同じ名詞句の入れ子:** ``Gap`` が見分けるのは名詞句の型です。`Phone().the()` の節の中に、もう1つ `Phone().the()` の節を入れると、取り違えを見つけられないことがあります。
 - **気持ちの理由を表す to 不定詞:** I am happy to see you. は、いまは目的の形で書けます。英文は同じですが、木では「何のために」と出ます。

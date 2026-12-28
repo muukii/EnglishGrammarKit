@@ -175,4 +175,5 @@ public protocol CanStrandPreposition: Saturation {}
 
 extension Complete: CanStrandPreposition {}
 extension Subjectless: CanStrandPreposition {}
+extension SubjectlessPerfect: CanStrandPreposition {}
 extension Finite: CanStrandPreposition where Base: CanStrandPreposition {}

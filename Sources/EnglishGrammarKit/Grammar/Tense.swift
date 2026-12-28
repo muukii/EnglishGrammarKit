@@ -44,6 +44,8 @@ public struct Past<Time: PastTime>: Tense {
 /// // TensedVerb<VerbFrame<LeaveVerb, SV<She>, Complete>, Past<NoTime>>
 /// ```
 public struct TensedVerb<Content: VerbHeaded, T: Tense>: _PrimitiveVerbHeaded {
+  public typealias Aspect = Content.Aspect
+  public typealias Polarity = Content.Polarity
   public typealias Head = Content.Head
   public typealias Saturation = Finite<Content.Saturation>
 
