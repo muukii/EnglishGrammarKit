@@ -3,4 +3,4 @@
 import SentenceKit
 
 let sentence =
-  phone.plural().every()
+  Phone().plural().every()

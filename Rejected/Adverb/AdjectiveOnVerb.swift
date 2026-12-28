@@ -1,6 +1,6 @@
 // *She works good.
-// expect: 'good'
+// expect: good は形容詞です
 import SentenceKit
 
 let sentence =
-  Work(subject: she).manner(.good)
+  Work(subject: She()).manner(Good())

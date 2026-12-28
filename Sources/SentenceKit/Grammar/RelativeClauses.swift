@@ -26,8 +26,33 @@ extension MissingComplement: AllowsOmittedPronoun {}
 @available(*, unavailable, message: "主格の関係代名詞は省略できません: the man who left")
 extension MissingSubject: AllowsOmittedPronoun {}
 
-/// 関係代名詞を言わないことを表します。
-public enum OmittedPronoun: Sendable { case omitted }
+/// 関係代名詞。言わないこともあるので、``OmittedPronoun`` も入れています。
+public protocol RelativePronoun: Sendable {
+  static var _word: String? { get }
+}
+
+/// 関係代名詞の that。人にも物にも使えます。
+public enum RelativeThat: RelativePronoun { public static let _word: String? = "that" }
+/// 関係代名詞の who。人に使います。
+public enum RelativeWho: RelativePronoun { public static let _word: String? = "who" }
+/// 関係代名詞の which。物に使います。
+public enum RelativeWhich: RelativePronoun { public static let _word: String? = "which" }
+/// 言わない関係代名詞。
+public enum OmittedPronoun: RelativePronoun {
+  case omitted
+  public static let _word: String? = nil
+}
+
+/// 関係代名詞の節: the phone **that he left**
+public struct RelativeClause<Pronoun: RelativePronoun, Content: Clause>: NounModifier {
+  let content: Content
+
+  public func _attach(to phrase: inout _ResolvedNounPhrase, in environment: _GrammarEnvironment) {
+    let inner = environment.relativeClause(antecedent: phrase.agreement)
+    phrase.relativeClauses.append(
+      ResolvedRelativeClause(pronoun: Pronoun._word, clause: content._resolve(in: inner)))
+  }
+}
 
 // クロージャが受け取る Gap は、先行詞が抜けたあとの場所です。節の中でちょうど1回使います。
 // 付けられるのは、限定詞まで決まった名詞句だけです。
@@ -35,44 +60,32 @@ extension NounPhrase where Form: DescribableForm, Form: ArgumentForm {
 
   /// that で説明します。人にも物にも使えます。
   ///
-  /// - 正: `phone.the().that { Leave(subject: he, object: $0) }` → the phone that he left
-  /// - 誤: `phone.the().that { _ in Leave(subject: he, object: it) }` → the phone that he left it
-  public func that<C: Clause>(_ clause: (Gap<Self>) -> C) -> some NounPhrase<Form, Number, Referent>
+  /// - 正: `Phone().the().that { Leave(subject: He(), object: $0) }` → the phone that he left
+  /// - 誤: `Phone().the().that { _ in Leave(subject: He(), object: It()) }` → the phone that he left it
+  public func that<C: Clause>(_ clause: (Gap<Self>) -> C) -> ModifiedNoun<Self, RelativeClause<RelativeThat, C>>
   where C.Saturation: Incomplete, C.Saturation.Missing == Self {
-    relative(pronoun: "that", clause(Gap()))
+    modified(RelativeClause(content: clause(Gap())))
   }
 
   /// 関係代名詞を省略します: the phone he left
   public func that<C: Clause>(
     _: OmittedPronoun,
     _ clause: (Gap<Self>) -> C
-  ) -> some NounPhrase<Form, Number, Referent>
+  ) -> ModifiedNoun<Self, RelativeClause<OmittedPronoun, C>>
   where C.Saturation: AllowsOmittedPronoun, C.Saturation.Missing == Self {
-    relative(pronoun: nil, clause(Gap()))
+    modified(RelativeClause(content: clause(Gap())))
   }
 
   /// who で説明します: the man who left
-  public func who<C: Clause>(_ clause: (Gap<Self>) -> C) -> some NounPhrase<Form, Number, Referent>
+  public func who<C: Clause>(_ clause: (Gap<Self>) -> C) -> ModifiedNoun<Self, RelativeClause<RelativeWho, C>>
   where Referent: TakesWho, C.Saturation: Incomplete, C.Saturation.Missing == Self {
-    relative(pronoun: "who", clause(Gap()))
+    modified(RelativeClause(content: clause(Gap())))
   }
 
   /// which で説明します: the phone which he left
-  public func which<C: Clause>(_ clause: (Gap<Self>) -> C) -> some NounPhrase<Form, Number, Referent>
+  public func which<C: Clause>(_ clause: (Gap<Self>) -> C) -> ModifiedNoun<Self, RelativeClause<RelativeWhich, C>>
   where Referent: TakesWhich, C.Saturation: Incomplete, C.Saturation.Missing == Self {
-    relative(pronoun: "which", clause(Gap()))
-  }
-
-  private func relative(
-    pronoun: String?,
-    _ clause: some Clause
-  ) -> some NounPhrase<Form, Number, Referent> {
-    attaching(Form.self) { phrase, environment in
-      let inner = environment.relativeClause(antecedent: phrase.agreement)
-      phrase.relativeClauses.append(
-        ResolvedRelativeClause(pronoun: pronoun, clause: clause._resolve(in: inner))
-      )
-    }
+    modified(RelativeClause(content: clause(Gap())))
   }
 }
 
@@ -80,37 +93,37 @@ extension NounPhrase where Form: DescribableForm, Form: ArgumentForm {
 
 extension NounPhrase where Form: DescribableForm, Form: ArgumentForm {
   @available(*, unavailable, message: "節に空いた場所がありません。the phone that he left it のように、二重に書いていませんか")
-  public func that<C: Clause>(_ clause: (Gap<Self>) -> C) -> some NounPhrase<Form, Number, Referent>
-  where C.Saturation == Complete { self }
+  public func that<C: Clause>(_ clause: (Gap<Self>) -> C) -> Self
+  where C.Saturation: Statement { self }
 
   @available(*, unavailable, message: "節に空いた場所がありません。the phone he left it のように、二重に書いていませんか")
   public func that<C: Clause>(
     _: OmittedPronoun,
     _ clause: (Gap<Self>) -> C
-  ) -> some NounPhrase<Form, Number, Referent>
-  where C.Saturation == Complete { self }
+  ) -> Self
+  where C.Saturation: Statement { self }
 
   @available(*, unavailable, message: "節に空いた場所がありません。the man who she saw him のように、二重に書いていませんか")
-  public func who<C: Clause>(_ clause: (Gap<Self>) -> C) -> some NounPhrase<Form, Number, Referent>
-  where C.Saturation == Complete { self }
+  public func who<C: Clause>(_ clause: (Gap<Self>) -> C) -> Self
+  where C.Saturation: Statement { self }
 
   @available(*, unavailable, message: "節に空いた場所がありません。the phone which he left it のように、二重に書いていませんか")
-  public func which<C: Clause>(_ clause: (Gap<Self>) -> C) -> some NounPhrase<Form, Number, Referent>
-  where C.Saturation == Complete { self }
+  public func which<C: Clause>(_ clause: (Gap<Self>) -> C) -> Self
+  where C.Saturation: Statement { self }
 }
 
 // MARK: - 別の名詞の場所を使っている節
 
 extension NounPhrase where Form: DescribableForm, Form: ArgumentForm {
   @available(*, unavailable, message: "この節では、外側の名詞の空いた場所を使っています。すぐ前の名詞の場所を使います")
-  public func that<C: Clause>(_ clause: (Gap<Self>) -> C) -> some NounPhrase<Form, Number, Referent>
+  public func that<C: Clause>(_ clause: (Gap<Self>) -> C) -> Self
   where C.Saturation: Incomplete { self }
 
   @available(*, unavailable, message: "この節では、外側の名詞の空いた場所を使っています。すぐ前の名詞の場所を使います")
-  public func who<C: Clause>(_ clause: (Gap<Self>) -> C) -> some NounPhrase<Form, Number, Referent>
+  public func who<C: Clause>(_ clause: (Gap<Self>) -> C) -> Self
   where Referent: TakesWho, C.Saturation: Incomplete { self }
 
   @available(*, unavailable, message: "この節では、外側の名詞の空いた場所を使っています。すぐ前の名詞の場所を使います")
-  public func which<C: Clause>(_ clause: (Gap<Self>) -> C) -> some NounPhrase<Form, Number, Referent>
+  public func which<C: Clause>(_ clause: (Gap<Self>) -> C) -> Self
   where Referent: TakesWhich, C.Saturation: Incomplete { self }
 }

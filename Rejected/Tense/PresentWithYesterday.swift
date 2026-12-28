@@ -3,4 +3,4 @@
 import SentenceKit
 
 let sentence =
-  Go(subject: she).tense(.present(.yesterday))
+  Go(subject: She()).tense(Present(Yesterday()))

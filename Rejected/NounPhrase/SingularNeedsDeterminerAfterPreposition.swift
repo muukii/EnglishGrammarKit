@@ -3,4 +3,4 @@
 import SentenceKit
 
 let sentence =
-  Go(subject: she).to(city)
+  Go(subject: She()).to(City())

@@ -3,4 +3,4 @@
 import SentenceKit
 
 let sentence =
-  man.the().which { man in Leave(subject: man) }
+  Man().the().which { man in Leave(subject: man) }

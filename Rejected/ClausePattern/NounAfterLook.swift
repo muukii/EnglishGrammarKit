@@ -3,4 +3,4 @@
 import SentenceKit
 
 let sentence =
-  Look(subject: she, complement: teacher.a())
+  Look(subject: She(), complement: Teacher().a())

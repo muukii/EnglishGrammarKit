@@ -1,18 +1,71 @@
-// 人称代名詞の一覧。主格、目的格、動詞の形（am / is / are）の順に書いています。
+// 代名詞の一覧。主格、目的格、動詞の形（am / is / are）の順に書いています。
 
-public let I = Pronoun<Singular, Person>("I", "me", .firstSingular)
-public let you = Pronoun<Singular, Person>("you", "you", .plain)
-public let he = Pronoun<Singular, Person>("he", "him", .thirdSingular)
-public let she = Pronoun<Singular, Person>("she", "her", .thirdSingular)
-public let it = Pronoun<Singular, Thing>("it", "it", .thirdSingular)
-public let we = Pronoun<Plural, Person>("we", "us", .plain)
-public let they = Pronoun<Plural, Person>("they", "them", .plain)
+// MARK: - 人称代名詞
 
+public struct I: PersonalPronoun, PersonNoun {
+  public typealias Number = Singular
+  public static let forms = PronounForms("I", "me", .firstSingular)
+  public init() {}
+}
+public struct You: PersonalPronoun, PersonNoun {
+  public typealias Number = Singular
+  public static let forms = PronounForms("you", "you", .plain)
+  public init() {}
+}
+public struct He: PersonalPronoun, PersonNoun {
+  public typealias Number = Singular
+  public static let forms = PronounForms("he", "him", .thirdSingular)
+  public init() {}
+}
+public struct She: PersonalPronoun, PersonNoun {
+  public typealias Number = Singular
+  public static let forms = PronounForms("she", "her", .thirdSingular)
+  public init() {}
+}
+/// 「それ」。「〜することは…だ」の it は、形式主語の ``FormalIt`` です。
+public struct It: PersonalPronoun, ThingNoun {
+  public typealias Number = Singular
+  public static let forms = PronounForms("it", "it", .thirdSingular)
+  public init() {}
+}
+public struct We: PersonalPronoun, PersonNoun {
+  public typealias Number = Plural
+  public static let forms = PronounForms("we", "us", .plain)
+  public init() {}
+}
+public struct They: PersonalPronoun, PersonNoun {
+  public typealias Number = Plural
+  public static let forms = PronounForms("they", "them", .plain)
+  public init() {}
+}
 /// 複数の「あなたたち」。形は you と同じですが、補語は複数形です: You are teachers.
-public let youPlural = Pronoun<Plural, Person>("you", "you", .plain)
-
+public struct YouPlural: PersonalPronoun, PersonNoun {
+  public typealias Number = Plural
+  public static let forms = PronounForms("you", "you", .plain)
+  public init() {}
+}
 /// 1人を指す they。動詞は are のままで、補語は単数です: They are a teacher.
-public let theySingular = Pronoun<Singular, Person>("they", "them", .plain)
-
+public struct TheySingular: PersonalPronoun, PersonNoun {
+  public typealias Number = Singular
+  public static let forms = PronounForms("they", "them", .plain)
+  public init() {}
+}
 /// 物を指す they: They are phones.
-public let theyThings = Pronoun<Plural, Thing>("they", "them", .plain)
+public struct TheyThings: PersonalPronoun, ThingNoun {
+  public typealias Number = Plural
+  public static let forms = PronounForms("they", "them", .plain)
+  public init() {}
+}
+
+// MARK: - 不定代名詞
+
+/// だれか。「だれかの」は their、「その人を」は them（``TheySingular``）で受けます。
+public struct Someone: IndefinitePronoun, PersonNoun {
+  public static let word = Word("someone")
+  public init() {}
+}
+/// 何か。
+public struct Something: IndefinitePronoun, ThingNoun {
+  public static let word = Word("something")
+  public init() {}
+}

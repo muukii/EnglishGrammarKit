@@ -3,4 +3,4 @@
 import SentenceKit
 
 let sentence =
-  Buy(subject: she, object: phone)
+  Buy(subject: She(), object: Phone())

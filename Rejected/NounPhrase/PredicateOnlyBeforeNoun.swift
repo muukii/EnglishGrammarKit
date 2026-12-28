@@ -3,4 +3,4 @@
 import SentenceKit
 
 let sentence =
-  child.the().adjective(.asleep)
+  Child().the().adjective(Asleep())

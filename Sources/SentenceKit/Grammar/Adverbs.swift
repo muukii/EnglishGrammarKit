@@ -1,79 +1,126 @@
+// 副詞。単語は1語が1つの型で、準拠している protocol で置ける場所が決まります。
+//
+//     struct Loudly: MannerAdverb { static let text = "loudly" }
+
+/// 副詞。動詞を説明します。
+///
+/// - 正: `She worked quietly.`
+/// - 誤: `She worked quiet.`
+public protocol Adverb: ClauseModifier {
+  static var text: String { get }
+}
+
 /// 様子を表す副詞。動詞の前にも、文の終わりにも置けます: quickly, carefully
 ///
 /// - 正: `She quickly picked up the phone.` / `She picked up the phone quickly.`
 /// - 誤: `She picked up quickly the phone.` → 動詞と目的語の間には入らない
-public struct MannerAdverb: Sendable, Hashable {
-  /// 副詞を置く場所。
-  public enum Position: Sendable, Hashable { case beforeVerb, end }
+public protocol MannerAdverb: Adverb {}
 
-  let text: String
-  public init(_ text: String) { self.text = text }
+extension MannerAdverb {
+  public func _attach(to clause: inout _ResolvedClause, in environment: _GrammarEnvironment) {
+    clause.adjuncts.append(.mannerBeforeVerb(Self.text))
+  }
+}
+
+/// 文の終わりに置いた、様子を表す副詞: She picked up the phone **quickly**.
+public struct AtEnd<A: MannerAdverb>: ClauseModifier {
+  public func _attach(to clause: inout _ResolvedClause, in environment: _GrammarEnvironment) {
+    clause.adjuncts.append(.mannerAtEnd(A.text))
+  }
 }
 
 /// 動詞と目的語の後ろにだけ置ける、様子を表す副詞: hard, well
 ///
 /// - 正: `She worked hard.`
 /// - 誤: `She hard worked.`
-public struct FinalMannerAdverb: Sendable, Hashable {
-  let text: String
-  public init(_ text: String) { self.text = text }
+public protocol FinalMannerAdverb: Adverb {}
+
+extension FinalMannerAdverb {
+  public func _attach(to clause: inout _ResolvedClause, in environment: _GrammarEnvironment) {
+    clause.adjuncts.append(.mannerAfterObject(Self.text))
+  }
 }
 
-/// 頻度を表す副詞。一般動詞の前、be の後ろに入ります: always, often
+/// 頻度を表す副詞。一般動詞の前、be や助動詞の後ろに入ります: always, often
 ///
 /// - 正: `She always goes.` / `She is always busy.`
 /// - 誤: `She goes always.` / `She always is busy.`
-public struct FrequencyAdverb: Sendable, Hashable {
-  let text: String
-  public init(_ text: String) { self.text = text }
+public protocol FrequencyAdverb: Adverb {}
+
+extension FrequencyAdverb {
+  public func _attach(to clause: inout _ResolvedClause, in environment: _GrammarEnvironment) {
+    clause.adjuncts.append(.frequency(Self.text))
+  }
+}
+
+/// 「〜も」のように、文のどこかに焦点を当てる副詞: also
+///
+/// 頻度の副詞と同じく、一般動詞の前、be や助動詞の後ろに入ります。
+///
+/// - 正: `She also likes music.` / `It can also be great.`
+/// - 誤: `She likes also music.`
+public protocol FocusAdverb: Adverb {}
+
+extension FocusAdverb {
+  public func _attach(to clause: inout _ResolvedClause, in environment: _GrammarEnvironment) {
+    clause.adjuncts.append(.focus(Self.text))
+  }
+}
+
+/// What ``PlaceAdverb`` and ``DirectionAdverb`` share.
+public protocol _LocationAdverb: Adverb {}
+
+extension _LocationAdverb {
+  public func _attach(to clause: inout _ResolvedClause, in environment: _GrammarEnvironment) {
+    clause.adjuncts.append(.place(Self.text))
+  }
 }
 
 /// 場所を表す副詞。前置詞は要りません: here, there
 ///
 /// - 正: `She worked here.`
 /// - 誤: `She worked at here.`
-public struct PlaceAdverb: Sendable, Hashable {
-  let text: String
-  public init(_ text: String) { self.text = text }
-}
+public protocol PlaceAdverb: _LocationAdverb {}
 
 /// 行き先を表す副詞。移動や到着の動詞に付き、to は要りません: home
 ///
 /// - 正: `She went home.` / `She arrived home.`
 /// - 誤: `She went to home.` / `She studied home.`
-public struct DirectionAdverb: Sendable, Hashable {
-  let text: String
-  public init(_ text: String) { self.text = text }
-}
+public protocol DirectionAdverb: _LocationAdverb {}
+
+/// 様子を表す副詞を、動詞の前に置くことを表します。書かなければ、こちらになります。
+public enum BeforeVerb: Sendable { case beforeVerb }
+
+/// 様子を表す副詞を、文の終わりに置くことを表します。
+public enum SentenceEnd: Sendable { case end }
 
 extension Clause {
-  /// 様子を表す副詞を付けます。`at` で場所を選べます。
-  public func manner(
-    _ adverb: MannerAdverb,
-    at position: MannerAdverb.Position = .beforeVerb
-  ) -> some Clause<Head, Saturation> {
-    adjunct(position == .beforeVerb ? .mannerBeforeVerb(adverb.text) : .mannerAtEnd(adverb.text))
+  /// 様子を表す副詞を、動詞の前に置きます。
+  public func manner<A: MannerAdverb>(_ adverb: A) -> ModifiedClause<Self, A> { modified(adverb) }
+
+  public func manner<A: MannerAdverb>(_ adverb: A, at _: BeforeVerb) -> ModifiedClause<Self, A> {
+    modified(adverb)
+  }
+
+  /// 様子を表す副詞を、文の終わりに置きます。
+  public func manner<A: MannerAdverb>(_ adverb: A, at _: SentenceEnd) -> ModifiedClause<Self, AtEnd<A>> {
+    modified(AtEnd())
   }
 
   /// hard や well を付けます。動詞と目的語の後ろに入ります。
-  public func manner(_ adverb: FinalMannerAdverb) -> some Clause<Head, Saturation> {
-    adjunct(.mannerAfterObject(adverb.text))
-  }
+  public func manner<A: FinalMannerAdverb>(_ adverb: A) -> ModifiedClause<Self, A> { modified(adverb) }
 
   /// 頻度を表す副詞を付けます。
-  public func frequency(_ adverb: FrequencyAdverb) -> some Clause<Head, Saturation> {
-    adjunct(.frequency(adverb.text))
-  }
+  public func frequency<A: FrequencyAdverb>(_ adverb: A) -> ModifiedClause<Self, A> { modified(adverb) }
+
+  /// 焦点を当てる副詞を付けます: also
+  public func focus<A: FocusAdverb>(_ adverb: A) -> ModifiedClause<Self, A> { modified(adverb) }
 
   /// 場所を表す副詞を付けます。
-  public func place(_ adverb: PlaceAdverb) -> some Clause<Head, Saturation> {
-    adjunct(.place(adverb.text))
-  }
+  public func place<A: PlaceAdverb>(_ adverb: A) -> ModifiedClause<Self, A> { modified(adverb) }
 }
 
 extension Clause where Head: TakesDirectionAdverb {
   /// 行き先を表す副詞を付けます: went home
-  public func place(_ adverb: DirectionAdverb) -> some Clause<Head, Saturation> {
-    adjunct(.place(adverb.text))
-  }
+  public func place<A: DirectionAdverb>(_ adverb: A) -> ModifiedClause<Self, A> { modified(adverb) }
 }

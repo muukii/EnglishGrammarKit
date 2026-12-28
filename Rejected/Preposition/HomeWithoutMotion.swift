@@ -3,4 +3,4 @@
 import SentenceKit
 
 let sentence =
-  Study(subject: she).place(.home)
+  Study(subject: She()).place(Home())

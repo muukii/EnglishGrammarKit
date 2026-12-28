@@ -3,4 +3,4 @@
 import SentenceKit
 
 let sentence =
-  Sleep(subject: she, object: room.the())
+  Sleep(subject: She(), object: Room().the())

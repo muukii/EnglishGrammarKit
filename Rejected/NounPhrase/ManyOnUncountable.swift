@@ -3,4 +3,4 @@
 import SentenceKit
 
 let sentence =
-  water.many()
+  Water().many()
