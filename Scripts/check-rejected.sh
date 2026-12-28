@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
 # Checks that ungrammatical code doesn't compile, and that it fails for the expected reason.
-# Run `swift build` first.
+# Run `swift build` first. Pass --verbose to print the compiler's messages.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
 modules="$(swift build --show-bin-path)/Modules"
+results="$(mktemp -d)"
+trap 'rm -rf "$results"' EXIT
+
 typecheck() { swiftc -typecheck -swift-version 6 -I "$modules" "$1" 2>&1; }
 
 if ! output="$(typecheck Rejected/_Control.swift)"; then
@@ -13,22 +16,45 @@ if ! output="$(typecheck Rejected/_Control.swift)"; then
   exit 1
 fi
 
-failures=0
-count=0
-for file in Rejected/[!_]*.swift; do
-  count=$((count + 1))
+check() {
+  local file="$1" name expected output
+  name="${file#Rejected/}"
+  name="${name%.swift}"
   expected="$(sed -n 's|^// expect: ||p' "$file")"
   if output="$(typecheck "$file")"; then
-    echo "✘ $file compiled, but it shouldn't"
-    failures=$((failures + 1))
+    echo "✘ $name compiled, but it shouldn't"
+    return 1
   elif ! grep -E "error:|note: candidate" <<<"$output" | grep -qF -- "$expected"; then
-    echo "✘ $file failed, but the error doesn't mention \"$expected\""
+    echo "✘ $name failed, but the error doesn't mention \"$expected\""
     echo "$output"
-    failures=$((failures + 1))
-  else
-    echo "✔ $(basename "$file" .swift): $(grep -m1 -o 'error:.*' <<<"$output")"
+    return 1
   fi
-done
+  echo "✔ $name: $(sed -n 's|^// \*||p' "$file")"
+  [[ "$verbose" == 1 ]] && grep -m1 -o 'error:.*' <<<"$output" | sed 's/^/    /'
+  return 0
+}
+export -f check typecheck
+export modules
+verbose=0
+[[ "${1:-}" == "--verbose" ]] && verbose=1
+export verbose
+
+find Rejected -mindepth 2 -name '*.swift' | sort |
+  xargs -P "$(getconf _NPROCESSORS_ONLN)" -I{} bash -c 'check "$1" || echo "$1" >>"$2/failed"' _ {} "$results" |
+  tee "$results/log"
+
+count="$(grep -c '^[✔✘]' "$results/log")"
+failures=0
+[[ -f "$results/failed" ]] && failures="$(wc -l <"$results/failed" | tr -d ' ')"
+# Every example has to back a rule in the catalogue, and the other way round.
+catalogue="Sources/SentenceKit/SentenceKit.docc/SentenceKit.md"
+if ! difference="$(diff \
+  <(find Rejected -mindepth 2 -name '*.swift' | sed 's|^Rejected/||; s|\.swift$||' | sort) \
+  <(grep -oE '`[A-Z][A-Za-z]+/[A-Za-z]+`' "$catalogue" | tr -d '`' | sort -u))"; then
+  echo "✘ The examples and the catalogue don't match:"
+  echo "$difference"
+  failures=$((failures + 1))
+fi
 
 echo "$((count - failures)) of $count rejected as expected"
-[[ $failures -eq 0 ]]
+[[ "$failures" == 0 && "$count" -gt 0 ]]

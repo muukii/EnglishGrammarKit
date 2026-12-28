@@ -1,0 +1,78 @@
+/// 節。動詞と、それにかかるものすべてです。
+///
+/// - `Head`: 中心の動詞。付けられる前置詞などを決めます（``Verb``）。
+/// - `Saturation`: 必要なものがそろっているか（``Saturation``）。
+///
+/// ないと文が壊れるもの（主語、目的語、補語）は `init` に渡します。
+/// 外しても文が成り立つもの（副詞、前置詞句）は modifier で付けます。
+///
+/// SwiftUIの `View` のように、`body` でほかの節を返して、自分の部品を作れます。
+public protocol Clause<Head, Saturation>: Sendable {
+  associatedtype Head: Verb
+  associatedtype Saturation: SentenceKit.Saturation
+  associatedtype Body: Clause where Body.Head == Head, Body.Saturation == Saturation
+
+  var body: Body { get }
+
+  /// Implemented by the building blocks of this library. Types that provide `body` don't need it.
+  func _resolve(in environment: _GrammarEnvironment) -> _ResolvedClause
+}
+
+extension Clause {
+  public func _resolve(in environment: _GrammarEnvironment) -> _ResolvedClause {
+    body._resolve(in: environment)
+  }
+}
+
+// MARK: - 足りないものがあるか
+
+/// 節に必要なものがそろっているか。
+///
+/// 主語や目的語に ``Gap`` を渡すと、そこが空いた節になります。文になれるのは ``Sentence`` だけです。
+public protocol Saturation: Sendable {}
+
+/// 1つの文として言い切れる節。`render()` で英文にできます。
+public protocol Sentence: Saturation {}
+
+/// すべてそろった節。
+///
+/// - 正: `He left the phone.`
+public enum Complete: Sentence {}
+
+/// 疑問文になった節。もう出来上がっているので、あとから場所を空けたり、もう一度疑問文にしたりはできません。
+///
+/// - 正: `Does she talk about the movie?`
+/// - 誤: `What does she talk about?` を、Yes / No の疑問文から作る
+public enum Question: Sentence {}
+
+/// 1か所が空いた節。関係代名詞や疑問詞が、空いた場所の代わりをします。
+///
+/// - 正: the phone that `he left ▢`
+/// - 誤: the phone that `he left it` → 空いた場所がない
+public protocol Incomplete: Saturation {
+  /// 空いた場所に入るはずのもの。関係代名詞の節では、説明されている名詞句（先行詞）です。
+  associatedtype Missing: Antecedent
+}
+
+/// 主語が空いた節: the man who `▢ left`
+public enum MissingSubject<Missing: Antecedent>: Incomplete {}
+
+/// 動詞か前置詞の目的語が空いた節: the phone that `he left ▢`
+public enum MissingObject<Missing: Antecedent>: Incomplete {}
+
+/// 補語が空いた節: what `it is ▢`
+public enum MissingComplement<Missing: Antecedent>: Incomplete {}
+
+/// 関係代名詞や疑問詞が抜けたあとの、空いた場所。
+///
+/// 名詞句ではないので、形容詞などは付けられません。型が先行詞を覚えているので、
+/// 節を入れ子にしたとき、別の名詞の場所と取り違えるとコンパイルできません。
+public struct Gap<Missing: Antecedent>: Sendable {
+  init() {}
+}
+
+/// 空いた場所に入るもの。関係代名詞なら先行詞、疑問詞なら尋ねているものです。
+public protocol Antecedent: Sendable {
+  associatedtype Number: GrammaticalNumber
+  associatedtype Referent: ReferentKind
+}

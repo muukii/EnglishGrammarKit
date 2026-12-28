@@ -2,4 +2,4 @@
 import SentenceKit
 
 let sentence =
-  Buy(subject: She(), object: Phone().the().that { phone in Leave(subject: He(), object: phone) })
+  Buy(subject: she, object: phone.the().that { phone in Leave(subject: he, object: phone) })
