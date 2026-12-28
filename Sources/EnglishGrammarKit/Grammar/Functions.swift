@@ -11,7 +11,7 @@
 ///
 /// - 正: `The phone is old.` / `Buying gifts is stressful.` / `To see her is great.`
 /// - 誤: `Phone is old.` → phone は名詞で、名詞句ではない
-public protocol Nominal: Constituent, SubjectPosition where ClauseState == Complete {
+public protocol Nominal: Constituent, _OrdinarySubject where ClauseState == Complete {
   /// 単数か複数か。動詞の形を決めます。句や節は単数として扱います。
   associatedtype Number: GrammaticalNumber
   /// 人か物か。

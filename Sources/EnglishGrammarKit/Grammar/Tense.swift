@@ -27,15 +27,18 @@ extension Finiteness {
 /// 時制も助動詞も、まだ書いていないこと。
 ///
 /// 文なら現在形になります。関係代名詞の節や不定詞の中では、外側の文の時制が届きます。
-public struct UnstatedTense: Finiteness {}
+public struct UnstatedTense: _NoStatedTense {}
 
 /// 時制を持たないこと。to 不定詞や動名詞になる、動詞句です: to go, going
 ///
 /// - 誤: `to went`
-public struct Nonfinite: Finiteness {}
+public struct Nonfinite: _NoStatedTense {}
 
 /// もう決まっている時制か助動詞。2つめは付けられません。
 public protocol DecidedFiniteness: Finiteness {}
+
+/// No tense and no modal yet, so the verb can still become an infinitive.
+public protocol _NoStatedTense: Finiteness {}
 
 /// 時制。``Present`` か ``Past`` です。動詞の形を変えます。
 ///

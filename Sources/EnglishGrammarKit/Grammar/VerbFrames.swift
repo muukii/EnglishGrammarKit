@@ -41,7 +41,7 @@ public struct VerbFrame<Head: Verb, Pattern: SentencePattern, Saturation: LacksS
 }
 
 @available(*, unavailable, message: "動詞句のままでは、主語や目的語になれません。Gerund(…) か ToInfinitive(…) にします")
-extension VerbFrame: Nominal, SubjectPosition, _Argument where Saturation == Subjectless {
+extension VerbFrame: Nominal, _OrdinarySubject, SubjectPosition, _Argument where Saturation == Subjectless {
   public typealias Number = Singular
   public typealias Referent = Thing
 
@@ -64,7 +64,7 @@ extension Verb {
 
 extension IntransitiveVerb {
   /// She sleeps. / the man who `▢ sleeps`
-  public func callAsFunction<S: SubjectPosition>(subject: S)
+  public func callAsFunction<S: _OrdinarySubject>(subject: S)
     -> VerbClause<S, Self, SV, Subjectless, S.ClauseState>
   { clause(subject, SV()) }
 
@@ -78,7 +78,7 @@ extension IntransitiveVerb {
 
 extension LinkingVerb {
   /// She looks happy. / the man who `▢ looks happy`
-  public func callAsFunction<S: SubjectPosition, C: Adjective>(subject: S, complement: C)
+  public func callAsFunction<S: _OrdinarySubject, C: Adjective>(subject: S, complement: C)
     -> VerbClause<S, Self, SVC<C>, Subjectless, S.ClauseState>
   { clause(subject, SVC(complement: complement)) }
 
@@ -145,7 +145,7 @@ extension NominalLinkingVerb {
 
 extension BeVerb {
   /// The problem is to buy a gift. 名詞の働きをする準動詞も、補語になります。
-  public func callAsFunction<S: SubjectPosition, C: VerbalPhrase & Nominal & Complement>(subject: S, complement: C)
+  public func callAsFunction<S: _OrdinarySubject, C: VerbalPhrase & Nominal & Complement>(subject: S, complement: C)
     -> VerbClause<S, Self, SVC<C>, Subjectless, S.ClauseState>
   { clause(subject, SVC(complement: complement)) }
 
@@ -155,7 +155,7 @@ extension BeVerb {
   { phrase(SVC(complement: complement)) }
 
   /// The phone is on the table. 場所も be の補語のように使えます（SVA）。
-  public func callAsFunction<S: SubjectPosition, P: PlacePhrase>(subject: S, complement: P)
+  public func callAsFunction<S: _OrdinarySubject, P: PlacePhrase>(subject: S, complement: P)
     -> VerbClause<S, Self, SVA<Place<P>>, Subjectless, S.ClauseState>
   { clause(subject, SVA(phrase: Place(phrase: complement))) }
 
@@ -188,7 +188,7 @@ extension TakesFormalSubject {
 
 extension TransitiveVerb {
   /// She likes music. / the man who `▢ likes music`
-  public func callAsFunction<S: SubjectPosition, O: NounPhrase>(subject: S, object: O)
+  public func callAsFunction<S: _OrdinarySubject, O: NounPhrase>(subject: S, object: O)
     -> VerbClause<S, Self, SVO<O>, Subjectless, S.ClauseState>
   { clause(subject, SVO(object: object)) }
 
@@ -217,7 +217,7 @@ extension TransitiveVerb {
 
 extension TakesGerund {
   /// She enjoys buying gifts. / the man who `▢ enjoys buying gifts`
-  public func callAsFunction<S: SubjectPosition, C: VerbPhrase>(subject: S, object: Gerund<C>)
+  public func callAsFunction<S: _OrdinarySubject, C: VerbPhrase>(subject: S, object: Gerund<C>)
     -> VerbClause<S, Self, SVO<Gerund<C>>, Subjectless, S.ClauseState>
   { clause(subject, SVO(object: object)) }
 
@@ -229,7 +229,7 @@ extension TakesGerund {
 
 extension TakesToInfinitive {
   /// She wants to buy a gift. / the man who `▢ wants to buy a gift`
-  public func callAsFunction<S: SubjectPosition, C: VerbPhrase>(subject: S, object: ToInfinitive<C>)
+  public func callAsFunction<S: _OrdinarySubject, C: VerbPhrase>(subject: S, object: ToInfinitive<C>)
     -> VerbClause<S, Self, SVO<ToInfinitive<C>>, Subjectless, S.ClauseState>
   { clause(subject, SVO(object: object)) }
 
@@ -241,7 +241,7 @@ extension TakesToInfinitive {
 
 extension TransitiveVerb {
   @available(*, unavailable, message: "この動詞は、動名詞を目的語に取りません。取れるのは enjoy や like などです")
-  public func callAsFunction<S: SubjectPosition, C: VerbPhrase>(subject: S, object: Gerund<C>)
+  public func callAsFunction<S: _OrdinarySubject, C: VerbPhrase>(subject: S, object: Gerund<C>)
     -> VerbClause<S, Self, SVO<Gerund<C>>, Subjectless, S.ClauseState>
   { fatalError() }
 
@@ -251,7 +251,7 @@ extension TransitiveVerb {
   { fatalError() }
 
   @available(*, unavailable, message: "この動詞は、to 不定詞を目的語に取りません。取れるのは want や like などです")
-  public func callAsFunction<S: SubjectPosition, C: VerbPhrase>(subject: S, object: ToInfinitive<C>)
+  public func callAsFunction<S: _OrdinarySubject, C: VerbPhrase>(subject: S, object: ToInfinitive<C>)
     -> VerbClause<S, Self, SVO<ToInfinitive<C>>, Subjectless, S.ClauseState>
   { fatalError() }
 
@@ -265,7 +265,7 @@ extension TransitiveVerb {
 
 extension DitransitiveVerb {
   /// She gave him a book. / the man who `▢ gave him a book`
-  public func callAsFunction<S: SubjectPosition, I: NounPhrase, D: NounPhrase>(subject: S, indirectObject: I, directObject: D)
+  public func callAsFunction<S: _OrdinarySubject, I: NounPhrase, D: NounPhrase>(subject: S, indirectObject: I, directObject: D)
     -> VerbClause<S, Self, SVOO<I, D>, Subjectless, S.ClauseState>
   where D.Form: DirectObjectForm { clause(subject, SVOO(indirectObject: indirectObject, directObject: directObject)) }
 
@@ -289,7 +289,7 @@ extension DitransitiveVerb {
 
 extension GiveTypeVerb {
   /// She gave a book to him. / the man who `▢ gave a book to him`
-  public func callAsFunction<S: SubjectPosition, O: NounPhrase, R: NounPhrase>(subject: S, object: O, to recipient: R)
+  public func callAsFunction<S: _OrdinarySubject, O: NounPhrase, R: NounPhrase>(subject: S, object: O, to recipient: R)
     -> VerbClause<S, Self, SVOA<O, To<R>>, Subjectless, S.ClauseState>
   { clause(subject, SVOA(object: object, phrase: To(recipient))) }
 
@@ -323,7 +323,7 @@ extension GiveTypeVerb {
 
 extension ComplexTransitiveVerb {
   /// She made him happy. / the woman who `▢ made him happy`
-  public func callAsFunction<S: SubjectPosition, O: NounPhrase, C: Adjective>(subject: S, object: O, complement: C)
+  public func callAsFunction<S: _OrdinarySubject, O: NounPhrase, C: Adjective>(subject: S, object: O, complement: C)
     -> VerbClause<S, Self, SVOC<O, C>, Subjectless, S.ClauseState>
   { clause(subject, SVOC(object: object, complement: complement)) }
 
@@ -343,7 +343,7 @@ extension ComplexTransitiveVerb {
   { phrase(SVOC(object: object, complement: complement)) }
 
   /// She made him a teacher. 補語が人なら、目的語と数をそろえます。
-  public func callAsFunction<S: SubjectPosition, O: NounPhrase, C: NounPhrase>(subject: S, object: O, complement: C)
+  public func callAsFunction<S: _OrdinarySubject, O: NounPhrase, C: NounPhrase>(subject: S, object: O, complement: C)
     -> VerbClause<S, Self, SVOC<O, C>, Subjectless, S.ClauseState>
   where C.Referent == Person, O.Number == C.Number { clause(subject, SVOC(object: object, complement: complement)) }
 
@@ -363,7 +363,7 @@ extension ComplexTransitiveVerb {
   where C.Referent == Person, A.Number == C.Number { phrase(SVOC(object: object, complement: complement)) }
 
   /// She made them a team.
-  public func callAsFunction<S: SubjectPosition, O: NounPhrase, C: NounPhrase>(subject: S, object: O, complement: C)
+  public func callAsFunction<S: _OrdinarySubject, O: NounPhrase, C: NounPhrase>(subject: S, object: O, complement: C)
     -> VerbClause<S, Self, SVOC<O, C>, Subjectless, S.ClauseState>
   where C.Referent == Thing { clause(subject, SVOC(object: object, complement: complement)) }
 
@@ -386,7 +386,7 @@ extension ComplexTransitiveVerb {
 // 目的語が動名詞のとき
 extension ComplexTransitiveVerb {
   /// She made buying gifts stressful.
-  public func callAsFunction<S: SubjectPosition, O: VerbPhrase, C: Adjective>(subject: S, object: Gerund<O>, complement: C)
+  public func callAsFunction<S: _OrdinarySubject, O: VerbPhrase, C: Adjective>(subject: S, object: Gerund<O>, complement: C)
     -> VerbClause<S, Self, SVOC<Gerund<O>, C>, Subjectless, S.ClauseState>
   { clause(subject, SVOC(object: object, complement: complement)) }
 
@@ -396,7 +396,7 @@ extension ComplexTransitiveVerb {
   { phrase(SVOC(object: object, complement: complement)) }
 
   /// She called buying gifts a problem.
-  public func callAsFunction<S: SubjectPosition, O: VerbPhrase, C: NounPhrase>(subject: S, object: Gerund<O>, complement: C)
+  public func callAsFunction<S: _OrdinarySubject, O: VerbPhrase, C: NounPhrase>(subject: S, object: Gerund<O>, complement: C)
     -> VerbClause<S, Self, SVOC<Gerund<O>, C>, Subjectless, S.ClauseState>
   where C.Referent == Thing { clause(subject, SVOC(object: object, complement: complement)) }
 
@@ -410,7 +410,7 @@ extension ComplexTransitiveVerb {
 
 extension TakesBareInfinitive {
   /// She watched him open the box. / the woman who `▢ watched him open the box`
-  public func callAsFunction<S: SubjectPosition, O: NounPhrase, C: VerbPhrase>(subject: S, object: O, complement: C)
+  public func callAsFunction<S: _OrdinarySubject, O: NounPhrase, C: VerbPhrase>(subject: S, object: O, complement: C)
     -> VerbClause<S, Self, SVOC<O, BareInfinitive<C>>, Subjectless, S.ClauseState>
   where C.Saturation == Subjectless, C.Aspect == SimpleAspect { clause(subject, SVOC(object: object, complement: BareInfinitive(content: complement))) }
 
@@ -430,7 +430,7 @@ extension TakesBareInfinitive {
   where C.Saturation == Subjectless, C.Aspect == SimpleAspect { phrase(SVOC(object: object, complement: BareInfinitive(content: complement))) }
 
   @available(*, unavailable, message: "知覚動詞や使役動詞の補語は、完了形にしません: watch him open it")
-  public func callAsFunction<S: SubjectPosition, O: _Argument, C: VerbPhrase>(subject: S, object: O, complement: C)
+  public func callAsFunction<S: _OrdinarySubject, O: _Argument, C: VerbPhrase>(subject: S, object: O, complement: C)
     -> VerbClause<S, Self, SVOC<O, BareInfinitive<C>>, Subjectless, S.ClauseState>
   where C.Saturation == Subjectless, C.Aspect: _IsPerfect { fatalError() }
 
@@ -444,7 +444,7 @@ extension TakesBareInfinitive {
 
 extension TakesObjectWithTo {
   /// She listens to music. / the man who `▢ listens to music`
-  public func callAsFunction<S: SubjectPosition, O: PrepositionObject>(subject: S, to object: O)
+  public func callAsFunction<S: _OrdinarySubject, O: PrepositionObject>(subject: S, to object: O)
     -> VerbClause<S, Self, SVA<To<O>>, Subjectless, S.ClauseState>
   { clause(subject, SVA(phrase: To(object))) }
 
@@ -466,7 +466,7 @@ extension TakesObjectWithTo {
 
 extension TakesObjectWithFor {
   /// She waited for him. / the man who `▢ waited for her`
-  public func callAsFunction<S: SubjectPosition, O: PrepositionObject>(subject: S, for object: O)
+  public func callAsFunction<S: _OrdinarySubject, O: PrepositionObject>(subject: S, for object: O)
     -> VerbClause<S, Self, SVA<For<O>>, Subjectless, S.ClauseState>
   { clause(subject, SVA(phrase: For(object))) }
 
@@ -488,7 +488,7 @@ extension TakesObjectWithFor {
 
 extension TakesObjectWithAt {
   /// She looked at him. / the man who `▢ looked at her`
-  public func callAsFunction<S: SubjectPosition, O: PrepositionObject>(subject: S, at object: O)
+  public func callAsFunction<S: _OrdinarySubject, O: PrepositionObject>(subject: S, at object: O)
     -> VerbClause<S, Self, SVA<At<O>>, Subjectless, S.ClauseState>
   { clause(subject, SVA(phrase: At(object))) }
 
@@ -512,7 +512,7 @@ extension TakesObjectWithAt {
 
 extension PlacementVerb {
   /// She put the phone on the table. / the man who `▢ put the phone on the table`
-  public func callAsFunction<S: SubjectPosition, O: NounPhrase, P: PlacePhrase>(subject: S, object: O, place: P)
+  public func callAsFunction<S: _OrdinarySubject, O: NounPhrase, P: PlacePhrase>(subject: S, object: O, place: P)
     -> VerbClause<S, Self, SVOA<O, Place<P>>, Subjectless, S.ClauseState>
   { clause(subject, SVOA(object: object, phrase: Place(phrase: place))) }
 

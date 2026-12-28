@@ -110,11 +110,11 @@
 | 動名詞は、主語や目的語、前置詞の目的語になれる | ``Gerund``, ``Nominal`` | | 22 |
 | 前置詞の後ろの動詞は、to 不定詞ではなく動名詞にする | ``PrepositionObject`` | `Verbal/InfinitiveAfterPreposition` | |
 | 目的語に動名詞を取るか、to 不定詞を取るかは、動詞で決まる | ``TakesGerund``, ``TakesToInfinitive`` | `Verbal/InfinitiveAfterEnjoy`, `Verbal/InfinitiveAfterDiscuss`, `Verbal/GerundAfterWant`, `Verbal/GerundAsObject` | 26 |
-| 名詞にかかる to 不定詞では、名詞にあたる場所が空く | ``ToInfinitive``, ``IncompleteInfinitive`` | `Verbal/InfinitiveFilledTwice`, `Verbal/SubjectInInfinitive` | 23 |
+| 名詞にかかる to 不定詞では、名詞にあたる場所が空く | ``ToInfinitive``, ``IncompleteInfinitive`` | `Verbal/InfinitiveFilledTwice`, `Verbal/SubjectInInfinitive`, `Verbal/ModalInNounInfinitive`, `Verbal/TenseInNounInfinitive` | 23 |
 | 目的語を取る動名詞に、冠詞は付かない | ``Gerund`` | `Verbal/ArticleOnGerund` | |
 | 目的は to 不定詞で表せる | ``ToInfinitive`` | | 23 |
 | 本当の主語を後ろに回すとき、前に置くのは形式主語の it | ``FormalIt``, ``TakesFormalSubject`` | `Verbal/RealItAsFormalSubject`, `Verbal/RealItAsFormalSubjectInPredicate` | 24 |
-| 形式主語の it には、本当の主語が要る | ``FormalIt``, ``NeedsFormalSubject`` | `Verbal/FormalItWithoutRealSubject` | |
+| 形式主語の it には、本当の主語が要る | ``FormalIt``, ``NeedsFormalSubject`` | `Verbal/FormalItWithoutRealSubject`, `Verbal/FormalItWithoutRealSubjectVerbFirst` | |
 | it is … to の … には、行為の評価を表す形容詞が入る。人の気持ちは入らない | ``DescribesAction`` | `Verbal/FeelingWithFormalSubject` | 23 |
 
 ### 9. 文と文をつなぐ

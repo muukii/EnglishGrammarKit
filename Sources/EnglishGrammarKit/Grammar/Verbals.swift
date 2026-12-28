@@ -96,14 +96,14 @@ extension NounPhrase where Form: DescribableForm {
   /// - 正: `Book().a().to { Read(object: $0) }` → a book to read
   /// - 誤: `Book().a().to { _ in Read(object: It()) }` → a book to read it
   public func to<C: VerbHeaded>(_ phrase: (Gap<Self>) -> C) -> DescribedNoun<Self, ToInfinitive<C>>
-  where C.Saturation: IncompleteInfinitive, C.Saturation.Missing == Self {
+  where C.Saturation: IncompleteInfinitive, C.Saturation.Missing == Self, C.Finiteness: _NoStatedTense {
     described(ToInfinitive(modifier: phrase(Gap())))
   }
 
   @available(*, unavailable, message: "空いた場所がありません。a book to read it のように、二重に書いていませんか")
   public func to<C: VerbHeaded>(_ phrase: (Gap<Self>) -> C) -> Self where C.Saturation == Subjectless { self }
 
-  @available(*, unavailable, message: "名詞にかかる to 不定詞に、主語や時制は付きません。主語を書くなら that を使います")
+  @available(*, unavailable, message: "名詞にかかる to 不定詞に、主語や時制、助動詞は付きません。主語を書くなら that を使います")
   public func to<C: VerbHeaded>(_ phrase: (Gap<Self>) -> C) -> Self where C.Saturation: HasSubject { self }
 }
 

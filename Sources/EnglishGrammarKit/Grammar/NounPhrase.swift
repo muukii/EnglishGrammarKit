@@ -283,7 +283,7 @@ public struct ModifiedNoun<Content: NounHeaded, Modifier: Adjectival>: NounHeade
 }
 
 extension ModifiedNoun: _PrimitiveNounPhrase, NounPhrase, Phrase, PrepositionObject, Nominal, Complement,
-  SubjectPosition, _Argument, _ComplementPosition
+  _OrdinarySubject, SubjectPosition, _Argument, _ComplementPosition
 where Content: NounPhrase {}
 
 extension ModifiedNoun: _BareSingular where Content: _BareSingular {

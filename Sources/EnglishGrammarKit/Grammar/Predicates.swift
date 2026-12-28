@@ -9,6 +9,12 @@ public protocol SubjectPosition: _Argument {
   associatedtype ClauseState: Saturation
 }
 
+/// A subject with a meaning of its own: anything but the formal "it".
+public protocol _OrdinarySubject: SubjectPosition {}
+extension Gap: _OrdinarySubject {}
+@available(*, unavailable, message: "形式主語の it には、本当の主語が必要です: FormalIt().predicate(Be(complement: Great(), to: …))")
+extension FormalIt: _OrdinarySubject {}
+
 // MARK: - 述語が主語に求めること
 
 // What a predicate asks of its subject. It follows from the complement.
