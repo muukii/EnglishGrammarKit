@@ -9,6 +9,7 @@ let package = Package(
   ],
   targets: [
     .target(name: "SentenceKit"),
+    .executableTarget(name: "Examples", dependencies: ["SentenceKit"]),
     .testTarget(name: "SentenceKitTests", dependencies: ["SentenceKit"]),
   ]
 )
