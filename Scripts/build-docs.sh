@@ -5,8 +5,17 @@
 #
 # The base path is the folder the site is served from. On GitHub Pages, that is the name of the repository.
 set -euo pipefail
-output="$(realpath -m "${1:?usage: Scripts/build-docs.sh <output directory> [base path]}")"
+output="${1:?usage: Scripts/build-docs.sh <output directory> [base path]}"
+[[ "$output" == /* ]] || output="$PWD/$output"
 base="${2:-}"
+
+# DocC replaces the whole output directory, so only an empty one or an earlier build of the book may go.
+if [[ -e "$output" && ! -f "$output/data/documentation/englishgrammarkit.json" ]] &&
+  [[ ! -d "$output" || -n "$(ls -A "$output")" ]]; then
+  echo "error: $output already holds something other than the book" >&2
+  exit 1
+fi
+
 cd "$(dirname "$0")/.."
 
 work="$(mktemp -d)"
@@ -18,7 +27,11 @@ find Sources/EnglishGrammarKit -name '*.swift' -print0 |
     -emit-module -emit-module-path "$work/EnglishGrammarKit.swiftmodule" \
     -emit-symbol-graph -emit-symbol-graph-dir "$work/symbols"
 
-docc convert Sources/EnglishGrammarKit/EnglishGrammarKit.docc \
+# On a Mac, docc is inside Xcode and not on the PATH.
+docc=(docc)
+command -v docc >/dev/null || docc=(xcrun docc)
+
+"${docc[@]}" convert Sources/EnglishGrammarKit/EnglishGrammarKit.docc \
   --additional-symbol-graph-dir "$work/symbols" \
   --fallback-display-name EnglishGrammarKit \
   --fallback-bundle-identifier EnglishGrammarKit \
