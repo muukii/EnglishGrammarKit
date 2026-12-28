@@ -7,54 +7,54 @@ public enum InitialSound: Sendable, Hashable { case vowel, consonant }
 /// 1つの単語のつづりと、最初の音。
 ///
 /// ```swift
-/// Word("advice")
-/// Word("honesty", sound: .vowel)   // つづりと違う音で始まる
+/// Spelling("advice")
+/// Spelling("honesty", sound: .vowel)   // つづりと違う音で始まる
 /// ```
-public struct Word: Sendable, Hashable {
+public struct Spelling: Sendable, Hashable {
   let text: String
   let sound: InitialSound
 
   public init(_ text: String, sound: InitialSound? = nil) {
     self.text = text
-    self.sound = sound ?? (Spelling.startsWithVowelLetter(text) ? .vowel : .consonant)
+    self.sound = sound ?? (SpellingRules.startsWithVowelLetter(text) ? .vowel : .consonant)
   }
 }
 
 /// 可算名詞の単数形と複数形。
 public struct CountableForms: Sendable, Hashable {
-  let singular: Word
-  let plural: Word
+  let singular: Spelling
+  let plural: Spelling
 
   /// - Parameters:
   ///   - singular: 単数形。
   ///   - plural: 不規則な複数形。省くと、つづりの規則で作ります。
   ///   - sound: 最初の音。a と an を分けます。省くと、つづりから決めます。
   public init(_ singular: String, plural: String? = nil, sound: InitialSound? = nil) {
-    self.singular = Word(singular, sound: sound)
-    self.plural = Word(plural ?? Spelling.addingS(to: singular), sound: sound)
+    self.singular = Spelling(singular, sound: sound)
+    self.plural = Spelling(plural ?? SpellingRules.addingS(to: singular), sound: sound)
   }
 }
 
 /// 人称代名詞の主格と目的格、一緒に使う動詞の形。人称代名詞は増えないので、自分では作れません。
 public struct PronounForms: Sendable, Hashable {
-  let subjective: Word
-  let objective: Word
+  let subjective: Spelling
+  let objective: Spelling
   let agreement: Agreement
 
   init(_ subjective: String, _ objective: String, _ agreement: Agreement) {
-    self.subjective = Word(subjective)
-    self.objective = Word(objective)
+    self.subjective = Spelling(subjective)
+    self.objective = Spelling(objective)
     self.agreement = agreement
   }
 }
 
 /// 形容詞のつづりと、並べるときの種類。
 public struct AdjectiveForm: Sendable, Hashable {
-  let word: Word
+  let word: Spelling
   let category: AdjectiveCategory
 
   public init(_ text: String, _ category: AdjectiveCategory, sound: InitialSound? = nil) {
-    word = Word(text, sound: sound)
+    word = Spelling(text, sound: sound)
     self.category = category
   }
 }
@@ -90,10 +90,10 @@ public struct VerbForms: Sendable, Hashable {
     particle: String? = nil
   ) {
     self.base = base
-    self.thirdSingular = thirdSingular ?? Spelling.addingS(to: base)
-    self.past = past ?? Spelling.addingEd(to: base)
+    self.thirdSingular = thirdSingular ?? SpellingRules.addingS(to: base)
+    self.past = past ?? SpellingRules.addingEd(to: base)
     self.pastParticiple = pastParticiple ?? self.past
-    self.ing = ing ?? Spelling.addingIng(to: base)
+    self.ing = ing ?? SpellingRules.addingIng(to: base)
     self.particle = particle
     self.isBe = false
   }
@@ -113,7 +113,7 @@ public struct VerbForms: Sendable, Hashable {
   static let have = VerbForms("have", thirdSingular: "has", past: "had")
 
   /// The form that carries tense and agreement: "goes", "went", "are".
-  func finite(_ tense: _ResolvedTense.Base, _ agreement: Agreement) -> String {
+  func finite(_ tense: _Tense, _ agreement: Agreement) -> String {
     if isBe {
       return switch (tense, agreement) {
       case (.present, .firstSingular): "am"
@@ -131,7 +131,7 @@ public struct VerbForms: Sendable, Hashable {
   }
 }
 
-enum Spelling {
+enum SpellingRules {
   static func startsWithVowelLetter(_ word: String) -> Bool {
     word.first.map { "aeiou".contains($0.lowercased()) } ?? false
   }

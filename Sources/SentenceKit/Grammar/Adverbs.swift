@@ -2,11 +2,11 @@
 //
 //     struct Loudly: MannerAdverb { static let text = "loudly" }
 
-/// 副詞。動詞を説明します。
+/// 副詞。動詞を説明します。いつも副詞の働きをします。
 ///
 /// - 正: `She worked quietly.`
 /// - 誤: `She worked quiet.`
-public protocol Adverb: ClauseModifier {
+public protocol Adverb: Word, Adverbial {
   static var text: String { get }
 }
 
@@ -23,7 +23,7 @@ extension MannerAdverb {
 }
 
 /// 文の終わりに置いた、様子を表す副詞: She picked up the phone **quickly**.
-public struct AtEnd<A: MannerAdverb>: ClauseModifier {
+public struct AtEnd<A: MannerAdverb>: Adverbial {
   public func _attach(to clause: inout _ResolvedClause, in environment: _GrammarEnvironment) {
     clause.adjuncts.append(.mannerAtEnd(A.text))
   }
@@ -94,33 +94,33 @@ public enum BeforeVerb: Sendable { case beforeVerb }
 /// 様子を表す副詞を、文の終わりに置くことを表します。
 public enum SentenceEnd: Sendable { case end }
 
-extension Clause {
+extension VerbHeaded {
   /// 様子を表す副詞を、動詞の前に置きます。
-  public func manner<A: MannerAdverb>(_ adverb: A) -> ModifiedClause<Self, A> { modified(adverb) }
+  public func manner<A: MannerAdverb>(_ adverb: A) -> ModifiedVerb<Self, A> { modified(adverb) }
 
-  public func manner<A: MannerAdverb>(_ adverb: A, at _: BeforeVerb) -> ModifiedClause<Self, A> {
+  public func manner<A: MannerAdverb>(_ adverb: A, at _: BeforeVerb) -> ModifiedVerb<Self, A> {
     modified(adverb)
   }
 
   /// 様子を表す副詞を、文の終わりに置きます。
-  public func manner<A: MannerAdverb>(_ adverb: A, at _: SentenceEnd) -> ModifiedClause<Self, AtEnd<A>> {
+  public func manner<A: MannerAdverb>(_ adverb: A, at _: SentenceEnd) -> ModifiedVerb<Self, AtEnd<A>> {
     modified(AtEnd())
   }
 
   /// hard や well を付けます。動詞と目的語の後ろに入ります。
-  public func manner<A: FinalMannerAdverb>(_ adverb: A) -> ModifiedClause<Self, A> { modified(adverb) }
+  public func manner<A: FinalMannerAdverb>(_ adverb: A) -> ModifiedVerb<Self, A> { modified(adverb) }
 
   /// 頻度を表す副詞を付けます。
-  public func frequency<A: FrequencyAdverb>(_ adverb: A) -> ModifiedClause<Self, A> { modified(adverb) }
+  public func frequency<A: FrequencyAdverb>(_ adverb: A) -> ModifiedVerb<Self, A> { modified(adverb) }
 
   /// 焦点を当てる副詞を付けます: also
-  public func focus<A: FocusAdverb>(_ adverb: A) -> ModifiedClause<Self, A> { modified(adverb) }
+  public func focus<A: FocusAdverb>(_ adverb: A) -> ModifiedVerb<Self, A> { modified(adverb) }
 
   /// 場所を表す副詞を付けます。
-  public func place<A: PlaceAdverb>(_ adverb: A) -> ModifiedClause<Self, A> { modified(adverb) }
+  public func place<A: PlaceAdverb>(_ adverb: A) -> ModifiedVerb<Self, A> { modified(adverb) }
 }
 
-extension Clause where Head: TakesDirectionAdverb {
+extension VerbHeaded where Head: TakesDirectionAdverb {
   /// 行き先を表す副詞を付けます: went home
-  public func place<A: DirectionAdverb>(_ adverb: A) -> ModifiedClause<Self, A> { modified(adverb) }
+  public func place<A: DirectionAdverb>(_ adverb: A) -> ModifiedVerb<Self, A> { modified(adverb) }
 }

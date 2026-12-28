@@ -3,12 +3,12 @@
 /// As in SwiftUI, the modifier closest to the content wins.
 public struct _GrammarEnvironment: Sendable {
 
-  var tense = _ResolvedTense(base: .present, time: nil)
-  /// A modal takes the place of tense, so the one closest to the verb wins between the two.
+  var tense = _Tense.present
+  /// A modal takes the place of tense, but the tense still flows into the clauses inside.
   var modal: _ModalForms?
   /// Not `nil` in the perfect: "have bought".
-  var perfect: HaveStyle?
-  var polarity: Polarity = .affirmative
+  var perfect: _HaveStyle?
+  var polarity: _Polarity = .affirmative
   var mood: Mood = .declarative
 
   var isPlural = false
@@ -47,7 +47,6 @@ public struct _GrammarEnvironment: Sendable {
   /// Tense keeps flowing. Everything else that belongs to one verb stops here.
   func innerClause() -> Self {
     var copy = self
-    copy.tense.time = nil
     copy.modal = nil
     copy.perfect = nil
     copy.polarity = .affirmative
@@ -59,9 +58,9 @@ public struct _GrammarEnvironment: Sendable {
 
 public enum _GrammaticalCase: Sendable, Hashable { case subjective, objective }
 
-enum Polarity: Sendable, Hashable {
+public enum _Polarity: Sendable, Hashable {
   case affirmative
-  case negative(NegationStyle)
+  case negative(_NegationStyle)
 }
 
 enum Mood: Sendable, Hashable {
@@ -79,16 +78,11 @@ enum Agreement: Sendable, Hashable {
   static let plain = Agreement.thirdPlural
 }
 
-public struct _ResolvedTense: Sendable, Hashable {
-  enum Base: Sendable, Hashable { case present, past }
+public enum _Tense: Sendable, Hashable { case present, past }
 
-  var base: Base
-  var time: String?
-}
+public enum _HaveStyle: Sendable, Hashable { case full, contracted }
 
-enum HaveStyle: Sendable, Hashable { case full, contracted }
-
-enum NegationStyle: Sendable, Hashable { case full, contracted }
+public enum _NegationStyle: Sendable, Hashable { case full, contracted }
 
 public struct _ModalForms: Sendable, Hashable {
   struct Contracted: Sendable, Hashable { let modal, not: String }

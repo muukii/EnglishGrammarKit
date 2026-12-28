@@ -3,10 +3,12 @@
 
 public struct _ResolvedNounPhrase: Sendable {
   indirect enum Head: Sendable {
-    case word(Word)
+    case word(Spelling)
     case gap
     /// "buying gifts"
     case gerund(_ResolvedClause)
+    /// "to buy gifts"
+    case infinitive(_ResolvedClause)
     /// The subject of an infinitive or a gerund. It isn't spoken.
     case unspoken
   }
@@ -21,6 +23,8 @@ public struct _ResolvedNounPhrase: Sendable {
   var adjectives: [AdjectiveForm] = []
   var prepositionalPhrases: [ResolvedPrepositionalPhrase] = []
   var relativeClauses: [ResolvedRelativeClause] = []
+  /// "to read" in "a book to read"
+  var infinitives: [_ResolvedClause] = []
 
   var isGap: Bool {
     if case .gap = head { true } else { false }
@@ -32,7 +36,7 @@ public struct _ResolvedNounPhrase: Sendable {
 
   static let unspoken = _ResolvedNounPhrase(head: .unspoken, agreement: .thirdSingular)
   static let formalSubject = _ResolvedNounPhrase(
-    head: .word(Word("it")), agreement: .thirdSingular, isPronoun: true, isFormalSubject: true)
+    head: .word(Spelling("it")), agreement: .thirdSingular, isPronoun: true, isFormalSubject: true)
 }
 
 struct ResolvedPrepositionalPhrase: Sendable {
@@ -96,10 +100,10 @@ public struct _ResolvedClause: Sendable {
   var arguments: _ResolvedArguments { switch storage { case .arguments(let arguments): arguments } }
   var adjuncts: [ResolvedAdjunct] = []
 
-  var tense: _ResolvedTense
+  var tense: _Tense
   var modal: _ModalForms?
-  var perfect: HaveStyle?
-  var polarity: Polarity
+  var perfect: _HaveStyle?
+  var polarity: _Polarity
   var mood: Mood
 
   init(verb: VerbForms, arguments: _ResolvedArguments, in environment: _GrammarEnvironment) {
@@ -128,6 +132,7 @@ public enum _Determiner: Sendable, Hashable {
 enum ResolvedAdjunct: Sendable {
   case prepositionalPhrase(ResolvedPrepositionalPhrase)
   case place(String)
+  case time(String)
   case frequency(String)
   case mannerBeforeVerb(String)
   case mannerAfterObject(String)

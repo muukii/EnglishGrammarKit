@@ -1,7 +1,7 @@
-/// 前置詞句や関係代名詞の節で、後ろから説明できる形。人称代名詞と人の名前にはできません。
+/// 前置詞句や関係代名詞の節で、後ろから説明できる形。人称代名詞と固有名詞にはできません。
 ///
 /// - 正: `the phone on the table` / `someone that she likes`
-/// - 誤: `Mu that left`
+/// - 誤: `Emma that left`
 public protocol DescribableForm: NounForm {}
 
 extension NeedsDeterminer: DescribableForm {}
@@ -13,11 +13,8 @@ extension Indefinite: DescribableForm {}
 @available(*, unavailable, message: "代名詞に形容詞や関係代名詞の節は付きません")
 extension Pronominal: DescribableForm {}
 
-@available(*, unavailable, message: "人の名前に形容詞や関係代名詞の節は付けません")
+@available(*, unavailable, message: "固有名詞に形容詞や関係代名詞の節は付けません")
 extension ProperName: DescribableForm {}
-
-@available(*, unavailable, message: "動名詞に形容詞や関係代名詞の節は付きません。様子は副詞で説明します")
-extension GerundForm: DescribableForm {}
 
 /// 名詞の前に形容詞を置ける形。
 ///
@@ -33,18 +30,15 @@ extension Determined: TakesAdjective {}
 @available(*, unavailable, message: "代名詞に形容詞や関係代名詞の節は付きません")
 extension Pronominal: TakesAdjective {}
 
-@available(*, unavailable, message: "人の名前に形容詞や関係代名詞の節は付けません")
+@available(*, unavailable, message: "固有名詞に形容詞や関係代名詞の節は付けません")
 extension ProperName: TakesAdjective {}
 
 @available(*, unavailable, message: "someone / something の前に形容詞は置けません。後ろに置きます: something good")
 extension Indefinite: TakesAdjective {}
 
-@available(*, unavailable, message: "動名詞に形容詞や関係代名詞の節は付きません。様子は副詞で説明します")
-extension GerundForm: TakesAdjective {}
-
 // MARK: - 形容詞
 
-/// 形容詞。補語になれます。名詞の前にも置けるものは ``AttributiveAdjective`` です。
+/// 形容詞。補語の働き（叙述用法）をします。名詞の前にも置けるものは ``AttributiveAdjective`` です。
 ///
 /// 単語は1語が1つの型です。
 ///
@@ -55,7 +49,7 @@ extension GerundForm: TakesAdjective {}
 ///
 /// - 正: `He is busy.` / `The child is asleep.`
 /// - 誤: `He is busily.`
-public protocol Adjective: Complement {
+public protocol Adjective: Word, Complement {
   static var form: AdjectiveForm { get }
 }
 
@@ -65,13 +59,13 @@ extension Adjective {
   }
 }
 
-/// 名詞の前にも置ける形容詞（限定用法）。ほとんどの形容詞がこれです。
+/// 名詞にかかる働き（限定用法）もできる形容詞。ほとんどの形容詞がこれです。
 ///
 /// 補語にだけ使う（叙述用法だけの）asleep / awake / afraid は、準拠していません。
 ///
 /// - 正: `a busy man` / `He is busy.`
 /// - 誤: `the asleep child`
-public protocol AttributiveAdjective: Adjective, NounModifier {}
+public protocol AttributiveAdjective: Adjective, Adjectival {}
 
 extension AttributiveAdjective {
   public func _attach(to phrase: inout _ResolvedNounPhrase, in environment: _GrammarEnvironment) {
@@ -105,7 +99,7 @@ public enum AdjectiveCategory: Int, Sendable, Hashable {
   case color
 }
 
-extension NounPhrase where Form: TakesAdjective {
+extension NounHeaded where Form: TakesAdjective {
   /// 名詞の前に形容詞を置きます（限定用法）。
   public func adjective<A: AttributiveAdjective>(_ adjective: A) -> ModifiedNoun<Self, A> { modified(adjective) }
 

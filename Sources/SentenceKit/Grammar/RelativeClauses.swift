@@ -23,11 +23,13 @@ extension Person: TakesWhich {}
 public protocol AllowsOmittedPronoun: Incomplete {}
 extension MissingObject: AllowsOmittedPronoun {}
 extension MissingComplement: AllowsOmittedPronoun {}
+extension MissingPrepositionObject: AllowsOmittedPronoun where Base: HasSubject {}
+extension Finite: AllowsOmittedPronoun where Base: AllowsOmittedPronoun {}
 @available(*, unavailable, message: "主格の関係代名詞は省略できません: the man who left")
 extension MissingSubject: AllowsOmittedPronoun {}
 
 /// 関係代名詞。言わないこともあるので、``OmittedPronoun`` も入れています。
-public protocol RelativePronoun: Sendable {
+public protocol RelativePronoun: Word {
   static var _word: String? { get }
 }
 
@@ -43,9 +45,19 @@ public enum OmittedPronoun: RelativePronoun {
   public static let _word: String? = nil
 }
 
-/// 関係代名詞の節: the phone **that he left**
-public struct RelativeClause<Pronoun: RelativePronoun, Content: Clause>: NounModifier {
+/// 関係代名詞の節（関係詞節）。形は従属節で、形容詞の働きをします: the phone **that he left**
+///
+/// 節の中では、先行詞にあたる場所が空きます。
+///
+/// - 正: `the phone that he left`
+/// - 誤: `the phone that he left it`
+public struct RelativeClause<Pronoun: RelativePronoun, Content: Clause>: _PrimitiveVerbHeaded, Clause, Adjectival {
+  public typealias Head = Content.Head
+  public typealias Saturation = Subordinate
+
   let content: Content
+
+  public func _resolve(in environment: _GrammarEnvironment) -> _ResolvedClause { content._resolve(in: environment) }
 
   public func _attach(to phrase: inout _ResolvedNounPhrase, in environment: _GrammarEnvironment) {
     let inner = environment.relativeClause(antecedent: phrase.agreement)
@@ -56,7 +68,7 @@ public struct RelativeClause<Pronoun: RelativePronoun, Content: Clause>: NounMod
 
 // クロージャが受け取る Gap は、先行詞が抜けたあとの場所です。節の中でちょうど1回使います。
 // 付けられるのは、限定詞まで決まった名詞句だけです。
-extension NounPhrase where Form: DescribableForm, Form: ArgumentForm {
+extension NounPhrase where Form: DescribableForm {
 
   /// that で説明します。人にも物にも使えます。
   ///
@@ -91,7 +103,7 @@ extension NounPhrase where Form: DescribableForm, Form: ArgumentForm {
 
 // MARK: - 空いた場所がない節
 
-extension NounPhrase where Form: DescribableForm, Form: ArgumentForm {
+extension NounPhrase where Form: DescribableForm {
   @available(*, unavailable, message: "節に空いた場所がありません。the phone that he left it のように、二重に書いていませんか")
   public func that<C: Clause>(_ clause: (Gap<Self>) -> C) -> Self
   where C.Saturation: Statement { self }
@@ -114,7 +126,7 @@ extension NounPhrase where Form: DescribableForm, Form: ArgumentForm {
 
 // MARK: - 別の名詞の場所を使っている節
 
-extension NounPhrase where Form: DescribableForm, Form: ArgumentForm {
+extension NounPhrase where Form: DescribableForm {
   @available(*, unavailable, message: "この節では、外側の名詞の空いた場所を使っています。すぐ前の名詞の場所を使います")
   public func that<C: Clause>(_ clause: (Gap<Self>) -> C) -> Self
   where C.Saturation: Incomplete { self }

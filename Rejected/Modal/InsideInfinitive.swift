@@ -1,5 +1,5 @@
 // *She went to can study.
-// expect: to 不定詞や動名詞の中に助動詞は置けません
+// expect: to 不定詞や動名詞の中に、助動詞は置けません
 import SentenceKit
 
 let sentence =

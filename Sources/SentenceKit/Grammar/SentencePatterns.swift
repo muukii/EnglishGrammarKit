@@ -6,14 +6,14 @@
 ///
 /// ```swift
 /// Like(subject: She(), object: Music())
-/// // VerbClause<LikeVerb, SVO<She, Music>, Complete>
+/// // VerbFrame<LikeVerb, SVO<She, Music>, Complete>
 /// ```
 public protocol SentencePattern: Sendable {
   func _arguments(in environment: _GrammarEnvironment) -> _ResolvedArguments
 }
 
 /// 第1文型。主語 + 動詞: She sleeps.
-public struct SV<Subject: Argument>: SentencePattern {
+public struct SV<Subject: _Argument>: SentencePattern {
   let subject: Subject
 
   public func _arguments(in environment: _GrammarEnvironment) -> _ResolvedArguments {
@@ -21,25 +21,29 @@ public struct SV<Subject: Argument>: SentencePattern {
   }
 }
 
-/// 文型に必要な前置詞句（A）。``Place`` か、動詞が決まった前置詞で取る相手です。
-///
-/// - 正: `She put it on the table.` / `She listens to music.`
-/// - 誤: `She put it.`
-public protocol RequiredPhrase: Sendable {
+/// A phrase that a sentence pattern asks for: a ``Place``, or the preposition that a verb takes its object with.
+public protocol _RequiredPhrase: Sendable {
   func _resolveRequired(in environment: _GrammarEnvironment) -> _ResolvedRequiredPhrase
 }
 
 /// 文型に必要な場所: put it **on the table**, be **on the table**
-public struct Place<Phrase: PlacePhrase>: RequiredPhrase {
-  let phrase: Phrase
+///
+/// ふつうの場所は外しても文が成り立ちますが、put や「〜にある」の be では外せません。
+///
+/// - 正: `She put it on the table.`
+/// - 誤: `She put it.`
+public struct Place<P: PlacePhrase>: _RequiredPhrase {
+  let phrase: P
 
   public func _resolveRequired(in environment: _GrammarEnvironment) -> _ResolvedRequiredPhrase {
-    _ResolvedRequiredPhrase(phrase: phrase._resolvePhrase(in: environment), role: .place)
+    var required = phrase._resolveRequired(in: environment)
+    required.role = .place
+    return required
   }
 }
 
 /// 第1文型に、必要な前置詞句が付いた形: She listens to music. / The phone is on the table.
-public struct SVA<Subject: Argument, Phrase: RequiredPhrase>: SentencePattern {
+public struct SVA<Subject: _Argument, Phrase: _RequiredPhrase>: SentencePattern {
   let subject: Subject
   let phrase: Phrase
 
@@ -52,7 +56,7 @@ public struct SVA<Subject: Argument, Phrase: RequiredPhrase>: SentencePattern {
 }
 
 /// 第2文型。主語 + 動詞 + 補語: She looks happy.
-public struct SVC<Subject: Argument, C: Complement>: SentencePattern {
+public struct SVC<Subject: _Argument, C: _ComplementPosition>: SentencePattern {
   let subject: Subject
   let complement: C
 
@@ -65,7 +69,7 @@ public struct SVC<Subject: Argument, C: Complement>: SentencePattern {
 }
 
 /// 第2文型で、本当の主語を後ろに回した形: It is great to watch movies.
-public struct FormalSVC<C: Complement, RealSubject: Clause>: SentencePattern {
+public struct FormalSVC<C: _ComplementPosition, RealSubject: VerbPhrase>: SentencePattern {
   let complement: C
   let realSubject: ToInfinitive<RealSubject>
 
@@ -79,7 +83,7 @@ public struct FormalSVC<C: Complement, RealSubject: Clause>: SentencePattern {
 }
 
 /// 第3文型。主語 + 動詞 + 目的語: She likes music.
-public struct SVO<Subject: Argument, Object: Argument>: SentencePattern {
+public struct SVO<Subject: _Argument, Object: _Argument>: SentencePattern {
   let subject: Subject
   let object: Object
 
@@ -92,7 +96,7 @@ public struct SVO<Subject: Argument, Object: Argument>: SentencePattern {
 }
 
 /// 第3文型に、必要な前置詞句が付いた形: She put it on the table. / She gave it to him.
-public struct SVOA<Subject: Argument, Object: Argument, Phrase: RequiredPhrase>: SentencePattern {
+public struct SVOA<Subject: _Argument, Object: _Argument, Phrase: _RequiredPhrase>: SentencePattern {
   let subject: Subject
   let object: Object
   let phrase: Phrase
@@ -107,7 +111,7 @@ public struct SVOA<Subject: Argument, Object: Argument, Phrase: RequiredPhrase>:
 }
 
 /// 第4文型。主語 + 動詞 + 間接目的語 + 直接目的語: She gave him a book.
-public struct SVOO<Subject: Argument, IndirectObject: Argument, DirectObject: Argument>: SentencePattern {
+public struct SVOO<Subject: _Argument, IndirectObject: _Argument, DirectObject: _Argument>: SentencePattern {
   let subject: Subject
   let indirectObject: IndirectObject
   let directObject: DirectObject
@@ -122,7 +126,7 @@ public struct SVOO<Subject: Argument, IndirectObject: Argument, DirectObject: Ar
 }
 
 /// 第5文型。主語 + 動詞 + 目的語 + 補語: She made him happy. / She watched him open the box.
-public struct SVOC<Subject: Argument, Object: Argument, C: Complement>: SentencePattern {
+public struct SVOC<Subject: _Argument, Object: _Argument, C: _ComplementPosition>: SentencePattern {
   let subject: Subject
   let object: Object
   let complement: C
@@ -133,33 +137,5 @@ public struct SVOC<Subject: Argument, Object: Argument, C: Complement>: Sentence
       object: object._resolveArgument(.objective, in: environment),
       complement: complement._resolveComplement(in: environment)
     )
-  }
-}
-
-// MARK: - 補語
-
-/// 補語になれるもの。形容詞、名詞句、動詞の原形です。
-///
-/// - 正: `She is happy.` / `She is a teacher.` / `She watched him go.`
-/// - 誤: `She looks happily.` → 副詞は補語にならない
-public protocol Complement: Sendable {
-  func _resolveComplement(in environment: _GrammarEnvironment) -> _ResolvedComplement
-}
-
-/// 名詞の補語: She is a teacher. / What is it?
-public struct NounComplement<Noun: Argument>: Complement {
-  let noun: Noun
-
-  public func _resolveComplement(in environment: _GrammarEnvironment) -> _ResolvedComplement {
-    .phrase(noun._resolveArgument(.objective, in: environment))
-  }
-}
-
-/// 原形不定詞。to の付かない不定詞で、知覚動詞や使役動詞の補語になります: watch him **open** it
-public struct BareInfinitive<Content: Clause>: Complement {
-  let content: Content
-
-  public func _resolveComplement(in environment: _GrammarEnvironment) -> _ResolvedComplement {
-    .bareInfinitive(content._resolve(in: environment.innerClause()))
   }
 }

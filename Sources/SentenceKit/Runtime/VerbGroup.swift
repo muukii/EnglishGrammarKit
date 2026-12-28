@@ -35,7 +35,7 @@ struct VerbGroup {
       return
     }
 
-    let base = clause.tense.base
+    let base = clause.tense
     let agreement = clause.arguments.subject.agreement
 
     if let modal = clause.modal {

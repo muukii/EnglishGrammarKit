@@ -72,30 +72,30 @@ public struct Home: DirectionAdverb {
 
 // MARK: - 時（現在形とも過去形とも使う）
 
-public struct EveryDay: PresentTime, PastTime {
-  public static let text: String? = "every day"
+public struct EveryDay: Phrase, PresentTime, PastTime {
+  public static let text = "every day"
   public init() {}
 }
-public struct Today: PresentTime, PastTime {
-  public static let text: String? = "today"
+public struct Today: Adverb, PresentTime, PastTime {
+  public static let text = "today"
   public init() {}
 }
 
 // MARK: - 時（過去形とだけ使う）
 
-public struct Yesterday: PastTime {
-  public static let text: String? = "yesterday"
+public struct Yesterday: Adverb, PastTime {
+  public static let text = "yesterday"
   public init() {}
 }
-public struct LastNight: PastTime {
-  public static let text: String? = "last night"
+public struct LastNight: Phrase, PastTime {
+  public static let text = "last night"
   public init() {}
 }
-public struct LastWeek: PastTime {
-  public static let text: String? = "last week"
+public struct LastWeek: Phrase, PastTime {
+  public static let text = "last week"
   public init() {}
 }
-public struct ThisMorning: PastTime {
-  public static let text: String? = "this morning"
+public struct ThisMorning: Phrase, PastTime {
+  public static let text = "this morning"
   public init() {}
 }

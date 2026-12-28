@@ -1,12 +1,17 @@
 #!/usr/bin/env bash
 # Checks that ungrammatical code doesn't compile, and that it fails for the expected reason.
-# Run `swift build` first. Pass --verbose to print the compiler's messages.
+# Pass --verbose to print the compiler's messages.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
-modules="$(swift build --show-bin-path)/Modules"
 results="$(mktemp -d)"
 trap 'rm -rf "$results"' EXIT
+
+modules="$results/modules"
+mkdir "$modules"
+find Sources/SentenceKit -name '*.swift' -print0 |
+  xargs -0 swiftc -swift-version 6 -parse-as-library -module-name SentenceKit \
+    -emit-module -emit-module-path "$modules/SentenceKit.swiftmodule" || exit 1
 
 typecheck() { swiftc -typecheck -swift-version 6 -I "$modules" "$1" 2>&1; }
 
@@ -47,7 +52,7 @@ count="$(grep -c '^[✔✘]' "$results/log")"
 failures=0
 [[ -f "$results/failed" ]] && failures="$(wc -l <"$results/failed" | tr -d ' ')"
 # Every example has to back a rule in the catalogue, and the other way round.
-catalogue="Sources/SentenceKit/SentenceKit.docc/SentenceKit.md"
+catalogue="Sources/SentenceKit/SentenceKit.docc/Rules.md"
 if ! difference="$(diff \
   <(find Rejected -mindepth 2 -name '*.swift' | sed 's|^Rejected/||; s|\.swift$||' | sort) \
   <(grep -oE '`[A-Z][A-Za-z]+/[A-Za-z]+`' "$catalogue" | tr -d '`' | sort -u))"; then

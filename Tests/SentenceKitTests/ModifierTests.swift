@@ -18,10 +18,6 @@ import Testing
         == "She went to school with him yesterday.")
   }
 
-  @Test func theInnerTenseBringsItsOwnTime() {
-    #expect(Go(subject: She()).tense(Present()).tense(Past(Yesterday())).render().text == "She goes.")
-  }
-
   @Test func manner() {
     let clause = PickUp(subject: She(), object: Phone().the()).tense(Past())
     #expect(clause.manner(Quickly()).render().text == "She quickly picked up the phone.")

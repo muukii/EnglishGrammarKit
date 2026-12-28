@@ -3,19 +3,19 @@ import Testing
 
 // Everything here uses only the public API, the way an app would.
 
-private struct Keyboard: CountableNoun, ThingNoun { static let forms = CountableForms("keyboard") }
-private struct Hour: CountableNoun, ThingNoun { static let forms = CountableForms("hour", sound: .vowel) }
-private struct Advice: UncountableNoun { static let word = Word("advice") }
-private struct Emma: Name { static let word = Word("Emma") }
+private struct Keyboard: CountableNoun, RefersToThing { static let forms = CountableForms("keyboard") }
+private struct Hour: CountableNoun, RefersToThing { static let forms = CountableForms("hour", sound: .vowel) }
+private struct Advice: UncountableNoun { static let spelling = Spelling("advice") }
+private struct Emma: ProperNoun, RefersToPerson { static let spelling = Spelling("Emma") }
 private struct Heavy: AttributiveAdjective { static let form = AdjectiveForm("heavy", .size) }
 private struct Loudly: MannerAdverb { static let text = "loudly" }
 
 private enum DrinkVerb: IntransitiveVerb, TransitiveVerb {
   static let forms = VerbForms("drink", past: "drank", pastParticiple: "drunk")
 }
-private typealias Drink<P: SentencePattern, S: Saturation> = VerbClause<DrinkVerb, P, S>
+private typealias Drink<P: SentencePattern, S: Saturation> = VerbFrame<DrinkVerb, P, S>
 
-private struct ForgottenPhone<Owner: NounPhrase>: NounPhrase where Owner.Form: ArgumentForm {
+private struct ForgottenPhone<Owner: NounPhrase>: NounPhrase {
   let owner: Owner
 
   var body: some NounPhrase<Determined, Singular, Thing> {
@@ -23,7 +23,7 @@ private struct ForgottenPhone<Owner: NounPhrase>: NounPhrase where Owner.Form: A
   }
 }
 
-private struct MorningRoutine<Drinker: NounPhrase>: Clause where Drinker.Form: ArgumentForm {
+private struct MorningRoutine<Drinker: NounPhrase>: Clause, Sentence {
   let drinker: Drinker
 
   var body: some Clause<DrinkVerb, Complete> {

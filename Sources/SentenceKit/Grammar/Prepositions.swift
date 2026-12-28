@@ -3,36 +3,58 @@
 //     See(subject: I(), object: Man().the()).in(Room().the())   // 部屋で見た
 //     See(subject: I(), object: Man().the().in(Room().the()))   // 部屋にいる男を見た
 //
-// 型でも、On<…> などがどちらに付いているかが見分けられます。
+// 型では、ModifiedNoun<…, On<…>> と ModifiedVerb<…, On<…>> の違いになります。
 
-/// 前置詞句。前置詞と、その目的語です: on the table
+/// 前置詞。名詞句や動名詞の前に置き、前置詞句を作る語です。
 ///
-/// 名詞にかかれば形容詞の働き、動詞にかかれば副詞の働きをします。後ろの代名詞は目的格になります（with him）。
+/// 後ろの代名詞は目的格になります（with him）。後ろに動詞を続けるときは、動名詞にします（about buying）。
 ///
 /// - 正: `on the table`
 /// - 誤: `on table` → 可算名詞の単数に限定詞がない
-public protocol PrepositionalPhrase: NounModifier, ClauseModifier, RequiredPhrase {
-  associatedtype Object: Argument
-  static var _word: String { get }
-  var _object: Object { get }
+public protocol Preposition: Word {
+  static var text: String { get }
 }
 
-extension PrepositionalPhrase {
+/// 場所を表せる前置詞: on, in, at
+public protocol PlacePreposition: Preposition {}
+
+/// 本来の目的で行く場所の前で、冠詞が要らない前置詞: at, to, from
+///
+/// in school や after school とも言いますが、いま書けるのはこの3つだけです。
+///
+/// - 正: `go to school`
+public protocol TakesActivityPlace: Preposition {}
+
+/// 前置詞句。前置詞と、その目的語のまとまりです: on the table
+///
+/// 名詞にかかれば形容詞の働き、動詞にかかれば副詞の働きをします。同じ句でも、付けた所で意味が変わります。
+///
+/// ```swift
+/// See(subject: I(), object: Man().the().in(Room().the()))   // 部屋にいる男を見た（形容詞の働き）
+/// See(subject: I(), object: Man().the()).in(Room().the())   // 部屋で、男を見た（副詞の働き）
+/// ```
+public struct PrepositionalPhrase<P: Preposition, Object: _Argument>: Phrase, Adjectival, Adverbial, _RequiredPhrase {
+  let object: Object
+
+  public init(_ object: Object) where Object: PrepositionObject { self.object = object }
+  /// 本来の目的で行く場所には、冠詞が要りません: at school
+  public init(_ place: Object) where Object: ActivityPlaceNoun, P: TakesActivityPlace { object = place }
+  init(gap: Object) { object = gap }
+
   public func _resolveRequired(in environment: _GrammarEnvironment) -> _ResolvedRequiredPhrase {
-    _ResolvedRequiredPhrase(phrase: _resolvePhrase(in: environment), role: .prepositionalPhrase)
+    _ResolvedRequiredPhrase(phrase: resolvePhrase(in: environment), role: .prepositionalPhrase)
   }
 
-  func _resolvePhrase(in environment: _GrammarEnvironment) -> ResolvedPrepositionalPhrase {
-    ResolvedPrepositionalPhrase(
-      preposition: Self._word, object: _object._resolveArgument(.objective, in: environment))
+  func resolvePhrase(in environment: _GrammarEnvironment) -> ResolvedPrepositionalPhrase {
+    ResolvedPrepositionalPhrase(preposition: P.text, object: object._resolveArgument(.objective, in: environment))
   }
 
   public func _attach(to phrase: inout _ResolvedNounPhrase, in environment: _GrammarEnvironment) {
-    phrase.prepositionalPhrases.append(_resolvePhrase(in: environment))
+    phrase.prepositionalPhrases.append(resolvePhrase(in: environment))
   }
 
   public func _attach(to clause: inout _ResolvedClause, in environment: _GrammarEnvironment) {
-    clause.adjuncts.append(.prepositionalPhrase(_resolvePhrase(in: environment)))
+    clause.adjuncts.append(.prepositionalPhrase(resolvePhrase(in: environment)))
   }
 }
 
@@ -40,162 +62,102 @@ extension PrepositionalPhrase {
 ///
 /// - 正: `The phone is on the table.` / `She put it on the table.`
 /// - 誤: `She put it.` → 場所がない
-public protocol PlacePhrase: PrepositionalPhrase {}
+public protocol PlacePhrase: Phrase, _RequiredPhrase {}
 
-// MARK: - 前置詞
-
-/// on the table
-public struct On<Object: Argument>: PlacePhrase {
-  public static var _word: String { "on" }
-  public let _object: Object
-
-  public init(_ object: Object) where Object: NounPhrase, Object.Form: ArgumentForm { _object = object }
-  init(gap: Object) { _object = gap }
-}
-
-/// in the room
-public struct In<Object: Argument>: PlacePhrase {
-  public static var _word: String { "in" }
-  public let _object: Object
-
-  public init(_ object: Object) where Object: NounPhrase, Object.Form: ArgumentForm { _object = object }
-  init(gap: Object) { _object = gap }
-}
-
-/// at the city / at school
-public struct At<Object: Argument>: PlacePhrase {
-  public static var _word: String { "at" }
-  public let _object: Object
-
-  public init(_ object: Object) where Object: NounPhrase, Object.Form: ArgumentForm { _object = object }
-  /// 本来の目的で行く場所には、冠詞が要りません。
-  public init(_ place: Object) where Object: ActivityPlaceNoun { _object = place }
-  init(gap: Object) { _object = gap }
-}
-
-/// to the city / to school
-public struct To<Object: Argument>: PrepositionalPhrase {
-  public static var _word: String { "to" }
-  public let _object: Object
-
-  public init(_ object: Object) where Object: NounPhrase, Object.Form: ArgumentForm { _object = object }
-  /// 本来の目的で行く場所には、冠詞が要りません。
-  public init(_ place: Object) where Object: ActivityPlaceNoun { _object = place }
-  init(gap: Object) { _object = gap }
-}
-
-/// from the city / from school
-public struct From<Object: Argument>: PrepositionalPhrase {
-  public static var _word: String { "from" }
-  public let _object: Object
-
-  public init(_ object: Object) where Object: NounPhrase, Object.Form: ArgumentForm { _object = object }
-  /// 本来の目的で行く場所には、冠詞が要りません。
-  public init(_ place: Object) where Object: ActivityPlaceNoun { _object = place }
-  init(gap: Object) { _object = gap }
-}
-
-/// with him
-public struct With<Object: Argument>: PrepositionalPhrase {
-  public static var _word: String { "with" }
-  public let _object: Object
-
-  public init(_ object: Object) where Object: NounPhrase, Object.Form: ArgumentForm { _object = object }
-  init(gap: Object) { _object = gap }
-}
-
-/// for him
-public struct For<Object: Argument>: PrepositionalPhrase {
-  public static var _word: String { "for" }
-  public let _object: Object
-
-  public init(_ object: Object) where Object: NounPhrase, Object.Form: ArgumentForm { _object = object }
-  init(gap: Object) { _object = gap }
-}
-
-/// about the movie
-public struct About<Object: Argument>: PrepositionalPhrase {
-  public static var _word: String { "about" }
-  public let _object: Object
-
-  public init(_ object: Object) where Object: NounPhrase, Object.Form: ArgumentForm { _object = object }
-  init(gap: Object) { _object = gap }
-}
+extension PrepositionalPhrase: PlacePhrase where P: PlacePreposition {}
 
 // MARK: - 名詞にかかる
 
-extension NounPhrase where Form: DescribableForm {
-  public func on<N: NounPhrase>(_ object: N) -> ModifiedNoun<Self, On<N>>
-  where N.Form: ArgumentForm { modified(On(object)) }
+extension NounHeaded where Form: DescribableForm {
+  public func on<N: PrepositionObject>(_ object: N) -> ModifiedNoun<Self, On<N>> {
+    modified(On(object))
+  }
 
-  public func `in`<N: NounPhrase>(_ object: N) -> ModifiedNoun<Self, In<N>>
-  where N.Form: ArgumentForm { modified(In(object)) }
+  public func `in`<N: PrepositionObject>(_ object: N) -> ModifiedNoun<Self, In<N>> {
+    modified(In(object))
+  }
 
-  public func at<N: NounPhrase>(_ object: N) -> ModifiedNoun<Self, At<N>>
-  where N.Form: ArgumentForm { modified(At(object)) }
+  public func at<N: PrepositionObject>(_ object: N) -> ModifiedNoun<Self, At<N>> {
+    modified(At(object))
+  }
 
-  public func from<N: NounPhrase>(_ object: N) -> ModifiedNoun<Self, From<N>>
-  where N.Form: ArgumentForm { modified(From(object)) }
+  public func from<N: PrepositionObject>(_ object: N) -> ModifiedNoun<Self, From<N>> {
+    modified(From(object))
+  }
 
-  public func with<N: NounPhrase>(_ object: N) -> ModifiedNoun<Self, With<N>>
-  where N.Form: ArgumentForm { modified(With(object)) }
+  public func with<N: PrepositionObject>(_ object: N) -> ModifiedNoun<Self, With<N>> {
+    modified(With(object))
+  }
 
-  public func about<N: NounPhrase>(_ object: N) -> ModifiedNoun<Self, About<N>>
-  where N.Form: ArgumentForm { modified(About(object)) }
+  public func about<N: PrepositionObject>(_ object: N) -> ModifiedNoun<Self, About<N>> {
+    modified(About(object))
+  }
 }
 
 // MARK: - 動詞にかかる
 
-extension Clause {
-  public func on<N: NounPhrase>(_ object: N) -> ModifiedClause<Self, On<N>>
-  where N.Form: ArgumentForm { modified(On(object)) }
+extension VerbHeaded {
+  public func on<N: PrepositionObject>(_ object: N) -> ModifiedVerb<Self, On<N>> {
+    modified(On(object))
+  }
 
-  public func `in`<N: NounPhrase>(_ object: N) -> ModifiedClause<Self, In<N>>
-  where N.Form: ArgumentForm { modified(In(object)) }
+  public func `in`<N: PrepositionObject>(_ object: N) -> ModifiedVerb<Self, In<N>> {
+    modified(In(object))
+  }
 
-  public func at<N: NounPhrase>(_ object: N) -> ModifiedClause<Self, At<N>>
-  where N.Form: ArgumentForm { modified(At(object)) }
+  public func at<N: PrepositionObject>(_ object: N) -> ModifiedVerb<Self, At<N>> {
+    modified(At(object))
+  }
 
-  public func from<N: NounPhrase>(_ object: N) -> ModifiedClause<Self, From<N>>
-  where N.Form: ArgumentForm { modified(From(object)) }
+  public func from<N: PrepositionObject>(_ object: N) -> ModifiedVerb<Self, From<N>> {
+    modified(From(object))
+  }
 
-  public func with<N: NounPhrase>(_ object: N) -> ModifiedClause<Self, With<N>>
-  where N.Form: ArgumentForm { modified(With(object)) }
+  public func with<N: PrepositionObject>(_ object: N) -> ModifiedVerb<Self, With<N>> {
+    modified(With(object))
+  }
 
-  public func `for`<N: NounPhrase>(_ object: N) -> ModifiedClause<Self, For<N>>
-  where N.Form: ArgumentForm { modified(For(object)) }
+  public func `for`<N: PrepositionObject>(_ object: N) -> ModifiedVerb<Self, For<N>> {
+    modified(For(object))
+  }
 
   /// work at school
-  public func at<N: ActivityPlaceNoun>(_ place: N) -> ModifiedClause<Self, At<N>> { modified(At(place)) }
+  public func at<N: ActivityPlaceNoun>(_ place: N) -> ModifiedVerb<Self, At<N>> { modified(At(place)) }
   /// come from school
-  public func from<N: ActivityPlaceNoun>(_ place: N) -> ModifiedClause<Self, From<N>> { modified(From(place)) }
+  public func from<N: ActivityPlaceNoun>(_ place: N) -> ModifiedVerb<Self, From<N>> { modified(From(place)) }
 }
 
-extension Clause where Head: TakesTo {
+extension VerbHeaded where Head: TakesTo {
   /// 行き先か話し相手: went to the city / talked to him
-  public func to<N: NounPhrase>(_ object: N) -> ModifiedClause<Self, To<N>>
-  where N.Form: ArgumentForm { modified(To(object)) }
+  public func to<N: PrepositionObject>(_ object: N) -> ModifiedVerb<Self, To<N>> {
+    modified(To(object))
+  }
 
   /// go to school
-  public func to<N: ActivityPlaceNoun>(_ place: N) -> ModifiedClause<Self, To<N>> { modified(To(place)) }
+  public func to<N: ActivityPlaceNoun>(_ place: N) -> ModifiedVerb<Self, To<N>> { modified(To(place)) }
 }
 
-extension Clause where Head: TakesAbout {
+extension VerbHeaded where Head: TakesAbout {
   /// 話題: talked about the movie
-  public func about<N: NounPhrase>(_ object: N) -> ModifiedClause<Self, About<N>>
-  where N.Form: ArgumentForm { modified(About(object)) }
+  public func about<N: PrepositionObject>(_ object: N) -> ModifiedVerb<Self, About<N>> {
+    modified(About(object))
+  }
 }
 
 // MARK: - 目的語が空いた前置詞句
 
-/// 前置詞の目的語が空いた節。前置詞だけが後ろに残ります: the table that `he left the phone on ▢`
-public struct StrandedClause<Content: Clause, Phrase: PrepositionalPhrase, Missing: Antecedent>: _PrimitiveClause
-where Phrase.Object == Gap<Missing> {
+/// 前置詞だけが後ろに残った形: the table that `he left the phone on ▢`
+///
+/// 関係代名詞や疑問詞、to 不定詞の前の名詞が、前置詞の目的語にあたるときの形です。
+///
+/// - 正: `What does she talk about?` / `music to listen to`
+/// - 誤: `What does she talk about it?`
+public struct StrandedPreposition<Content: VerbHeaded, P: Preposition, Missing: Antecedent>: _PrimitiveVerbHeaded {
   public typealias Head = Content.Head
-  public typealias Saturation = MissingObject<Missing>
+  public typealias Saturation = MissingPrepositionObject<Content.Saturation, Missing>
 
   let content: Content
-  let phrase: Phrase
+  let phrase: PrepositionalPhrase<P, Gap<Missing>>
 
   public func _resolve(in environment: _GrammarEnvironment) -> _ResolvedClause {
     var clause = content._resolve(in: environment)
@@ -204,35 +166,41 @@ where Phrase.Object == Gap<Missing> {
   }
 }
 
-extension Clause where Saturation == Complete {
-  public func on<A: Antecedent>(_ gap: Gap<A>) -> StrandedClause<Self, On<Gap<A>>, A> {
-    StrandedClause(content: self, phrase: On(gap: gap))
+extension StrandedPreposition: Clause where Content.Saturation: HasSubject {}
+
+extension VerbHeaded where Saturation: CanStrandPreposition {
+  func stranded<P: Preposition, A: Antecedent>(_: P.Type, _ gap: Gap<A>) -> StrandedPreposition<Self, P, A> {
+    StrandedPreposition(content: self, phrase: PrepositionalPhrase(gap: gap))
   }
-  public func `in`<A: Antecedent>(_ gap: Gap<A>) -> StrandedClause<Self, In<Gap<A>>, A> {
-    StrandedClause(content: self, phrase: In(gap: gap))
+
+  public func on<A: Antecedent>(_ gap: Gap<A>) -> StrandedPreposition<Self, OnPreposition, A> {
+    stranded(OnPreposition.self, gap)
   }
-  public func at<A: Antecedent>(_ gap: Gap<A>) -> StrandedClause<Self, At<Gap<A>>, A> {
-    StrandedClause(content: self, phrase: At(gap: gap))
+  public func `in`<A: Antecedent>(_ gap: Gap<A>) -> StrandedPreposition<Self, InPreposition, A> {
+    stranded(InPreposition.self, gap)
   }
-  public func from<A: Antecedent>(_ gap: Gap<A>) -> StrandedClause<Self, From<Gap<A>>, A> {
-    StrandedClause(content: self, phrase: From(gap: gap))
+  public func at<A: Antecedent>(_ gap: Gap<A>) -> StrandedPreposition<Self, AtPreposition, A> {
+    stranded(AtPreposition.self, gap)
   }
-  public func with<A: Antecedent>(_ gap: Gap<A>) -> StrandedClause<Self, With<Gap<A>>, A> {
-    StrandedClause(content: self, phrase: With(gap: gap))
+  public func from<A: Antecedent>(_ gap: Gap<A>) -> StrandedPreposition<Self, FromPreposition, A> {
+    stranded(FromPreposition.self, gap)
   }
-  public func `for`<A: Antecedent>(_ gap: Gap<A>) -> StrandedClause<Self, For<Gap<A>>, A> {
-    StrandedClause(content: self, phrase: For(gap: gap))
+  public func with<A: Antecedent>(_ gap: Gap<A>) -> StrandedPreposition<Self, WithPreposition, A> {
+    stranded(WithPreposition.self, gap)
+  }
+  public func `for`<A: Antecedent>(_ gap: Gap<A>) -> StrandedPreposition<Self, ForPreposition, A> {
+    stranded(ForPreposition.self, gap)
   }
 }
 
-extension Clause where Saturation == Complete, Head: TakesTo {
-  public func to<A: Antecedent>(_ gap: Gap<A>) -> StrandedClause<Self, To<Gap<A>>, A> {
-    StrandedClause(content: self, phrase: To(gap: gap))
+extension VerbHeaded where Saturation: CanStrandPreposition, Head: TakesTo {
+  public func to<A: Antecedent>(_ gap: Gap<A>) -> StrandedPreposition<Self, ToPreposition, A> {
+    stranded(ToPreposition.self, gap)
   }
 }
 
-extension Clause where Saturation == Complete, Head: TakesAbout {
-  public func about<A: Antecedent>(_ gap: Gap<A>) -> StrandedClause<Self, About<Gap<A>>, A> {
-    StrandedClause(content: self, phrase: About(gap: gap))
+extension VerbHeaded where Saturation: CanStrandPreposition, Head: TakesAbout {
+  public func about<A: Antecedent>(_ gap: Gap<A>) -> StrandedPreposition<Self, AboutPreposition, A> {
+    stranded(AboutPreposition.self, gap)
   }
 }

@@ -4,7 +4,7 @@ import Testing
 @Suite struct NounTests {
 
   /// Renders a noun as an object, and returns only the noun.
-  private func object(_ phrase: some NounPhrase<some ArgumentForm, some GrammaticalNumber, some ReferentKind>) -> String {
+  private func object(_ phrase: some NounPhrase) -> String {
     String(Like(subject: I(), object: phrase).render().text.dropFirst("I like ".count).dropLast())
   }
 

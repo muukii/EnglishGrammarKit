@@ -149,7 +149,7 @@ struct Linearizer {
       }
     }
     for case .mannerAtEnd(let adverb) in clause.adjuncts { speak(adverb, .manner, under: verb) }
-    if let time = clause.tense.time, clause.modal == nil { speak(time, .time, under: verb) }
+    for case .time(let time) in clause.adjuncts { speak(time, .time, under: verb) }
 
     let formalSubject = verb.children.first { $0.role == .formalSubject }
     if let clause = arguments.realSubject {
@@ -159,28 +159,34 @@ struct Linearizer {
   }
 
   /// Speaks a clause without a subject: an infinitive or a gerund.
+  ///
+  /// - Parameter front: What the gap stands for, in an infinitive that describes a noun.
   @discardableResult
   private mutating func speak(
     _ clause: _ResolvedClause,
     _ role: Role,
     _ form: VerbGroup.Form,
-    under parent: Node
+    under parent: Node,
+    front: Node? = nil
   ) -> Node {
     let node = Node(role)
     parent.children.append(node)
-    speak(clause, as: node, form: form, front: nil)
+    speak(clause, as: node, form: form, front: front)
     return node
   }
 
   // MARK: - Noun phrases
 
   private mutating func speak(_ phrase: _ResolvedNounPhrase, _ role: Role, under parent: Node, front: Node?) {
-    let word: Word
+    let word: Spelling
     switch phrase.head {
     case .word(let head): word = head
     case .unspoken: return
     case .gerund(let clause):
       speak(clause, role, .gerund, under: parent)
+      return
+    case .infinitive(let clause):
+      speak(clause, role, .toInfinitive, under: parent)
       return
     case .gap:
       // The word was already spoken at the front, or isn't spoken at all. Only its place in the tree is left.
@@ -224,6 +230,12 @@ struct Linearizer {
       pronoun.antecedent = head
       if let word = relative.pronoun { speak(word, as: pronoun) }
       speak(relative.clause, as: verb, front: pronoun)
+    }
+
+    for infinitive in phrase.infinitives {
+      let gap = Node(.object)
+      gap.antecedent = head
+      speak(infinitive, .infinitiveModifier, .toInfinitive, under: head, front: gap)
     }
   }
 

@@ -1,7 +1,7 @@
 import SentenceKit
 import Testing
 
-@Suite struct NonfiniteTests {
+@Suite struct VerbalTests {
 
   @Test func gerunds() {
     let buying = Gerund(Buy(object: Gift().plural()))

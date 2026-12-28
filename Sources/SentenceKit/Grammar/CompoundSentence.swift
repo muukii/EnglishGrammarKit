@@ -1,14 +1,14 @@
 // 重文。文と文を、対等につなぎます。
 
-/// 重文の部品になれるもの。1つの節か、もうつないである文です。
-public protocol SentencePart: Sendable {
+/// What can come before a conjunction: one clause, or clauses that are already joined.
+public protocol _SentencePart: Sendable {
   func _resolveParts(in environment: _GrammarEnvironment) -> _ResolvedParts
 }
 
 /// 等位接続詞: and, but, or, so
 ///
 /// - 正: `She is busy, but he can come.`
-public protocol Conjunction: Sendable {
+public protocol Conjunction: Word {
   static var _word: String { get }
 }
 
@@ -18,8 +18,8 @@ public protocol Conjunction: Sendable {
 ///
 /// - 正: `She is busy, but he is not busy.`
 /// - 誤: `Buying gifts, but he is busy.` → 前が文になっていない
-public struct CompoundSentence<First: SentencePart, C: Conjunction, Second: Clause>: SentencePart
-where Second.Saturation: Sentence {
+public struct CompoundSentence<First: _SentencePart, C: Conjunction, Second: Clause>: Sentence, _SentencePart
+where Second.Saturation: Independent {
   let first: First
   let second: Second
 
@@ -36,46 +36,46 @@ where Second.Saturation: Sentence {
 // つなぐ文の前は平叙文です。最後の文だけは、疑問文にもできます。
 extension Clause where Saturation: Statement {
   /// 〜、そして…
-  public func and<C: Clause>(_ clause: C) -> CompoundSentence<Self, And, C> where C.Saturation: Sentence {
+  public func and<C: Clause>(_ clause: C) -> CompoundSentence<Self, And, C> where C.Saturation: Independent {
     CompoundSentence(first: self, second: clause)
   }
   /// 〜、しかし…
-  public func but<C: Clause>(_ clause: C) -> CompoundSentence<Self, But, C> where C.Saturation: Sentence {
+  public func but<C: Clause>(_ clause: C) -> CompoundSentence<Self, But, C> where C.Saturation: Independent {
     CompoundSentence(first: self, second: clause)
   }
   /// 〜、または…
-  public func or<C: Clause>(_ clause: C) -> CompoundSentence<Self, Or, C> where C.Saturation: Sentence {
+  public func or<C: Clause>(_ clause: C) -> CompoundSentence<Self, Or, C> where C.Saturation: Independent {
     CompoundSentence(first: self, second: clause)
   }
   /// 〜、だから…
-  public func so<C: Clause>(_ clause: C) -> CompoundSentence<Self, So, C> where C.Saturation: Sentence {
+  public func so<C: Clause>(_ clause: C) -> CompoundSentence<Self, So, C> where C.Saturation: Independent {
     CompoundSentence(first: self, second: clause)
   }
 }
 
 extension CompoundSentence where Second.Saturation: Statement {
-  public func and<N: Clause>(_ clause: N) -> CompoundSentence<Self, And, N> where N.Saturation: Sentence {
+  public func and<N: Clause>(_ clause: N) -> CompoundSentence<Self, And, N> where N.Saturation: Independent {
     CompoundSentence<Self, And, N>(first: self, second: clause)
   }
-  public func but<N: Clause>(_ clause: N) -> CompoundSentence<Self, But, N> where N.Saturation: Sentence {
+  public func but<N: Clause>(_ clause: N) -> CompoundSentence<Self, But, N> where N.Saturation: Independent {
     CompoundSentence<Self, But, N>(first: self, second: clause)
   }
-  public func or<N: Clause>(_ clause: N) -> CompoundSentence<Self, Or, N> where N.Saturation: Sentence {
+  public func or<N: Clause>(_ clause: N) -> CompoundSentence<Self, Or, N> where N.Saturation: Independent {
     CompoundSentence<Self, Or, N>(first: self, second: clause)
   }
-  public func so<N: Clause>(_ clause: N) -> CompoundSentence<Self, So, N> where N.Saturation: Sentence {
+  public func so<N: Clause>(_ clause: N) -> CompoundSentence<Self, So, N> where N.Saturation: Independent {
     CompoundSentence<Self, So, N>(first: self, second: clause)
   }
 }
 
-extension Clause where Saturation == Subjectless {
+extension VerbHeaded where Saturation == Subjectless {
   @available(*, unavailable, message: "but や and でつなぐのは、主語のある文どうしです")
   public func and<C: Clause>(_ clause: C) -> Self { self }
   @available(*, unavailable, message: "but や and でつなぐのは、主語のある文どうしです")
   public func but<C: Clause>(_ clause: C) -> Self { self }
 }
 
-extension Clause where Saturation == Question {
+extension VerbHeaded where Saturation: _QuestionState {
   @available(*, unavailable, message: "疑問文の後ろに文はつなげません。疑問文は最後に置きます")
   public func and<C: Clause>(_ clause: C) -> Self { self }
   @available(*, unavailable, message: "疑問文の後ろに文はつなげません。疑問文は最後に置きます")

@@ -1,24 +1,23 @@
-// 名詞句の性質。
+// 名詞を中心にしたまとまりの性質。
 //
 // 規則は protocol で、名詞の形は型で表します。形が規則に準拠していれば、その書き方ができます。
 // 間違えやすい組み合わせは「利用できない準拠」として書き、理由をコンパイルエラーに出します。
 
 // MARK: - 形
 
-/// 名詞句が今どんな形をしているか。
+/// 名詞を中心にしたまとまりが、今どんな形をしているか。
 ///
-/// 形ごとに、できることが違います。
+/// 形ごとに、付けられるものが違います。
 ///
-/// | 形 | 例 | 主語・目的語 | the / my | a | 形容詞 |
+/// | 形 | 例 | 名詞句か | the / my | a | 形容詞 |
 /// |---|---|---|---|---|---|
 /// | ``NeedsDeterminer`` | phone | × | ○ | ○ | ○ |
 /// | ``BarePlural`` | phones | ○ | ○ | × | ○ |
 /// | ``Uncountable`` | water | ○ | ○ | × | ○ |
 /// | ``Determined`` | the phone | ○ | × | × | ○ |
 /// | ``Pronominal`` | she | ○ | × | × | × |
-/// | ``ProperName`` | Mu | ○ | × | × | × |
+/// | ``ProperName`` | Emma | ○ | × | × | × |
 /// | ``Indefinite`` | someone | ○ | × | × | × |
-/// | ``GerundForm`` | buying gifts | ○ | × | × | × |
 public protocol NounForm: Sendable {}
 
 /// 可算名詞の単数で、限定詞がまだない形: phone
@@ -51,10 +50,10 @@ public enum Determined: NounForm {}
 /// - 誤: `The she left.`
 public enum Pronominal: NounForm {}
 
-/// 人の名前の形: Mu
+/// 固有名詞の形: Emma
 ///
-/// - 正: `Mu left.`
-/// - 誤: `My Mu left.`
+/// - 正: `Emma left.`
+/// - 誤: `My Emma left.`
 public enum ProperName: NounForm {}
 
 /// 不定代名詞の形: someone, something
@@ -65,32 +64,7 @@ public enum ProperName: NounForm {}
 /// - 誤: `the someone` / `old someone`
 public enum Indefinite: NounForm {}
 
-/// 動名詞の形: buying gifts
-///
-/// - 正: `Buying gifts is stressful.`
-/// - 誤: `The buying gifts is stressful.`
-public enum GerundForm: NounForm {}
-
-// MARK: - 主語や目的語になれるか
-
-/// 主語・目的語・補語になれる形。
-///
-/// 可算名詞の単数だけは、そのままではなれません。
-///
-/// - 正: `She bought a phone.` / `She bought phones.` / `She bought water.`
-/// - 誤: `She bought phone.` → ``NeedsDeterminer`` は準拠していない
-public protocol ArgumentForm: NounForm {}
-
-extension BarePlural: ArgumentForm {}
-extension Uncountable: ArgumentForm {}
-extension Determined: ArgumentForm {}
-extension Pronominal: ArgumentForm {}
-extension ProperName: ArgumentForm {}
-extension Indefinite: ArgumentForm {}
-extension GerundForm: ArgumentForm {}
-
-@available(*, unavailable, message: "可算名詞の単数には a / the / my などが必要です")
-extension NeedsDeterminer: ArgumentForm {}
+// MARK: - 直接目的語になれるか
 
 /// 第4文型の直接目的語になれる形。
 ///
@@ -99,17 +73,13 @@ extension NeedsDeterminer: ArgumentForm {}
 ///
 /// - 正: `She gave him a book.` / `She gave it to him.`
 /// - 誤: `She gave him it.`
-public protocol DirectObjectForm: ArgumentForm {}
+public protocol DirectObjectForm: NounForm {}
 
 extension BarePlural: DirectObjectForm {}
 extension Uncountable: DirectObjectForm {}
 extension Determined: DirectObjectForm {}
 extension ProperName: DirectObjectForm {}
 extension Indefinite: DirectObjectForm {}
-extension GerundForm: DirectObjectForm {}
-
-@available(*, unavailable, message: "可算名詞の単数には a / the / my などが必要です")
-extension NeedsDeterminer: DirectObjectForm {}
 
 @available(*, unavailable, message: "直接目的語が代名詞のときは、give it to him の形にします")
 extension Pronominal: DirectObjectForm {}

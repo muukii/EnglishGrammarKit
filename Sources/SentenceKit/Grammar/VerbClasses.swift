@@ -13,9 +13,9 @@
 /// enum DrinkVerb: IntransitiveVerb, TransitiveVerb {
 ///   static let forms = VerbForms("drink", past: "drank")
 /// }
-/// typealias Drink<P: SentencePattern, S: Saturation> = VerbClause<DrinkVerb, P, S>
+/// typealias Drink<P: SentencePattern, S: Saturation> = VerbFrame<DrinkVerb, P, S>
 /// ```
-public protocol Verb: Sendable {
+public protocol Verb: Word {
   /// 動詞の活用。
   static var forms: VerbForms { get }
 }
@@ -48,6 +48,18 @@ public protocol NominalLinkingVerb: LinkingVerb {}
 /// - 正: `She likes music.`
 /// - 誤: `She likes.` → 目的語がない
 public protocol TransitiveVerb: Verb {}
+
+/// 動名詞を目的語に取れる動詞: enjoy, like
+///
+/// - 正: `She enjoys buying gifts.`
+/// - 誤: `She enjoys to buy gifts.`
+public protocol TakesGerund: TransitiveVerb {}
+
+/// to 不定詞を目的語に取れる動詞: want, like
+///
+/// - 正: `She wants to buy a gift.`
+/// - 誤: `She wants buying a gift.`
+public protocol TakesToInfinitive: TransitiveVerb {}
 
 /// 授与動詞（第4文型 SVOO）。間接目的語と直接目的語を取れます。
 ///

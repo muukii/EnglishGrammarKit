@@ -79,11 +79,12 @@ private let giftSentence =
   }
 
   @Test func shortTypes() {
+    #expect(String(describing: type(of: Buy(object: Gift().a()))) == "VerbFrame<BuyVerb, SVO<Unspoken, DeterminedNoun<Gift, IndefiniteArticle>>, Subjectless>")
     #expect(
       String(describing: type(of: Phone().the().old()))
         == "ModifiedNoun<DeterminedNoun<Phone, The>, Old>")
     #expect(
       String(describing: type(of: Like(subject: She(), object: Music()).tense(Past())))
-        == "ModifiedClause<VerbClause<LikeVerb, SVO<She, Music>, Complete>, Past<NoTime>>")
+        == "TensedVerb<VerbFrame<LikeVerb, SVO<She, Music>, Complete>, Past<NoTime>>")
   }
 }

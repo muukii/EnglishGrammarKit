@@ -1,11 +1,11 @@
-extension Clause where Saturation: Sentence {
-  /// Builds the sentence and its tree.
+extension VerbHeaded where Saturation: Independent {
+  /// 英文と木を作ります。
   public func render() -> Rendering {
     Linearizer.render(_resolveParts(in: _GrammarEnvironment()))
   }
 }
 
-extension Clause where Saturation == Subjectless {
+extension VerbHeaded where Saturation == Subjectless {
   @available(*, unavailable, message: "主語がないので、文になりません。subject: を書くか、動名詞や to 不定詞としてほかの文の中で使います")
   public func render() -> Rendering { fatalError() }
 }
@@ -84,6 +84,7 @@ public enum Role: String, Sendable, Hashable, Codable, CaseIterable {
   case determiner
   case adjective
   case relativeClause
+  case infinitiveModifier
   case prepositionalPhrase
   case prepositionObject
   case auxiliary
@@ -112,6 +113,7 @@ public enum Role: String, Sendable, Hashable, Codable, CaseIterable {
     case .determiner: "\(head) を限定する"
     case .adjective: "どんな \(head) か"
     case .relativeClause: "どの \(head) かを説明する節"
+    case .infinitiveModifier: "どんな \(head) かを説明する to 不定詞"
     case .prepositionalPhrase: "\(head) にかかる前置詞句"
     case .prepositionObject: "\(head) の目的語"
     case .auxiliary: "\(head) を助けて、時制や可能性、疑問などを表す"

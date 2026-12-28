@@ -1,0 +1,127 @@
+// 2つめの軸: どう働くか。
+//
+// 同じ「句」でも、文の中での働きは違います。準拠している protocol を見れば、用法の一覧になります。
+//
+//     struct ToInfinitive: VerbalPhrase, Nominal, Adjectival, Adverbial, Complement
+//     // 名詞的用法、形容詞的用法、副詞的用法
+
+/// 名詞の働きをするもの。主語や目的語になります。
+///
+/// 可算名詞の単数（phone）は、語としては名詞でも、まだこの働きはできません。限定詞が付いて名詞句になると働けます。
+///
+/// - 正: `The phone is old.` / `Buying gifts is stressful.` / `To see her is great.`
+/// - 誤: `Phone is old.` → phone は名詞で、名詞句ではない
+public protocol Nominal: Constituent, _Argument {
+  /// 単数か複数か。動詞の形を決めます。句や節は単数として扱います。
+  associatedtype Number: GrammaticalNumber
+  /// 人か物か。
+  associatedtype Referent: ReferentKind
+}
+
+/// 形容詞の働きをするもの。名詞にかかります。
+///
+/// 外しても、名詞句はそのまま使えます。
+///
+/// - 形容詞: the **old** phone
+/// - 前置詞句: the phone **on the table**
+/// - 関係代名詞の節: the phone **that he left**
+/// - to 不定詞: a book **to read**
+public protocol Adjectival: Constituent {
+  func _attach(to phrase: inout _ResolvedNounPhrase, in environment: _GrammarEnvironment)
+}
+
+/// 副詞の働きをするもの。動詞にかかります。
+///
+/// 外しても、文はそのまま成り立ちます。
+///
+/// - 副詞: She **quickly** left.
+/// - 前置詞句: She left **with him**.
+/// - to 不定詞: She left **to see him**.
+/// - 時を表す語句: She left **last night**.
+public protocol Adverbial: Constituent {
+  func _attach(to clause: inout _ResolvedClause, in environment: _GrammarEnvironment)
+}
+
+/// 補語になるもの。主語か目的語が「何であるか」「どうであるか」を説明します。
+///
+/// - 形容詞: She is **happy**.
+/// - 名詞句: She is **a teacher**.
+/// - 動名詞、to 不定詞: The problem is **to buy a gift**.
+/// - 原形不定詞: She watched him **go**.
+/// - 誤: `She looks happily.` → 副詞は補語にならない
+public protocol Complement: Constituent, _ComplementPosition {}
+
+extension Complement where Self: Nominal {
+  public func _resolveComplement(in environment: _GrammarEnvironment) -> _ResolvedComplement {
+    .phrase(_resolveArgument(.objective, in: environment))
+  }
+}
+
+/// 名詞の働きをするもののうち、前置詞の後ろに置けるもの。名詞句と動名詞です。
+///
+/// - 正: `She talked about buying a gift.`
+/// - 誤: `She talked about to buy a gift.` → 前置詞の後ろの動詞は動名詞にする
+public protocol PrepositionObject: Nominal {}
+
+// MARK: - 文型の場所
+
+/// Anything that can stand where a subject or an object goes: a ``Nominal``, or something unspoken.
+public protocol _Argument: Sendable {
+  func _resolveArgument(_ grammaticalCase: _GrammaticalCase, in environment: _GrammarEnvironment)
+    -> _ResolvedNounPhrase
+}
+
+/// Anything that can stand where a complement goes: a ``Complement`` or a ``Gap``.
+public protocol _ComplementPosition: Sendable {
+  func _resolveComplement(in environment: _GrammarEnvironment) -> _ResolvedComplement
+}
+
+/// 関係代名詞や疑問詞、to 不定詞の後ろに残る、空いた場所。
+///
+/// 名詞句ではないので、形容詞などは付けられません。型が先行詞を覚えているので、
+/// 節を入れ子にしたとき、別の名詞の場所と取り違えるとコンパイルできません。
+///
+/// - 正: the phone that he left ▢
+/// - 誤: the phone that he left it
+public struct Gap<Missing: Antecedent>: _Argument, _ComplementPosition {
+  init() {}
+
+  public func _resolveArgument(
+    _ grammaticalCase: _GrammaticalCase, in environment: _GrammarEnvironment
+  ) -> _ResolvedNounPhrase { .gap(in: environment) }
+
+  public func _resolveComplement(in environment: _GrammarEnvironment) -> _ResolvedComplement {
+    .phrase(.gap(in: environment))
+  }
+}
+
+/// 空いた場所に入るもの。関係代名詞なら先行詞、疑問詞なら尋ねているものです。
+public protocol Antecedent: Sendable {
+  associatedtype Number: GrammaticalNumber
+  associatedtype Referent: ReferentKind
+}
+
+/// 言わない主語。動詞句の、意味上の主語です。
+///
+/// - 正: `Buying gifts is stressful.`（だれが買うかは言っていない）
+public struct Unspoken: _Argument {
+  init() {}
+
+  public func _resolveArgument(
+    _ grammaticalCase: _GrammaticalCase, in environment: _GrammarEnvironment
+  ) -> _ResolvedNounPhrase { .unspoken }
+}
+
+/// 形式主語の it。本当の主語が長いとき、文の頭に置きます。
+///
+/// 「それ」という意味はありません。代名詞の ``It`` とは別の型です。
+///
+/// - 正: `It is great to watch movies.`
+/// - 誤: `This is great to watch movies.`
+public struct FormalIt: Word, _Argument {
+  public init() {}
+
+  public func _resolveArgument(
+    _ grammaticalCase: _GrammaticalCase, in environment: _GrammarEnvironment
+  ) -> _ResolvedNounPhrase { .formalSubject }
+}

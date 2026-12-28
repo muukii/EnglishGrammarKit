@@ -48,6 +48,20 @@ extension UseVerb: IntransitiveVerb {}
 @available(*, unavailable, message: "discuss は他動詞です。何を話し合うのか、目的語が必要です")
 extension DiscussVerb: IntransitiveVerb {}
 
+// MARK: - 動名詞と to 不定詞を取り違えてしまう
+
+@available(*, unavailable, message: "enjoy の後ろの動詞は、to 不定詞ではなく動名詞にします: enjoy buying gifts")
+extension EnjoyVerb: TakesToInfinitive {}
+
+@available(*, unavailable, message: "want の後ろの動詞は、動名詞ではなく to 不定詞にします: want to buy a gift")
+extension WantVerb: TakesGerund {}
+
+@available(*, unavailable, message: "enjoy は他動詞です。何を楽しむのか、目的語が必要です")
+extension EnjoyVerb: IntransitiveVerb {}
+
+@available(*, unavailable, message: "want は他動詞です。何が欲しいのか、目的語が必要です")
+extension WantVerb: IntransitiveVerb {}
+
 // MARK: - 場所を忘れてしまう
 
 @available(*, unavailable, message: "put には場所も必要です: put the phone on the table")

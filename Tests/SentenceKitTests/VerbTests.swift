@@ -1,7 +1,7 @@
 import SentenceKit
 import Testing
 
-private struct Emma: Name { static let word = Word("Emma") }
+private struct Emma: ProperNoun, RefersToPerson { static let spelling = Spelling("Emma") }
 
 @Suite struct VerbTests {
 
