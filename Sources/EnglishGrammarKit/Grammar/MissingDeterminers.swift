@@ -119,7 +119,7 @@ extension NounHeaded where Form: TakesPrepositionalPhrase {
 extension PrepositionalPhrase where Object == It {
   @available(*, unavailable, message: "可算名詞の単数には a / the / my などが必要です")
   public init<N: _BareSingular>(_ object: () -> N) { fatalError() }
-  @available(*, unavailable, message: "前置詞の後ろが空くときは、{ } ではなく .on(table) や Listen(to: music) のように書きます")
+  @available(*, unavailable, message: "前置詞の後ろが空くときは、.on { table } のようにドットで続けるか、Listen(to: music) のように引数で書きます")
   public init<A: Antecedent>(_ gap: () -> Gap<A>) { fatalError() }
 }
 

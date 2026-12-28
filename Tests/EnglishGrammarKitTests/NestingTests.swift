@@ -183,6 +183,59 @@ private func same<T: NounPhrase>(_ nested: T, _ flat: T, _ text: String, sourceL
     same(Who { someone in someone { Leave() } }.tense(Past()), Who { Leave(subject: $0) }.tense(Past()), "Who left?")
   }
 
+  /// A long subject takes its predicate after a dot, because Swift doesn't allow `The { … } { … }`.
+  @Test func longSubjects() {
+    same(
+      The { Phone().old() }.predicate { Be { Great() } }, Phone().the().old().predicate(Be(complement: Great())),
+      "The old phone is great.")
+    same(
+      The { Man() }.who { man in man { Leave() } }.predicate { Buy { A { Gift() } } }.tense(Past()),
+      Man().the().who { $0.predicate(Leave()) }.predicate(Buy(object: Gift().a())).tense(Past()),
+      "The man who left bought a gift.")
+    same(
+      Gerund { Buy { Gift().plural() } }.predicate { Be { Stressful() } },
+      Gerund(Buy(object: Gift().plural())).predicate(Be(complement: Stressful())), "Buying gifts is stressful.")
+    same(She().predicate { Eat() }, She { Eat() }, "She eats.")
+    same(
+      The { Book() }.that { book in The { Teacher() }.predicate { Like { book } } },
+      Book().the().that { Teacher().the().predicate(Like(object: $0)) }, "the book that the teacher likes")
+  }
+
+  @Test func prepositions() {
+    same(She { Go() }.to { School() }, She().predicate(Go()).to(School()), "She goes to school.")
+    same(She { Work() }.at { School() }, She().predicate(Work()).at(School()), "She works at school.")
+    same(She { Buy { It() } }.for { He() }, She().predicate(Buy(object: It())).for(He()), "She buys it for him.")
+    same(
+      She { Talk() }.about { Gerund { Buy { Gift().plural() } } }, She().predicate(Talk()).about(Gerund(Buy(object: Gift().plural()))),
+      "She talks about buying gifts.")
+    same(
+      I { See { The { Man() }.in { The { Room() } } } }, I().predicate(See(object: Man().the().in(Room().the()))),
+      "I see the man in the room.")
+    same(
+      I { See { The { Man() } }.in { The { Room() } } }, I().predicate(See(object: Man().the())).in(Room().the()),
+      "I see the man in the room.")
+    same(Phone().on { The { Table() } }.the(), Phone().the().on(Table().the()), "the phone on the table")
+    same(
+      The { Table() }.that { table in He { Leave { It() } }.tense(Past()).on { table } },
+      Table().the().that { He().predicate(Leave(object: It())).tense(Past()).on($0) }, "the table that he left it on")
+    same(
+      A { Friend() }.to { friend in Go().with { friend } }, Friend().a().to { Go().with($0) }, "a friend to go with")
+    same(
+      What { thing in She { Talk() }.about { thing } }, What { She().predicate(Talk()).about($0) }, "What does she talk about?")
+    same(
+      She { Want { ToInfinitive { Eat().negative().with { He() } } } },
+      She().predicate(Want(object: ToInfinitive(Eat().negative().with(He())))), "She wants not to eat with him.")
+  }
+
+  /// `Any` around a nested sentence doesn't get in the way of its type.
+  @Test func insideOtherCalls() {
+    func text(_ values: Any...) -> String { values.map { "\($0)" }.joined() }
+    #expect(text(She { Buy { It() } }.render().text) == "She buys it.")
+    #expect([She { Buy { It() } }.tense(Past()).render().text] == ["She bought it."])
+    #expect(text(type(of: She { Eat() })) == text(type(of: She().predicate(Eat()))))
+    #expect("\(She { Eat() }.render().text)" == "She eats.")
+  }
+
   @Test func modifiers() {
     let eat = She { Eat() }
     same(eat.negative().perfect(), She { Eat().perfect().negative() }, "She has not eaten.")

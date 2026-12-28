@@ -23,15 +23,15 @@
 主語や目的語になります。名詞句だけでなく、動名詞や to 不定詞も主語になれます。
 
 ```swift
-The { Movie() }.predicate(Be { Great() })
+The { Movie() }.predicate { Be { Great() } }
 // → The movie is great.
 
 Gerund { Watch { Movie().plural() } }
-  .predicate(Be { Great() })
+  .predicate { Be { Great() } }
 // → Watching movies is great.
 
 ToInfinitive { See { She() } }
-  .predicate(Be { Great() })
+  .predicate { Be { Great() } }
 // → To see her is great.
 ```
 
@@ -51,7 +51,7 @@ She { Read { The { Book().old() } } }
 // → She reads the old book.
 
 She {
-  Read { The { Book() }.on(The { Table() }) }
+  Read { The { Book() }.on { The { Table() } } }
 }
 // → She reads the book on the table.
 
@@ -80,7 +80,7 @@ She {
 She { Come() }.manner(Quietly())
 // → She quietly comes.
 
-She { Come() }.with(He())
+She { Come() }.with { He() }
 // → She comes with him.
 
 She { Come() }.purpose(See { He() })
@@ -107,9 +107,7 @@ She {
 // → She makes him happy.
 
 The { Problem() }
-  .predicate(
-    Be { ToInfinitive { Buy { A { Gift() } } } }
-  )
+  .predicate { Be { ToInfinitive { Buy { A { Gift() } } } } }
 // → The problem is to buy a gift.
 ```
 

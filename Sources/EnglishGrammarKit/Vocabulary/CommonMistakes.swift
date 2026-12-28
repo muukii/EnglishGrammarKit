@@ -5,7 +5,7 @@
 
 // MARK: - 自動詞なのに、目的語を続けてしまう
 
-@available(*, unavailable, message: "go は自動詞です。行き先は .to(…) か .place(Home()) で書きます")
+@available(*, unavailable, message: "go は自動詞です。行き先は .to { … } か .place(Home()) で書きます")
 extension GoVerb: TransitiveVerb {}
 
 @available(*, unavailable, message: "sleep は自動詞です。目的語は取れません")
@@ -14,7 +14,7 @@ extension SleepVerb: TransitiveVerb {}
 @available(*, unavailable, message: "arrive は自動詞です。着いた場所は .at(…) か .in(…) で書きます")
 extension ArriveVerb: TransitiveVerb {}
 
-@available(*, unavailable, message: "talk は自動詞です。話題は .about(…)、相手は .to(…) で書きます")
+@available(*, unavailable, message: "talk は自動詞です。話題は .about { … }、相手は .to { … } で書きます")
 extension TalkVerb: TransitiveVerb {}
 
 @available(*, unavailable, message: "listen は自動詞です。「〜を聞く」は listen to … で、to: か To { … } に書きます")
@@ -29,7 +29,7 @@ extension WaitVerb: TransitiveVerb {}
 @available(*, unavailable, message: "look は自動詞です。「〜を見る」は look at … で、at: か At { … } に書きます")
 extension LookVerb: TransitiveVerb {}
 
-@available(*, unavailable, message: "come は自動詞です。来る場所は .to(…) か .place(Home()) で書きます")
+@available(*, unavailable, message: "come は自動詞です。来る場所は .to { … } か .place(Home()) で書きます")
 extension ComeVerb: TransitiveVerb {}
 
 @available(*, unavailable, message: "work は自動詞です。働く場所は .at(…) か .in(…) で書きます")
@@ -101,13 +101,13 @@ extension MakeVerb: TakesTo {}
 
 // MARK: - 受け手を modifier で足してしまう
 
-@available(*, unavailable, message: "受け手は引数の to: に書きます: Give(object: It(), to: He())")
+@available(*, unavailable, message: "受け手は動詞の中に書きます: Give { It(); To { He() } }")
 extension GiveVerb: TakesTo {}
 
-@available(*, unavailable, message: "受け手は引数の to: に書きます: Read(object: It(), to: He())")
+@available(*, unavailable, message: "受け手は動詞の中に書きます: Read { It(); To { He() } }")
 extension ReadVerb: TakesTo {}
 
-@available(*, unavailable, message: "受け手は引数の to: に書きます: Write(object: It(), to: He())")
+@available(*, unavailable, message: "受け手は動詞の中に書きます: Write { It(); To { He() } }")
 extension WriteVerb: TakesTo {}
 
 // MARK: - about を付けてしまう

@@ -108,7 +108,7 @@ private let giftSentence =
   @Test func nested() {
     var sentence = giftSentence
     sentence = Gerund { Buy { Gift().plural() } }
-      .predicate(Be { Stressful() })
+      .predicate { Be { Stressful() } }
       .modal(Can())
       .but(
         FormalIt {

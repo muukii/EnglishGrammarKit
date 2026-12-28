@@ -31,7 +31,7 @@ She { Buy { It() } }
 
 ### 必要なものは { } の中、外せるものはドット
 
-中心の語が必要とするものは、その語の `{ }` の中に書きます。主語には述語、動詞には目的語や補語、限定詞には名詞です。外しても成り立つ副詞や前置詞句、文全体にかかる時制や否定は、外にドットで付けます。
+中心の語が必要とするものは、その語の `{ }` の中に書きます。主語には述語、動詞には目的語や補語、限定詞には名詞です。外しても成り立つ副詞や前置詞句、文全体にかかる時制や否定は、外にドットで付けます。前置詞のドットも、必要な目的語を `{ }` の中に書きます。
 
 ```swift
 She {
@@ -40,7 +40,7 @@ She {
   }
 }
 .manner(Quickly())
-.in(The { Room() })
+.in { The { Room() } }
 // → She quickly picks up the phone in the room.
 ```
 
@@ -59,12 +59,18 @@ She {
 
 `{ }` で書けないときは、次の2つの形を使います。
 
-- **主語が名詞句のとき:** Swiftでは `The { … }` のすぐ後ろに `{ }` を続けられないので、`.predicate(…)` で述語を続けます。
+- **主語が名詞句のとき:** Swiftでは `The { … }` のすぐ後ろに `{ }` を続けられないので、`.predicate { … }` で述語を続けます。
 - **引数の名前で文型を選ぶとき:** make him a teacher は「彼に先生を作る」とも「彼を先生にする」とも読めます。どちらかは `indirectObject:` や `complement:` で書き分けます。
 
 ```swift
-The { Phone() }.predicate(Be { Old() })
+The { Phone() }.predicate { Be { Old() } }
 // → The phone is old.
+
+The { Man() }
+  .who { man in man { Leave() } }
+  .predicate { Buy { A { Gift() } } }
+  .tense(Past())
+// → The man who left bought a gift.
 
 She { Make(object: He(), complement: A { Teacher() }) }
 // → She makes him a teacher.
@@ -128,7 +134,7 @@ Buy { Gift().plural() }.tense(Past())
 // error: to 不定詞、動名詞、原形不定詞に時制は付きません
 
 Buy { Gift().plural() }
-  .predicate(Be { Stressful() })
+  .predicate { Be { Stressful() } }
 // error: 動詞句のままでは、主語や目的語になれません
 ```
 
@@ -136,7 +142,7 @@ Buy { Gift().plural() }
 
 ```swift
 Gerund { Buy { Gift().plural() } }
-  .predicate(Be { Stressful() })
+  .predicate { Be { Stressful() } }
 // → Buying gifts is stressful.
 ```
 

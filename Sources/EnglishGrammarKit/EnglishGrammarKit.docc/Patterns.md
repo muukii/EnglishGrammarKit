@@ -76,7 +76,7 @@ She {
 }
 // → She gives it to him.
 
-She { Buy { It() } }.for(He())
+She { Buy { It() } }.for { He() }
 // → She buys it for him.
 ```
 
@@ -89,7 +89,7 @@ She {
 }
 // error: 直接目的語が代名詞のときは、give it to him の形にします
 
-She { Buy { It() } }.to(He())
+She { Buy { It() } }.to { He() }
 // error: buy の受け手は to ではなく for で表します
 ```
 
@@ -131,10 +131,10 @@ She { Wait { For { He() } } }
 She { Listen { Music() } }
 // error: listen は自動詞です。「〜を聞く」は listen to … で、to: か To { … } に書きます
 
-She { Arrive() }.to(The { City() })
+She { Arrive() }.to { The { City() } }
 // error: arrive には to ではなく at か in を使います
 
-She { Discuss { It() } }.about(The { Movie() })
+She { Discuss { It() } }.about { The { Movie() } }
 // error: discuss は他動詞です。about は要りません
 ```
 

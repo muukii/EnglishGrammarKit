@@ -46,7 +46,7 @@ She {
 I {
   See {
     The { Table() }.that { table in
-      He { Leave { It() } }.tense(Past()).on(table)
+      He { Leave { It() } }.tense(Past()).on { table }
     }
   }
 }

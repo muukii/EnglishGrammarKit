@@ -16,7 +16,7 @@ let sentence = She {
     The { Phone().old() }.that { phone in
       He { Leave { phone } }
         .tense(Past())
-        .on(The { Table() })
+        .on { The { Table() } }
     }
   }
 }
@@ -146,7 +146,7 @@ sentence = Buy(subject: She(), object: Phone().old().a()).tense(Past())    // �
 
 ```swift
 Gerund { Buy { Gift().plural() } }
-  .predicate(Be { Stressful() })
+  .predicate { Be { Stressful() } }
   .modal(Can())
   .but(
     FormalIt {
@@ -212,8 +212,8 @@ She { Make(indirectObject: He(), directObject: A { Teacher() }) }  // 彼に先�
 She { Make(object: He(), complement: A { Teacher() }) }            // 彼を先生にする
 // どちらも She makes him a teacher.
 
-I { See { The { Man() } } }.in(The { Room() })   // in は see にかかる
-I { See { The { Man() }.in(The { Room() }) } }   // in は man にかかる
+I { See { The { Man() } } }.in { The { Room() } }   // in は see にかかる
+I { See { The { Man() }.in { The { Room() } } } }   // in は man にかかる
 // どちらも I see the man in the room.
 ```
 
@@ -222,7 +222,7 @@ I { See { The { Man() }.in(The { Room() }) } }   // in は man にかかる
 動詞に目的語などを渡すと、動詞句になります。それだけでは文になりませんが、主語の中に書くと節に、準動詞にすると、ほかの文の部品になります。
 
 ```swift
-Gerund { Buy { Gift().plural() } }.predicate(Be { Stressful() })
+Gerund { Buy { Gift().plural() } }.predicate { Be { Stressful() } }
 // → Buying gifts is stressful.
 
 She { Want { ToInfinitive { Buy { Gift().plural() } } } }
@@ -243,7 +243,7 @@ She {
 // → She watches him buy gifts.
 ```
 
-`Gerund { … }` や `The { … }` が主語のときは、Swiftの構文ですぐ後ろに `{ }` を続けられないので、`.predicate(…)` で述語を続けます。
+`Gerund { … }` や `The { … }` が主語のときは、Swiftの構文ですぐ後ろに `{ }` を続けられないので、`.predicate { … }` で述語を続けます。
 
 ## SwiftUIとの対応
 

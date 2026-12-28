@@ -63,7 +63,7 @@ extension DeterminedNoun {
 /// - 誤: `the my phone` / `the she` / `the Emma`
 public protocol UndeterminedForm: NounForm {}
 
-@available(*, unavailable, message: "限定詞は、that の節や to 不定詞より先に付けます: Phone().the().that { … }")
+@available(*, unavailable, message: "限定詞は、that の節や to 不定詞より先に付けます: The { Phone() }.that { … }")
 extension Described: UndeterminedForm {}
 
 extension NeedsDeterminer: UndeterminedForm {}
@@ -88,7 +88,7 @@ extension Indefinite: UndeterminedForm {}
 /// - 誤: `a phones` / `a water` / `every phones`
 public protocol SingularCountForm: NounForm {}
 
-@available(*, unavailable, message: "限定詞は、that の節や to 不定詞より先に付けます: Phone().the().that { … }")
+@available(*, unavailable, message: "限定詞は、that の節や to 不定詞より先に付けます: The { Phone() }.that { … }")
 extension Described: SingularCountForm {}
 
 extension NeedsDeterminer: SingularCountForm {}
@@ -108,7 +108,7 @@ extension Determined: SingularCountForm {}
 /// - 誤: `many phone` / `many water`
 public protocol PluralCountForm: NounForm {}
 
-@available(*, unavailable, message: "限定詞は、that の節や to 不定詞より先に付けます: Phone().the().that { … }")
+@available(*, unavailable, message: "限定詞は、that の節や to 不定詞より先に付けます: The { Phone() }.that { … }")
 extension Described: PluralCountForm {}
 
 extension BarePlural: PluralCountForm {}
@@ -127,7 +127,7 @@ extension Uncountable: PluralCountForm {}
 /// - 誤: `much phones`
 public protocol MassForm: NounForm {}
 
-@available(*, unavailable, message: "限定詞は、that の節や to 不定詞より先に付けます: Phone().the().that { … }")
+@available(*, unavailable, message: "限定詞は、that の節や to 不定詞より先に付けます: The { Phone() }.that { … }")
 extension Described: MassForm {}
 
 extension Uncountable: MassForm {}
@@ -152,7 +152,7 @@ extension NeedsDeterminer: PluralizableForm {}
 @available(*, unavailable, message: "不可算名詞は複数形になりません")
 extension Uncountable: PluralizableForm {}
 
-@available(*, unavailable, message: "複数形にするのは限定詞より先です: Phone().plural().the()")
+@available(*, unavailable, message: "複数形にするのは限定詞より先です: The { Phone().plural() }")
 extension Determined: PluralizableForm {}
 
 /// this と一緒に使える数。単数だけです。

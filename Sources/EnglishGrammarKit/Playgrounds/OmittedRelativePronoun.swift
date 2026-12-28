@@ -26,7 +26,7 @@ internal import Playgrounds
 // ○ 前置詞の目的語が抜けている: the table (that) he left it on
 #Playground("the table he left it on") {
   let table = The { Table() }.that(.omitted) { table in
-    He { Leave { It() } }.tense(Past()).on(table)
+    He { Leave { It() } }.tense(Past()).on { table }
   }
   let sentence = I { See { table } }.render()
 
