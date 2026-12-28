@@ -7,7 +7,7 @@
 副詞は述語に足しますが、時制は節の型（``SubjectPredicate``）の先頭に入り、節全体にかかります。``Tense`` は、語でも句でもないので ``Constituent`` ではありません。
 
 ```swift
-She().predicate(Leave()).tense(Past())
+She { Leave() }.tense(Past())
 // 型: SubjectPredicate<Past<NoTime>, She, VerbFrame<LeaveVerb, SV, Subjectless>, Affirmative, SimpleAspect, Complete>
 ```
 
@@ -16,26 +16,26 @@ She().predicate(Leave()).tense(Past())
 動詞のまとまりは、助動詞、have、動詞の順に並びます。時制を持つのは、先頭の1語です。
 
 ```swift
-She().predicate(Buy(object: It())).tense(Past())
+She { Buy { It() } }.tense(Past())
 // → She bought it.
 
-She().predicate(Buy(object: It())).perfect().tense(Past())
+She { Buy { It() } }.perfect().tense(Past())
 // → She had bought it.
 
-She().predicate(Buy(object: It())).perfect().modal(Could())
+She { Buy { It() } }.perfect().modal(Could())
 // → She could have bought it.
 ```
 
 だから、時制か助動詞のどちらかを、1回だけ付けられます。まだ決めていない節の先頭は ``UnstatedTense`` で、付けるとそこが置き換わります。
 
 ```swift
-She().predicate(Go()).modal(Can()).tense(Past())
+She { Go() }.modal(Can()).tense(Past())
 // error: 助動詞の後ろは原形です
 
-She().predicate(Go()).modal(Will()).modal(Can())
+She { Go() }.modal(Will()).modal(Can())
 // error: 助動詞は1つの節に1つだけです
 
-She().predicate(Go()).tense(Present()).tense(Past())
+She { Go() }.tense(Present()).tense(Past())
 // error: 時制は1つの節に1回だけ付けます
 ```
 
@@ -44,18 +44,18 @@ She().predicate(Go()).tense(Present()).tense(Past())
 yesterday は過去形とだけ使います。現在完了とも使えません。
 
 ```swift
-She().predicate(Go()).place(Home()).tense(Past(Yesterday()))
+She { Go() }.place(Home()).tense(Past(Yesterday()))
 // → She went home yesterday.
 
-She().predicate(Work()).tense(Present(EveryDay()))
+She { Work() }.tense(Present(EveryDay()))
 // → She works every day.
 ```
 
 ```swift
-She().predicate(Go()).tense(Present(Yesterday()))
+She { Go() }.tense(Present(Yesterday()))
 // error: yesterday は過去形と一緒に使います
 
-She().predicate(Buy(object: It())).perfect().tense(Present(Yesterday()))
+She { Buy { It() } }.perfect().tense(Present(Yesterday()))
 // error: yesterday は過去形と一緒に使います
 ```
 
@@ -64,13 +64,13 @@ She().predicate(Buy(object: It())).perfect().tense(Present(Yesterday()))
 否定も完了形も、1つの節に1回だけです。be と助動詞には not をそのまま付け、ほかの動詞には do を足します。どちらかは、ライブラリが選びます。
 
 ```swift
-She().predicate(Go()).negative(.contracted)
+She { Go() }.negative(.contracted)
 // → She doesn't go.
 
-She().predicate(Be(complement: Busy())).negative()
+She { Be { Busy() } }.negative()
 // → She is not busy.
 
-She().predicate(Go()).modal(Can()).negative()
+She { Go() }.modal(Can()).negative()
 // → She cannot go.
 ```
 
@@ -79,18 +79,23 @@ She().predicate(Go()).modal(Can()).negative()
 文に付けた時制は、関係代名詞の節の中にも届きます。節に自分の時制を付ければ、そちらになります。SwiftUIのEnvironmentと同じ流れ方です。
 
 ```swift
-She().predicate(
-  Like(object: Phone().the().that {
-    He().predicate(Buy(object: $0))
-  })
-).tense(Past())
+She {
+  Like {
+    The { Phone() }.that { phone in
+      He { Buy { phone } }
+    }
+  }
+}
+.tense(Past())
 // → She liked the phone that he bought.
 
-She().predicate(
-  Like(object: Phone().the().that {
-    He().predicate(Buy(object: $0)).tense(Past())
-  })
-)
+She {
+  Like {
+    The { Phone() }.that { phone in
+      He { Buy { phone } }.tense(Past())
+    }
+  }
+}
 // → She likes the phone that he bought.
 ```
 

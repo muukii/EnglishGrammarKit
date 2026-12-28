@@ -124,6 +124,22 @@
 | and や but でつなぐ文には、それぞれ主語と動詞がある | ``CompoundSentence``, ``Statement`` | `CompoundSentence/WithoutSubject` | 25 |
 | 疑問文は最後に置く | ``Statement``, ``Question`` | `CompoundSentence/QuestionFirst` | |
 
+### 10. 入れ子で書く形
+
+`{ }` で書いても、同じ規則が働きます。型は、引数で書いたときと同じです。
+
+| 規則 | 型 | 弾かれる例 | 出典 |
+|---|---|---|---|
+| 主語の中には、述語を1つだけ書く | ``SubjectPosition``, ``VerbPhrase`` | `Nesting/ObjectAsPredicate`, `Nesting/TwoPredicates`, `Nesting/TwoSubjects` | |
+| 動詞の中には、その動詞が必要とするものを書く。多くても2つ | ``SentencePattern`` | `Nesting/MissingObject`, `Nesting/ObjectOnIntransitive`, `Nesting/ThreeParts` | |
+| 名詞が2つ並んで、文型が決まらないときは、引数の名前で書き分ける | ``SVOO``, ``SVOC`` | `Nesting/AmbiguousNouns` | |
+| 可算名詞の単数は、`{ }` の中でも限定詞が要る | ``CountableNoun``, ``NounPhrase`` | `Nesting/SubjectNeedsDeterminer`, `Nesting/ObjectNeedsDeterminer`, `Nesting/SecondObjectNeedsDeterminer`, `Nesting/NounAfterPreposition`, `Nesting/DeepInLongSentence` | 1 |
+| 限定詞の中に、限定詞は書かない | ``Determined`` | `Nesting/OneDeterminer` | 3 |
+| 時制は節に付ける。中の動詞句には付かない | ``Nonfinite`` | `Nesting/TenseInPredicate` | 21 |
+| 否定と完了形は、中と外を合わせて1つだけ | ``Affirmative``, ``SimpleAspect`` | `Nesting/NegativeInsideAndOutside`, `Nesting/PerfectInsideAndOutside` | |
+| 準動詞の中に、主語は書かない | ``VerbPhrase``, ``Subjectless`` | `Nesting/SubjectInGerund` | |
+| 節の中で、先行詞の場所を空ける | ``Gap`` | `Nesting/FilledGap` | 16 |
+
 ### runtimeが自動で直すこと
 
 次の規則は間違えようがないので、エラーにはなりません。書いた構造から、正しい形を選びます。

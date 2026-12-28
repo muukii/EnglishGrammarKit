@@ -62,9 +62,9 @@ public protocol _PredicateState: Saturation {
   associatedtype WithSubject: HasSubject
 }
 
-@available(*, unavailable, message: "述語の中に、主語は書きません。主語は .predicate の前に1つだけです")
+@available(*, unavailable, message: "述語の中に、主語は書きません。主語は1つの節に1つだけです")
 extension Complete: _PredicateState { public typealias WithSubject = Complete }
-@available(*, unavailable, message: "述語の中に、主語は書きません。主語は .predicate の前に1つだけです")
+@available(*, unavailable, message: "述語の中に、主語は書きません。主語は1つの節に1つだけです")
 extension Asked: _PredicateState { public typealias WithSubject = Complete }
 
 /// The states of a predicate whose subject is a gap.

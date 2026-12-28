@@ -243,6 +243,7 @@
 ### 限定詞
 
 - ``IndefiniteArticle``
+- ``A``
 - ``The``
 - ``My``
 - ``Your``

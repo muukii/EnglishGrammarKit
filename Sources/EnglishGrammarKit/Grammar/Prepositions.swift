@@ -39,6 +39,10 @@ public struct PrepositionalPhrase<P: Preposition, Object: _Argument>: Phrase, Ad
   public init(_ object: Object) where Object: PrepositionObject { self.object = object }
   /// 本来の目的で行く場所には、冠詞が要りません: at school
   public init(_ place: Object) where Object: ActivityPlaceNoun, P: TakesActivityPlace { object = place }
+  /// 目的語を中に書く形です: `On { The { Table() } }`
+  public init(_ object: () -> Object) where Object: PrepositionObject { self.object = object() }
+  /// 本来の目的で行く場所: `At { School() }`
+  public init(_ place: () -> Object) where Object: ActivityPlaceNoun, P: TakesActivityPlace { object = place() }
   init(gap: Object) { object = gap }
 
   public func _resolveRequired(in environment: _GrammarEnvironment) -> _ResolvedRequiredPhrase {

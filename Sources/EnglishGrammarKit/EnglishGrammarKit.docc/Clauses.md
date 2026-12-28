@@ -4,13 +4,13 @@
 
 ## Overview
 
-動詞に目的語などを渡すと、動詞句（``VerbPhrase``）ができます。主語に `predicate` で動詞句を続けると、節（``Clause``）になります。文法では、主語に続く動詞句を述語（predicate）と呼びます。
+動詞の `{ }` に目的語などを書くと、動詞句（``VerbPhrase``）ができます。主語の `{ }` に動詞句を書くと、節（``Clause``）になります。文法では、主語に続く動詞句を述語（predicate）と呼びます。
 
 ```swift
-Buy(object: It())
+Buy { It() }
 // 型: VerbFrame<BuyVerb, SVO<It>, Subjectless>
 
-She().predicate(Buy(object: It()))
+She { Buy { It() } }
 // 型: SubjectPredicate<UnstatedTense, She, VerbFrame<BuyVerb, SVO<It>, Subjectless>, Affirmative, SimpleAspect, Complete>
 ```
 
@@ -29,17 +29,71 @@ She().predicate(Buy(object: It()))
 | ``Aspect`` | `SimpleAspect` | 完了形かどうか |
 | ``Saturation`` | `Complete` | そろっているか |
 
+### 必要なものは { } の中、外せるものはドット
+
+中心の語が必要とするものは、その語の `{ }` の中に書きます。主語には述語、動詞には目的語や補語、限定詞には名詞です。外しても成り立つ副詞や前置詞句、文全体にかかる時制や否定は、外にドットで付けます。
+
+```swift
+She {
+  PickUp {
+    The { Phone() }
+  }
+}
+.manner(Quickly())
+.in(The { Room() })
+// → She quickly picks up the phone in the room.
+```
+
+文の構造が、そのまま字下げになります。2つ必要な動詞には、英語の語順で2つ並べます。
+
+```swift
+She {
+  Give {
+    He()
+    A { Gift() }
+  }
+}
+.tense(Past())
+// → She gave him a gift.
+```
+
+`{ }` で書けないときは、次の2つの形を使います。
+
+- **主語が名詞句のとき:** Swiftでは `The { … }` のすぐ後ろに `{ }` を続けられないので、`.predicate(…)` で述語を続けます。
+- **引数の名前で文型を選ぶとき:** make him a teacher は「彼に先生を作る」とも「彼を先生にする」とも読めます。どちらかは `indirectObject:` や `complement:` で書き分けます。
+
+```swift
+The { Phone() }.predicate(Be { Old() })
+// → The phone is old.
+
+She { Make(object: He(), complement: A { Teacher() }) }
+// → She makes him a teacher.
+```
+
+```swift
+She {
+  Make {
+    He()
+    A { Teacher() }
+  }
+}
+// error: 名詞が2つ並ぶと、SVOO（彼に先生を作る）か SVOC（彼を先生にする）か決まりません
+```
+
 ### 書く順とtypeの順
 
 書く順は、書きやすさのためにあります。typeの順は、文法のまとまりのためにあります。だから、同じ文なら、どの順に書いても同じ型になります。
 
-動詞に `subject:` で主語を渡す書き方もあります。型は、主語から書いたときと同じです。
+次の3つは、書き方が違うだけで、同じ型です。1つめは入れ子、2つめは引数、3つめは動詞から書く形です。
 
 ```swift
-Buy(subject: She(), object: Phone().a().old()).tense(Past())
+She { Buy { A { Phone().old() } } }.tense(Past())
 // → She bought an old phone.
 
-She().predicate(Buy(object: Phone().old().a())).tense(Past())
+She().predicate(Buy(object: Phone().a().old())).tense(Past())
+// → She bought an old phone.
+
+Buy(subject: She(), object: Phone().old().a()).tense(Past())
 // → She bought an old phone.
 ```
 
@@ -67,32 +121,23 @@ She().predicate(Buy(object: Phone().old().a())).tense(Past())
 動詞句は節ではないので、文になれません。時制も助動詞も付けられません。
 
 ```swift
-Buy(object: Gift().plural()).render()
+Buy { Gift().plural() }.render()
 // error: 主語がないので、文になりません
 
-Buy(object: Gift().plural()).tense(Past())
+Buy { Gift().plural() }.tense(Past())
 // error: to 不定詞、動名詞、原形不定詞に時制は付きません
 
-Buy(object: Gift().plural()).predicate(Be(complement: Stressful()))
+Buy { Gift().plural() }
+  .predicate(Be { Stressful() })
 // error: 動詞句のままでは、主語や目的語になれません
 ```
 
 動詞句は、準動詞（<doc:Verbals>）にすると、ほかの文の部品になれます。
 
 ```swift
-Gerund(Buy(object: Gift().plural())).predicate(Be(complement: Stressful()))
+Gerund { Buy { Gift().plural() } }
+  .predicate(Be { Stressful() })
 // → Buying gifts is stressful.
-```
-
-### 必要なものは引数、外せるものはmodifier
-
-目的語や補語は、ないと壊れるので動詞の引数に渡します。副詞の働きをするものは、外しても成り立つのでmodifierで付けます。
-
-```swift
-She().predicate(PickUp(object: Phone().the()))
-  .manner(Quickly())
-  .in(Room().the())
-// → She quickly picks up the phone in the room.
 ```
 
 ### 名詞の側と、形がそろっている

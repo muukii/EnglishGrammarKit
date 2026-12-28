@@ -13,7 +13,7 @@
 | 複文 | 節の中に従属節が入る | I like the phone that he left. |
 
 ```swift
-He().predicate(Leave()).tense(Past())
+He { Leave() }.tense(Past())
 // → He left.
 ```
 
@@ -22,13 +22,13 @@ He().predicate(Leave()).tense(Past())
 `question()` で、Yes / No で答える疑問文になります。do が要るか、be を前に出すかは、ライブラリが決めます。
 
 ```swift
-She().predicate(Go()).tense(Past()).question()
+She { Go() }.tense(Past()).question()
 // → Did she go?
 
-She().predicate(Be(complement: Busy())).question()
+She { Be { Busy() } }.question()
 // → Is she busy?
 
-She().predicate(Go()).modal(Can()).question()
+She { Go() }.modal(Can()).question()
 // → Can she go?
 ```
 
@@ -37,15 +37,17 @@ She().predicate(Go()).modal(Can()).question()
 `What` と `Who` は、尋ねるものが抜けた節から作ります。クロージャの引数 ``Gap`` が、抜けた場所です。
 
 ```swift
-What { She().predicate(PickUp(object: $0)) }.tense(Past())
+What { thing in She { PickUp { thing } } }
+  .tense(Past())
 // → What did she pick up?
 
-Who { $0.predicate(PickUp(object: It())) }.tense(Past())
+Who { person in person { PickUp { It() } } }
+  .tense(Past())
 // → Who picked it up?
 ```
 
 ```swift
-What { _ in She().predicate(PickUp(object: It())) }
+What { _ in She { PickUp { It() } } }
 // error: 節に空いた場所がありません
 ```
 
@@ -54,16 +56,17 @@ What { _ in She().predicate(PickUp(object: It())) }
 ``CompoundSentence`` の前と後ろは、どちらも独立節です。疑問文は最後にだけ置けます。
 
 ```swift
-She().predicate(Be(complement: Busy()))
-  .but(He().predicate(Come()).modal(Can()))
+She { Be { Busy() } }
+  .but(He { Come() }.modal(Can()))
 // → She is busy, but he can come.
 ```
 
 ```swift
-Buy(object: Gift().plural()).but(She().predicate(Be(complement: Busy())))
+Buy { Gift().plural() }
+  .but(She { Be { Busy() } })
 // error: but や and でつなぐのは、主語のある文どうしです
 
-She().predicate(Go()).question().but(He().predicate(Be(complement: Busy())))
+She { Go() }.question().but(He { Be { Busy() } })
 // error: 疑問文の後ろに文はつなげません
 ```
 

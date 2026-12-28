@@ -132,5 +132,6 @@ extension FormalIt {
 
 extension _BareSingular {
   @available(*, unavailable, message: "可算名詞の単数には a / the / my などが必要です")
-  public func predicate<P: VerbHeaded>(_ phrase: P) -> P { fatalError() }
+  public func predicate<P: VerbHeaded>(_ phrase: P) -> PredicateClause<FormalIt, P, P.Saturation.WithSubject>
+  where P.Saturation: _PredicateState { fatalError() }
 }

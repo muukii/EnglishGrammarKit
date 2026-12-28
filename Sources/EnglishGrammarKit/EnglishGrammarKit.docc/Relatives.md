@@ -9,22 +9,27 @@
 `that` のクロージャが受け取る ``Gap`` は、前の名詞が抜けたあとの場所です。その場所を、節の中でちょうど1回使います。
 
 ```swift
-She().predicate(
-  PickUp(object: Phone().the().that { phone in
-    He().predicate(Leave(object: phone))
-  })
-).tense(Past())
+She {
+  PickUp {
+    The { Phone() }.that { phone in
+      He { Leave { phone } }
+    }
+  }
+}
+.tense(Past())
 // → She picked up the phone that he left.
 ```
 
 he left の後ろに目的語がないのは、`left` の目的語が `phone` としてすでに渡されているからです。
 
 ```swift
-She().predicate(
-  PickUp(object: Phone().the().that { _ in
-    He().predicate(Leave(object: It()))
-  })
-)
+She {
+  PickUp {
+    The { Phone() }.that { _ in
+      He { Leave { It() } }
+    }
+  }
+}
 // error: 節に空いた場所がありません
 ```
 
@@ -38,11 +43,13 @@ She().predicate(
 | 補語 | ``MissingComplement`` | what it is ▢ |
 
 ```swift
-I().predicate(
-  See(object: Table().the().that {
-    He().predicate(Leave(object: It())).tense(Past()).on($0)
-  })
-)
+I {
+  See {
+    The { Table() }.that { table in
+      He { Leave { It() } }.tense(Past()).on(table)
+    }
+  }
+}
 // → I see the table that he left it on.
 ```
 
@@ -51,40 +58,48 @@ I().predicate(
 目的語の場所が空いているときは、関係代名詞を省略できます。主語のときは省略できません。
 
 ```swift
-I().predicate(
-  See(object: Phone().the().that(.omitted) {
-    He().predicate(Leave(object: $0)).tense(Past())
-  })
-)
+I {
+  See {
+    The { Phone() }.that(.omitted) { phone in
+      He { Leave { phone } }.tense(Past())
+    }
+  }
+}
 // → I see the phone he left.
 ```
 
 ```swift
-I().predicate(
-  See(object: Man().the().that(.omitted) {
-    $0.predicate(Leave()).tense(Past())
-  })
-)
+I {
+  See {
+    The { Man() }.that(.omitted) { man in
+      man { Leave() }.tense(Past())
+    }
+  }
+}
 // error: 主格の関係代名詞は省略できません
 ```
 
 ### who は人、which は物
 
 ```swift
-I().predicate(
-  See(object: Man().the().who {
-    $0.predicate(Leave()).tense(Past())
-  })
-)
+I {
+  See {
+    The { Man() }.who { man in
+      man { Leave() }.tense(Past())
+    }
+  }
+}
 // → I see the man who left.
 ```
 
 ```swift
-I().predicate(
-  See(object: Phone().the().who {
-    He().predicate(Leave(object: $0))
-  })
-)
+I {
+  See {
+    The { Phone() }.who { phone in
+      He { Leave { phone } }
+    }
+  }
+}
 // error: who は人に使います。物には which か that を使います
 ```
 
@@ -93,11 +108,14 @@ I().predicate(
 節は、出来上がった名詞句を説明します。だから、節を付けたあとの名詞句（``DescribedNoun``）には、限定詞も形容詞も付けられません。
 
 ```swift
-I().predicate(
-  See(object: Phone().the().that {
-    He().predicate(Leave(object: $0))
-  }.old())
-)
+I {
+  See {
+    The { Phone() }.that { phone in
+      He { Leave { phone } }
+    }
+    .old()
+  }
+}
 // error: 形容詞は、that の節や to 不定詞より先に付けます
 ```
 
@@ -106,28 +124,37 @@ I().predicate(
 ``Gap`` は、どの名詞の場所かを型で覚えています。外側の名詞の場所を、内側の節で使うとコンパイルできません。
 
 ```swift
-I().predicate(
-  See(object: Man().the().who { man in
-    man.predicate(
-      Buy(object: Phone().the().that { phone in
-        She().predicate(Leave(object: phone))
-      })
-    )
-  })
-).tense(Past())
+I {
+  See {
+    The { Man() }.who { man in
+      man {
+        Buy {
+          The { Phone() }.that { phone in
+            She { Leave { phone } }
+          }
+        }
+      }
+    }
+  }
+}
+.tense(Past())
 // → I saw the man who bought the phone that she left.
 ```
 
 ```swift
-I().predicate(
-  See(object: Man().the().who { man in
-    She().predicate(
-      Buy(object: Phone().the().that { phone in
-        man.predicate(Leave())
-      })
-    )
-  })
-)
+I {
+  See {
+    The { Man() }.who { man in
+      She {
+        Buy {
+          The { Phone() }.that { phone in
+            man { Leave() }
+          }
+        }
+      }
+    }
+  }
+}
 // error: この節では、外側の名詞の空いた場所を使っています
 ```
 

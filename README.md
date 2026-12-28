@@ -6,23 +6,20 @@
 
 文法書の形の説明は、[EnglishGrammarKitの本](https://muukii.github.io/EnglishGrammarKit/)で読めます。
 
-文の構造をSwiftUIのmodifierのように書くと、正しい英文と「どの単語がどこにかかるか」の木が出ます。文法に合わない文は、コンパイルできません。
+文の構造をSwiftUIのように書くと、正しい英文と「どの単語がどこにかかるか」の木が出ます。文法に合わない文は、コンパイルできません。
 
 ```swift
 import EnglishGrammarKit
 
-let sentence = She().predicate(
-  PickUp(
-    object: Phone()
-      .the()
-      .old()
-      .that { phone in
-        He().predicate(Leave(object: phone))
-          .tense(Past())
-          .on(Table().the())
-      }
-  )
-)
+let sentence = She {
+  PickUp {
+    The { Phone().old() }.that { phone in
+      He { Leave { phone } }
+        .tense(Past())
+        .on(The { Table() })
+    }
+  }
+}
 .tense(Past())
 .manner(Quickly())
 .render()
@@ -47,6 +44,8 @@ picked up  … 文の中心
          └─ table  … on の目的語
             └─ the  … table を限定する
 ```
+
+`{ }` の中には、その語が必要とするものを書きます。主語には述語、動詞には目的語や補語、限定詞には名詞です。ドットは、外せる修飾語と、時制や否定です。
 
 ## 文法書のように読む
 
@@ -81,19 +80,30 @@ struct GiveVerb: GiveTypeVerb                      // 目的語を2つ取れて�
 `Phone()` は語で、`Phone().the()` は句です。主語や目的語になれるのは句だけなので、冠詞を忘れるとコンパイルできません。間違えると、理由がエラーに出ます。
 
 ```swift
-She().predicate(Buy(object: Phone()))
+She { Buy { Phone() } }
 // error: 可算名詞の単数には a / the / my などが必要です
 
-She().predicate(Buy(object: It())).modal(Can()).tense(Past())
+She { Buy { It() } }.modal(Can()).tense(Past())
 // error: 助動詞の後ろは原形です
 
-FormalIt().predicate(Be(complement: Happy(), to: See(object: You())))
+FormalIt {
+  Be {
+    Happy()
+    ToInfinitive { See { You() } }
+  }
+}
 // error: happy は人の気持ちです。it is ではなく I am happy to … とします
 
-She().predicate(Listen(object: Music()))
-// error: listen は自動詞です。「〜を聞く」は listen to … で、to: に書きます
+She { Listen { Music() } }
+// error: listen は自動詞です。「〜を聞く」は listen to … で、to: か To { … } に書きます
 
-She().predicate(PickUp(object: Phone().the().that { _ in He().predicate(Leave(object: It())) }))
+She {
+  PickUp {
+    The { Phone() }.that { _ in
+      He { Leave { It() } }
+    }
+  }
+}
 // error: 節に空いた場所がありません。the phone that he left it のように、二重に書いていませんか
 ```
 
@@ -102,7 +112,7 @@ She().predicate(PickUp(object: Phone().the().that { _ in He().predicate(Leave(ob
 単語も、限定詞も、時制も、1つずつが型です。文を書くと、書いたことがすべて型に残ります。
 
 ```swift
-let sentence = She().predicate(Like(object: Phone().the().old())).tense(Past())
+let sentence = She { Like { The { Phone().old() } } }.tense(Past())
 
 print(type(of: sentence))
 // SubjectPredicate<
@@ -120,11 +130,12 @@ print(MemoryLayout.size(ofValue: sentence))  // 0
 
 ### 書く順とtypeの順
 
-書く順は書きやすさのため、typeの順は文法のまとまりのためにあります。同じ文は、どの順に書いても同じ型になります。
+書く順は書きやすさのため、typeの順は文法のまとまりのためにあります。同じ文は、入れ子で書いても、引数で書いても、動詞から書いても、同じ型になります。
 
 ```swift
-var sentence = She().predicate(Buy(object: Phone().a().old())).tense(Past())
-sentence = Buy(subject: She(), object: Phone().old().a()).tense(Past())   // 同じ型なので、代入できる
+var sentence = She { Buy { A { Phone().old() } } }.tense(Past())
+sentence = She().predicate(Buy(object: Phone().a().old())).tense(Past())   // 同じ型なので、代入できる
+sentence = Buy(subject: She(), object: Phone().old().a()).tense(Past())    // これも同じ
 ```
 
 主語は述語の前、時制は節の先頭、限定詞は形容詞の外側に入ります。形容詞どうし、副詞や前置詞句どうしだけは、書いた順が型に残ります。
@@ -134,23 +145,32 @@ sentence = Buy(subject: She(), object: Phone().old().a()).tense(Past())   // 同
 次の文も書けて、これも0バイトです。
 
 ```swift
-Gerund(Buy(object: Gift().plural())).predicate(Be(complement: Stressful()))
+Gerund { Buy { Gift().plural() } }
+  .predicate(Be { Stressful() })
   .modal(Can())
   .but(
-    FormalIt().predicate(
-      Be(
-        complement: Great(),
-        to: Watch(
-          object: Someone(),
-          complement: Open(
-            object: Gift().a().that(.omitted) { gift in
-              You().predicate(Buy(indirectObject: TheySingular(), directObject: gift)).perfect(.contracted)
+    FormalIt {
+      Be {
+        Great()
+        ToInfinitive {
+          Watch {
+            Someone()
+            Open {
+              A { Gift() }.that(.omitted) { gift in
+                You {
+                  Buy {
+                    TheySingular()
+                    gift
+                  }
+                }
+                .perfect(.contracted)
+              }
             }
-          )
-        )
-        .purpose(See(object: Reaction().their()))
-      )
-    )
+          }
+          .purpose(See { Their { Reaction() } })
+        }
+      }
+    }
     .modal(Can())
     .focus(Also())
   )
@@ -161,53 +181,76 @@ Gerund(Buy(object: Gift().plural())).predicate(Be(complement: Stressful()))
 
 ## 5文型
 
+2つ必要な動詞には、英語の語順で2つ並べます。
+
 ```swift
-She().predicate(Sleep())                                                // SV    She sleeps.
-She().predicate(Look(complement: Happy()))                              // SVC   She looks happy.
-She().predicate(Like(object: Music()))                                  // SVO   She likes music.
-She().predicate(Give(indirectObject: He(), directObject: Book().a()))   // SVOO  She gives him a book.
-She().predicate(Make(object: He(), complement: Happy()))                // SVOC  She makes him happy.
+She { Sleep() }          // SV   She sleeps.
+She { Look { Happy() } } // SVC  She looks happy.
+She { Like { Music() } } // SVO  She likes music.
+
+// SVOO  She gives him a book.
+She {
+  Give {
+    He()
+    A { Book() }
+  }
+}
+
+// SVOC  She makes him happy.
+She {
+  Make {
+    He()
+    Happy()
+  }
+}
 ```
 
-同じ英文でも、構造が違えば木が変わります。
+make him a teacher のように、並べただけでは文型が決まらないときは、引数の名前で書き分けます。同じ英文でも、構造が違えば木が変わります。
 
 ```swift
-She().predicate(Make(indirectObject: He(), directObject: Teacher().a()))  // 彼に先生を作る
-She().predicate(Make(object: He(), complement: Teacher().a()))            // 彼を先生にする
+She { Make(indirectObject: He(), directObject: A { Teacher() }) }  // 彼に先生を作る
+She { Make(object: He(), complement: A { Teacher() }) }            // 彼を先生にする
 // どちらも She makes him a teacher.
 
-I().predicate(See(object: Man().the())).in(Room().the())   // in は see にかかる
-I().predicate(See(object: Man().the().in(Room().the())))   // in は man にかかる
+I { See { The { Man() } } }.in(The { Room() })   // in は see にかかる
+I { See { The { Man() }.in(The { Room() }) } }   // in は man にかかる
 // どちらも I see the man in the room.
 ```
 
 ## 動詞句と準動詞
 
-動詞に目的語などを渡すと、動詞句になります。それだけでは文になりませんが、主語に続けると節に、準動詞にすると、ほかの文の部品になります。
+動詞に目的語などを渡すと、動詞句になります。それだけでは文になりませんが、主語の中に書くと節に、準動詞にすると、ほかの文の部品になります。
 
 ```swift
-Gerund(Buy(object: Gift().plural())).predicate(Be(complement: Stressful()))
+Gerund { Buy { Gift().plural() } }.predicate(Be { Stressful() })
 // → Buying gifts is stressful.
 
-She().predicate(Want(object: ToInfinitive(Buy(object: Gift().plural()))))
+She { Want { ToInfinitive { Buy { Gift().plural() } } } }
 // → She wants to buy gifts.
 
-She().predicate(Want(object: Book().a().to { Read(object: $0) }))
+She { Want { A { Book() }.to { book in Read { book } } } }
 // → She wants a book to read.
 
-She().predicate(Go()).purpose(Buy(object: Gift().plural()))
+She { Go() }.purpose(Buy { Gift().plural() })
 // → She goes to buy gifts.
 
-She().predicate(Watch(object: He(), complement: Buy(object: Gift().plural())))
+She {
+  Watch {
+    He()
+    Buy { Gift().plural() }
+  }
+}
 // → She watches him buy gifts.
 ```
+
+`Gerund { … }` や `The { … }` が主語のときは、Swiftの構文ですぐ後ろに `{ }` を続けられないので、`.predicate(…)` で述語を続けます。
 
 ## SwiftUIとの対応
 
 | SwiftUI | EnglishGrammarKit |
 |---|---|
 | `View` | `Clause`（節）と `NounPhrase`（名詞句） |
-| `init` の引数 | ないと文が壊れるもの。目的語、補語 |
+| `VStack { … }` の中身 | ないと文が壊れるもの。述語、目的語、補語、限定詞の後ろの名詞 |
 | modifier | 外しても文が成り立つもの。形容詞、副詞、前置詞句、関係代名詞の節 |
 | `ModifiedContent<Text, …>` | `ModifiedNoun<Phone, Old>`、`ModifiedVerb<…, Quickly>`。ただし、書いた順ではなく文法のまとまりの順に入る |
 | `EnvironmentValues` | 時制、否定、疑問、数、格。中にある関係代名詞の節にも、時制が届く |
