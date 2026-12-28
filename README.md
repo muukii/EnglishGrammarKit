@@ -241,6 +241,10 @@ sentence.node(containing: token)?.role       // .determiner
 - `picked the phone up` の語順
 - 英文からこのコードを作る、逆方向の変換
 
+## Xcodeで試す
+
+[Playgrounds](Sources/SentenceKit/Playgrounds) に、`#Playground` で書いた例があります。Xcode 26以降で `Package.swift` を開き、スキームに `SentenceKit`、実行先にMy Macを選んで、例のファイルのcanvasを表示します。
+
 ## 確かめ方
 
 ```sh
@@ -249,4 +253,6 @@ Scripts/check-rejected.sh   # 間違った文が、想定した理由で弾か�
 Scripts/check-book.sh       # 本とREADMEの例が、書いてあるとおりになるか
 ```
 
-Swift 6.0以降が必要です。Appleのフレームワークには依存していません。
+Swift 6.0以降が必要です。Appleのプラットフォームでは、macOS 14かiOS 17以降で使えます。
+
+ライブラリはAppleのフレームワークに依存していません。`#Playground` の例だけがXcodeの `Playgrounds` を使い、それがない環境では読み飛ばされます。
