@@ -1,5 +1,5 @@
 // *What, made from a yes/no question
-// expect: 'question()'
+// expect: 疑問文にしたあとで、場所は空けられません
 import EnglishGrammarKit
 
 let sentence =

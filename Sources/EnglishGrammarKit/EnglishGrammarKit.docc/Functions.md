@@ -23,20 +23,20 @@
 主語や目的語になります。名詞句だけでなく、動名詞や to 不定詞も主語になれます。
 
 ```swift
-Be(subject: Movie().the(), complement: Great())
+Movie().the().predicate(Be(complement: Great()))
 // → The movie is great.
 
-Be(subject: Gerund(Watch(object: Movie().plural())), complement: Great())
+Gerund(Watch(object: Movie().plural())).predicate(Be(complement: Great()))
 // → Watching movies is great.
 
-Be(subject: ToInfinitive(See(object: She())), complement: Great())
+ToInfinitive(See(object: She())).predicate(Be(complement: Great()))
 // → To see her is great.
 ```
 
 語としては名詞でも、限定詞のない phone には、まだこの働きがありません。
 
 ```swift
-Be(subject: Phone(), complement: Old())
+Phone().predicate(Be(complement: Old()))
 // error: 可算名詞の単数には a / the / my などが必要です
 ```
 
@@ -45,19 +45,20 @@ Be(subject: Phone(), complement: Old())
 名詞にかかります。1語なら前から、句や節なら後ろからです。
 
 ```swift
-Read(subject: She(), object: Book().the().old())
+She().predicate(Read(object: Book().the().old()))
 // → She reads the old book.
 
-Read(subject: She(), object: Book().the().on(Table().the()))
+She().predicate(Read(object: Book().the().on(Table().the())))
 // → She reads the book on the table.
 
-Read(
-  subject: She(),
-  object: Book().the().that { Buy(subject: He(), object: $0) }
+She().predicate(
+  Read(object: Book().the().that {
+    He().predicate(Buy(object: $0))
+  })
 )
 // → She reads the book that he buys.
 
-Want(subject: She(), object: Book().a().to { Read(object: $0) })
+She().predicate(Want(object: Book().a().to { Read(object: $0) }))
 // → She wants a book to read.
 ```
 
@@ -66,16 +67,16 @@ Want(subject: She(), object: Book().a().to { Read(object: $0) })
 動詞にかかります。外しても、文は成り立ちます。
 
 ```swift
-Come(subject: She()).manner(Quietly())
+She().predicate(Come()).manner(Quietly())
 // → She quietly comes.
 
-Come(subject: She()).with(He())
+She().predicate(Come()).with(He())
 // → She comes with him.
 
-Come(subject: She()).purpose(See(object: He()))
+She().predicate(Come()).purpose(See(object: He()))
 // → She comes to see him.
 
-Come(subject: She()).tense(Past(LastNight()))
+She().predicate(Come()).tense(Past(LastNight()))
 // → She came last night.
 ```
 
@@ -84,15 +85,14 @@ Come(subject: She()).tense(Past(LastNight()))
 主語か目的語が、何であるか、どうであるかを説明します。副詞は補語になりません。
 
 ```swift
-Be(subject: She(), complement: Teacher().a())
+She().predicate(Be(complement: Teacher().a()))
 // → She is a teacher.
 
-Make(subject: She(), object: He(), complement: Happy())
+She().predicate(Make(object: He(), complement: Happy()))
 // → She makes him happy.
 
-Be(
-  subject: Problem().the(),
-  complement: ToInfinitive(Buy(object: Gift().a()))
+Problem().the().predicate(
+  Be(complement: ToInfinitive(Buy(object: Gift().a())))
 )
 // → The problem is to buy a gift.
 ```

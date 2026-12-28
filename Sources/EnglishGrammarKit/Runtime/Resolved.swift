@@ -56,7 +56,7 @@ struct ResolvedRelativeClause: Sendable {
   var clause: _ResolvedClause
 }
 
-/// What a sentence pattern puts around the verb.
+/// What a sentence pattern puts around the verb. The subject joins when the predicate gets one.
 public struct _ResolvedArguments: Sendable {
   var subject: _ResolvedNounPhrase
   var indirectObject: _ResolvedNounPhrase?
@@ -68,7 +68,7 @@ public struct _ResolvedArguments: Sendable {
   var realSubject: _ResolvedClause?
 
   init(
-    subject: _ResolvedNounPhrase,
+    subject: _ResolvedNounPhrase = .unspoken,
     indirectObject: _ResolvedNounPhrase? = nil,
     object: _ResolvedNounPhrase? = nil,
     complement: _ResolvedComplement? = nil,
@@ -96,15 +96,18 @@ public struct _ResolvedClause: Sendable {
   private indirect enum Storage: Sendable { case arguments(_ResolvedArguments) }
 
   var verb: VerbForms
-  private let storage: Storage
-  var arguments: _ResolvedArguments { switch storage { case .arguments(let arguments): arguments } }
+  private var storage: Storage
+  var arguments: _ResolvedArguments {
+    get { switch storage { case .arguments(let arguments): arguments } }
+    set { storage = .arguments(newValue) }
+  }
   var adjuncts: [ResolvedAdjunct] = []
 
   var tense: _Tense
   var modal: _ModalForms?
   var perfect: _HaveStyle?
   var polarity: _Polarity
-  var mood: Mood
+  var mood: _Mood
 
   init(verb: VerbForms, arguments: _ResolvedArguments, in environment: _GrammarEnvironment) {
     self.verb = verb

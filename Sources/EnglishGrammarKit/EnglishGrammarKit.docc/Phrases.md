@@ -25,17 +25,22 @@ Phone()
 
 Phone().the()
 // 型: DeterminedNoun<Phone, The>
+
+Phone().the().old()
+// 型: DeterminedNoun<ModifiedNoun<Phone, Old>, The>
 ```
+
+形容詞は、the の前に書いても後に書いても、型では限定詞の内側に入ります。the [old phone] というまとまりだからです。
 
 形容詞を付けただけでは、まだ名詞句になりません。old phone は、名詞と名詞句の途中の形です。
 
 ```swift
-Buy(subject: She(), object: Phone().the().old())
+She().predicate(Buy(object: Phone().the().old()))
 // → She buys the old phone.
 ```
 
 ```swift
-Buy(subject: She(), object: Phone().old())
+She().predicate(Buy(object: Phone().old()))
 // error: 可算名詞の単数には a / the / my などが必要です
 ```
 
@@ -54,21 +59,21 @@ a / the / my / this は同じ場所に入るので、2つは付けられませ�
 | the, my | どれにも |
 
 ```swift
-Buy(subject: She(), object: Phone().plural().many())
+She().predicate(Buy(object: Phone().plural().many()))
 // → She buys many phones.
 
-Like(subject: She(), object: Water().this())
+She().predicate(Like(object: Water().this()))
 // → She likes this water.
 ```
 
 ```swift
-Buy(subject: She(), object: Phone().my().the())
+She().predicate(Buy(object: Phone().my().the()))
 // error: a / the / my / this などは、1つの名詞に1つだけです
 
-Buy(subject: She(), object: Water().a())
+She().predicate(Buy(object: Water().a()))
 // error: 不可算名詞に a / every は付きません
 
-Buy(subject: She(), object: Phone().plural().much())
+She().predicate(Buy(object: Phone().plural().much()))
 // error: 可算名詞には much ではなく many を使います
 ```
 
@@ -77,7 +82,7 @@ Buy(subject: She(), object: Phone().plural().much())
 ``PluralNoun`` と ``UncountableNoun`` は、そのままで名詞句です。the や my を付けることもできます。
 
 ```swift
-Like(subject: She(), object: Dog().plural().big())
+She().predicate(Like(object: Dog().plural().big()))
 // → She likes big dogs.
 ```
 
@@ -86,10 +91,10 @@ Like(subject: She(), object: Dog().plural().big())
 ``PrepositionalPhrase`` は、前置詞と目的語のまとまりです。名詞に付けると形容詞の働き、節に付けると副詞の働きをします。英文が同じでも、型は違います。
 
 ```swift
-See(subject: I(), object: Man().the().in(Room().the()))
+I().predicate(See(object: Man().the().in(Room().the())))
 // → I see the man in the room.
 
-See(subject: I(), object: Man().the()).in(Room().the())
+I().predicate(See(object: Man().the())).in(Room().the())
 // → I see the man in the room.
 ```
 
@@ -98,14 +103,14 @@ See(subject: I(), object: Man().the()).in(Room().the())
 前置詞の後ろにも名詞句が要ります。
 
 ```swift
-Go(subject: She()).to(City())
+She().predicate(Go()).to(City())
 // error: 可算名詞の単数には a / the / my などが必要です
 ```
 
 go to school のように、本来の目的で行く場所だけは、冠詞が要りません（``ActivityPlaceNoun``）。
 
 ```swift
-Go(subject: She()).to(School())
+She().predicate(Go()).to(School())
 // → She goes to school.
 ```
 
@@ -143,6 +148,7 @@ Go(subject: She()).to(School())
 - ``PluralizableForm``
 - ``TakesAdjective``
 - ``DescribableForm``
+- ``TakesPrepositionalPhrase``
 - ``DirectObjectForm``
 
 ### 単数と複数

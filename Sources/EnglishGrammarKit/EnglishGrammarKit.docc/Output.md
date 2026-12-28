@@ -5,7 +5,8 @@
 ## Overview
 
 ```swift
-let sentence = Buy(subject: She(), object: Book().a().to { Read(object: $0) })
+let sentence = She()
+  .predicate(Buy(object: Book().a().to { Read(object: $0) }))
   .tense(Past())
   .render()
 print(sentence.text)

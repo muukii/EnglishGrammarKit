@@ -1,7 +1,7 @@
 // 前置詞句。名詞に付ければ名詞に、節に付ければ動詞にかかります。
 //
-//     See(subject: I(), object: Man().the()).in(Room().the())   // 部屋で見た
-//     See(subject: I(), object: Man().the().in(Room().the()))   // 部屋にいる男を見た
+//     I().predicate(See(object: Man().the())).in(Room().the())   // 部屋で見た
+//     I().predicate(See(object: Man().the().in(Room().the())))   // 部屋にいる男を見た
 //
 // 型では、ModifiedNoun<…, On<…>> と ModifiedVerb<…, On<…>> の違いになります。
 
@@ -30,8 +30,8 @@ public protocol TakesActivityPlace: Preposition {}
 /// 名詞にかかれば形容詞の働き、動詞にかかれば副詞の働きをします。同じ句でも、付けた所で意味が変わります。
 ///
 /// ```swift
-/// See(subject: I(), object: Man().the().in(Room().the()))   // 部屋にいる男を見た（形容詞の働き）
-/// See(subject: I(), object: Man().the()).in(Room().the())   // 部屋で、男を見た（副詞の働き）
+/// I().predicate(See(object: Man().the().in(Room().the())))   // 部屋にいる男を見た（形容詞の働き）
+/// I().predicate(See(object: Man().the())).in(Room().the())   // 部屋で、男を見た（副詞の働き）
 /// ```
 public struct PrepositionalPhrase<P: Preposition, Object: _Argument>: Phrase, Adjectival, Adverbial, _RequiredPhrase {
   let object: Object
@@ -68,7 +68,7 @@ extension PrepositionalPhrase: PlacePhrase where P: PlacePreposition {}
 
 // MARK: - 名詞にかかる
 
-extension NounHeaded where Form: DescribableForm {
+extension NounHeaded where Form: TakesPrepositionalPhrase {
   public func on<N: PrepositionObject>(_ object: N) -> ModifiedNoun<Self, On<N>> {
     modified(On(object))
   }
@@ -94,9 +94,85 @@ extension NounHeaded where Form: DescribableForm {
   }
 }
 
+// 限定詞が付いたあとでも、限定詞の内側に入ります: the [phone on the table]
+extension DeterminedNoun {
+  public func on<N: PrepositionObject>(_ object: N) -> DeterminedNoun<ModifiedNoun<Content, On<N>>, D> {
+    inserting(On(object))
+  }
+
+  public func `in`<N: PrepositionObject>(_ object: N) -> DeterminedNoun<ModifiedNoun<Content, In<N>>, D> {
+    inserting(In(object))
+  }
+
+  public func at<N: PrepositionObject>(_ object: N) -> DeterminedNoun<ModifiedNoun<Content, At<N>>, D> {
+    inserting(At(object))
+  }
+
+  public func from<N: PrepositionObject>(_ object: N) -> DeterminedNoun<ModifiedNoun<Content, From<N>>, D> {
+    inserting(From(object))
+  }
+
+  public func with<N: PrepositionObject>(_ object: N) -> DeterminedNoun<ModifiedNoun<Content, With<N>>, D> {
+    inserting(With(object))
+  }
+
+  public func about<N: PrepositionObject>(_ object: N) -> DeterminedNoun<ModifiedNoun<Content, About<N>>, D> {
+    inserting(About(object))
+  }
+}
+
 // MARK: - 動詞にかかる
 
 extension VerbHeaded {
+  public func on<N: PrepositionObject>(_ object: N) -> Modified<On<N>> {
+    modified(On(object))
+  }
+
+  public func `in`<N: PrepositionObject>(_ object: N) -> Modified<In<N>> {
+    modified(In(object))
+  }
+
+  public func at<N: PrepositionObject>(_ object: N) -> Modified<At<N>> {
+    modified(At(object))
+  }
+
+  public func from<N: PrepositionObject>(_ object: N) -> Modified<From<N>> {
+    modified(From(object))
+  }
+
+  public func with<N: PrepositionObject>(_ object: N) -> Modified<With<N>> {
+    modified(With(object))
+  }
+
+  public func `for`<N: PrepositionObject>(_ object: N) -> Modified<For<N>> {
+    modified(For(object))
+  }
+
+  /// work at school
+  public func at<N: ActivityPlaceNoun>(_ place: N) -> Modified<At<N>> { modified(At(place)) }
+  /// come from school
+  public func from<N: ActivityPlaceNoun>(_ place: N) -> Modified<From<N>> { modified(From(place)) }
+}
+
+extension VerbHeaded where Head: TakesTo {
+  /// 行き先か話し相手: went to the city / talked to him
+  public func to<N: PrepositionObject>(_ object: N) -> Modified<To<N>> {
+    modified(To(object))
+  }
+
+  /// go to school
+  public func to<N: ActivityPlaceNoun>(_ place: N) -> Modified<To<N>> { modified(To(place)) }
+}
+
+extension VerbHeaded where Head: TakesAbout {
+  /// 話題: talked about the movie
+  public func about<N: PrepositionObject>(_ object: N) -> Modified<About<N>> {
+    modified(About(object))
+  }
+}
+
+// The same on a verb phrase, where the type can stay short.
+extension _VerbPhraseCore {
   public func on<N: PrepositionObject>(_ object: N) -> ModifiedVerb<Self, On<N>> {
     modified(On(object))
   }
@@ -121,24 +197,19 @@ extension VerbHeaded {
     modified(For(object))
   }
 
-  /// work at school
   public func at<N: ActivityPlaceNoun>(_ place: N) -> ModifiedVerb<Self, At<N>> { modified(At(place)) }
-  /// come from school
   public func from<N: ActivityPlaceNoun>(_ place: N) -> ModifiedVerb<Self, From<N>> { modified(From(place)) }
 }
 
-extension VerbHeaded where Head: TakesTo {
-  /// 行き先か話し相手: went to the city / talked to him
+extension _VerbPhraseCore where Head: TakesTo {
   public func to<N: PrepositionObject>(_ object: N) -> ModifiedVerb<Self, To<N>> {
     modified(To(object))
   }
 
-  /// go to school
   public func to<N: ActivityPlaceNoun>(_ place: N) -> ModifiedVerb<Self, To<N>> { modified(To(place)) }
 }
 
-extension VerbHeaded where Head: TakesAbout {
-  /// 話題: talked about the movie
+extension _VerbPhraseCore where Head: TakesAbout {
   public func about<N: PrepositionObject>(_ object: N) -> ModifiedVerb<Self, About<N>> {
     modified(About(object))
   }
@@ -152,9 +223,11 @@ extension VerbHeaded where Head: TakesAbout {
 ///
 /// - 正: `What does she talk about?` / `music to listen to`
 /// - 誤: `What does she talk about it?`
-public struct StrandedPreposition<Content: VerbHeaded, P: Preposition, Missing: Antecedent>: _PrimitiveVerbHeaded {
+public struct StrandedPreposition<Content: _VerbPhraseCore, P: Preposition, Missing: Antecedent>: _VerbPhraseCore
+where Content.Saturation == Subjectless {
   public typealias Head = Content.Head
-  public typealias Saturation = MissingPrepositionObject<Content.Saturation, Missing>
+  public typealias Saturation = MissingPrepositionObject<Subjectless, Missing>
+  public typealias _SubjectDemand = Content._SubjectDemand
 
   let content: Content
   let phrase: PrepositionalPhrase<P, Gap<Missing>>
@@ -166,13 +239,66 @@ public struct StrandedPreposition<Content: VerbHeaded, P: Preposition, Missing: 
   }
 }
 
-extension StrandedPreposition: Clause where Content.Saturation: HasSubject {}
-
-extension VerbHeaded where Saturation: CanStrandPreposition {
+extension _VerbPhraseCore where Saturation == Subjectless {
   func stranded<P: Preposition, A: Antecedent>(_: P.Type, _ gap: Gap<A>) -> StrandedPreposition<Self, P, A> {
     StrandedPreposition(content: self, phrase: PrepositionalPhrase(gap: gap))
   }
+}
 
+extension VerbHeaded where Predicate.Saturation == Subjectless {
+  /// 前置詞の目的語が空いた節。
+  public typealias Stranding<P: Preposition, A: Antecedent> = SubjectPredicate<
+    Finiteness, Subject, StrandedPreposition<Predicate, P, A>, Polarity, Aspect, MissingPrepositionObject<Complete, A>
+  >
+  /// 前置詞の目的語が空いた、否定や完了形の動詞句。
+  public typealias StrandingPhrase<P: Preposition, A: Antecedent> = SubjectPredicate<
+    Finiteness, Subject, StrandedPreposition<Predicate, P, A>, Polarity, Aspect, MissingPrepositionObject<Subjectless, A>
+  >
+
+  func stranded<P: Preposition, A: Antecedent, State>(
+    _: P.Type, _ gap: Gap<A>
+  ) -> SubjectPredicate<Finiteness, Subject, StrandedPreposition<Predicate, P, A>, Polarity, Aspect, State> {
+    let structure = _structure
+    return SubjectPredicate(
+      finiteness: structure.finiteness, subject: structure.subject,
+      predicate: structure.predicate.stranded(P.self, gap))
+  }
+}
+
+extension Clause where Saturation == Complete, Predicate.Saturation == Subjectless {
+  public func on<A: Antecedent>(_ gap: Gap<A>) -> Stranding<OnPreposition, A> {
+    stranded(OnPreposition.self, gap)
+  }
+  public func `in`<A: Antecedent>(_ gap: Gap<A>) -> Stranding<InPreposition, A> {
+    stranded(InPreposition.self, gap)
+  }
+  public func at<A: Antecedent>(_ gap: Gap<A>) -> Stranding<AtPreposition, A> {
+    stranded(AtPreposition.self, gap)
+  }
+  public func from<A: Antecedent>(_ gap: Gap<A>) -> Stranding<FromPreposition, A> {
+    stranded(FromPreposition.self, gap)
+  }
+  public func with<A: Antecedent>(_ gap: Gap<A>) -> Stranding<WithPreposition, A> {
+    stranded(WithPreposition.self, gap)
+  }
+  public func `for`<A: Antecedent>(_ gap: Gap<A>) -> Stranding<ForPreposition, A> {
+    stranded(ForPreposition.self, gap)
+  }
+}
+
+extension Clause where Saturation == Complete, Predicate.Saturation == Subjectless, Head: TakesTo {
+  public func to<A: Antecedent>(_ gap: Gap<A>) -> Stranding<ToPreposition, A> {
+    stranded(ToPreposition.self, gap)
+  }
+}
+
+extension Clause where Saturation == Complete, Predicate.Saturation == Subjectless, Head: TakesAbout {
+  public func about<A: Antecedent>(_ gap: Gap<A>) -> Stranding<AboutPreposition, A> {
+    stranded(AboutPreposition.self, gap)
+  }
+}
+
+extension _VerbPhraseCore where Saturation == Subjectless {
   public func on<A: Antecedent>(_ gap: Gap<A>) -> StrandedPreposition<Self, OnPreposition, A> {
     stranded(OnPreposition.self, gap)
   }
@@ -193,14 +319,66 @@ extension VerbHeaded where Saturation: CanStrandPreposition {
   }
 }
 
-extension VerbHeaded where Saturation: CanStrandPreposition, Head: TakesTo {
+extension _VerbPhraseCore where Saturation == Subjectless, Head: TakesTo {
   public func to<A: Antecedent>(_ gap: Gap<A>) -> StrandedPreposition<Self, ToPreposition, A> {
     stranded(ToPreposition.self, gap)
   }
 }
 
-extension VerbHeaded where Saturation: CanStrandPreposition, Head: TakesAbout {
+extension _VerbPhraseCore where Saturation == Subjectless, Head: TakesAbout {
   public func about<A: Antecedent>(_ gap: Gap<A>) -> StrandedPreposition<Self, AboutPreposition, A> {
     stranded(AboutPreposition.self, gap)
   }
+}
+
+extension VerbPhrase where Saturation == Subjectless, Predicate.Saturation == Subjectless {
+  public func on<A: Antecedent>(_ gap: Gap<A>) -> StrandingPhrase<OnPreposition, A> {
+    stranded(OnPreposition.self, gap)
+  }
+  public func `in`<A: Antecedent>(_ gap: Gap<A>) -> StrandingPhrase<InPreposition, A> {
+    stranded(InPreposition.self, gap)
+  }
+  public func at<A: Antecedent>(_ gap: Gap<A>) -> StrandingPhrase<AtPreposition, A> {
+    stranded(AtPreposition.self, gap)
+  }
+  public func from<A: Antecedent>(_ gap: Gap<A>) -> StrandingPhrase<FromPreposition, A> {
+    stranded(FromPreposition.self, gap)
+  }
+  public func with<A: Antecedent>(_ gap: Gap<A>) -> StrandingPhrase<WithPreposition, A> {
+    stranded(WithPreposition.self, gap)
+  }
+  public func `for`<A: Antecedent>(_ gap: Gap<A>) -> StrandingPhrase<ForPreposition, A> {
+    stranded(ForPreposition.self, gap)
+  }
+}
+
+extension VerbPhrase where Saturation == Subjectless, Predicate.Saturation == Subjectless, Head: TakesTo {
+  public func to<A: Antecedent>(_ gap: Gap<A>) -> StrandingPhrase<ToPreposition, A> {
+    stranded(ToPreposition.self, gap)
+  }
+}
+
+extension VerbPhrase where Saturation == Subjectless, Predicate.Saturation == Subjectless, Head: TakesAbout {
+  public func about<A: Antecedent>(_ gap: Gap<A>) -> StrandingPhrase<AboutPreposition, A> {
+    stranded(AboutPreposition.self, gap)
+  }
+}
+
+extension VerbHeaded where Saturation == Asked {
+  @available(*, unavailable, message: "疑問文にしたあとで、場所は空けられません。What { … } の中では、.question() を使いません")
+  public func on<A: Antecedent>(_ gap: Gap<A>) -> Stranding<OnPreposition, A> { fatalError() }
+  @available(*, unavailable, message: "疑問文にしたあとで、場所は空けられません。What { … } の中では、.question() を使いません")
+  public func `in`<A: Antecedent>(_ gap: Gap<A>) -> Stranding<OnPreposition, A> { fatalError() }
+  @available(*, unavailable, message: "疑問文にしたあとで、場所は空けられません。What { … } の中では、.question() を使いません")
+  public func at<A: Antecedent>(_ gap: Gap<A>) -> Stranding<OnPreposition, A> { fatalError() }
+  @available(*, unavailable, message: "疑問文にしたあとで、場所は空けられません。What { … } の中では、.question() を使いません")
+  public func from<A: Antecedent>(_ gap: Gap<A>) -> Stranding<OnPreposition, A> { fatalError() }
+  @available(*, unavailable, message: "疑問文にしたあとで、場所は空けられません。What { … } の中では、.question() を使いません")
+  public func with<A: Antecedent>(_ gap: Gap<A>) -> Stranding<OnPreposition, A> { fatalError() }
+  @available(*, unavailable, message: "疑問文にしたあとで、場所は空けられません。What { … } の中では、.question() を使いません")
+  public func `for`<A: Antecedent>(_ gap: Gap<A>) -> Stranding<OnPreposition, A> { fatalError() }
+  @available(*, unavailable, message: "疑問文にしたあとで、場所は空けられません。What { … } の中では、.question() を使いません")
+  public func to<A: Antecedent>(_ gap: Gap<A>) -> Stranding<OnPreposition, A> { fatalError() }
+  @available(*, unavailable, message: "疑問文にしたあとで、場所は空けられません。What { … } の中では、.question() を使いません")
+  public func about<A: Antecedent>(_ gap: Gap<A>) -> Stranding<OnPreposition, A> { fatalError() }
 }

@@ -11,7 +11,7 @@
 ///
 /// - 正: `The phone is old.` / `Buying gifts is stressful.` / `To see her is great.`
 /// - 誤: `Phone is old.` → phone は名詞で、名詞句ではない
-public protocol Nominal: Constituent, _Argument {
+public protocol Nominal: Constituent, _OrdinarySubject where ClauseState == Complete {
   /// 単数か複数か。動詞の形を決めます。句や節は単数として扱います。
   associatedtype Number: GrammaticalNumber
   /// 人か物か。
@@ -71,8 +71,13 @@ public protocol _Argument: Sendable {
     -> _ResolvedNounPhrase
 }
 
+/// What a clause asks of its subject when this is the complement.
+public protocol _DemandsSubject: Sendable {
+  associatedtype _SubjectDemand: Sendable
+}
+
 /// Anything that can stand where a complement goes: a ``Complement`` or a ``Gap``.
-public protocol _ComplementPosition: Sendable {
+public protocol _ComplementPosition: _DemandsSubject {
   func _resolveComplement(in environment: _GrammarEnvironment) -> _ResolvedComplement
 }
 
@@ -83,7 +88,10 @@ public protocol _ComplementPosition: Sendable {
 ///
 /// - 正: the phone that he left ▢
 /// - 誤: the phone that he left it
-public struct Gap<Missing: Antecedent>: _Argument, _ComplementPosition {
+public struct Gap<Missing: Antecedent>: SubjectPosition, _ComplementPosition {
+  public typealias _SubjectDemand = _AnySubject
+  public typealias ClauseState = MissingSubject<Missing>
+
   init() {}
 
   public func _resolveArgument(
@@ -104,7 +112,9 @@ public protocol Antecedent: Sendable {
 /// 言わない主語。動詞句の、意味上の主語です。
 ///
 /// - 正: `Buying gifts is stressful.`（だれが買うかは言っていない）
-public struct Unspoken: _Argument {
+public struct Unspoken: SubjectPosition {
+  public typealias ClauseState = Complete
+
   init() {}
 
   public func _resolveArgument(
@@ -118,7 +128,9 @@ public struct Unspoken: _Argument {
 ///
 /// - 正: `It is great to watch movies.`
 /// - 誤: `This is great to watch movies.`
-public struct FormalIt: Word, _Argument {
+public struct FormalIt: Word, SubjectPosition {
+  public typealias ClauseState = Complete
+
   public init() {}
 
   public func _resolveArgument(

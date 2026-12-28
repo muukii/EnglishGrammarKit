@@ -33,18 +33,18 @@
 可算名詞の単数は、語のままでは文に入れません。型で見ると、`Phone` は ``Noun`` に準拠していても、``NounPhrase`` には準拠していないからです。`Music` は両方に準拠しています。
 
 ```swift
-Like(subject: She(), object: Music())
+She().predicate(Like(object: Music()))
 // → She likes music.
 
-Like(subject: She(), object: Phone().plural())
+She().predicate(Like(object: Phone().plural()))
 // → She likes phones.
 ```
 
 ```swift
-Like(subject: She(), object: Phone())
+She().predicate(Like(object: Phone()))
 // error: 可算名詞の単数には a / the / my などが必要です
 
-Like(subject: She(), object: Water().plural())
+She().predicate(Like(object: Water().plural()))
 // error: 不可算名詞は複数形になりません
 ```
 
@@ -53,12 +53,12 @@ Like(subject: She(), object: Water().plural())
 ``Pronoun`` は名詞句の代わりをする語です。だから、``Word`` であり、``NounPhrase`` でもあります。she と her のどちらになるかは、置いた場所で決まります。
 
 ```swift
-Like(subject: She(), object: He())
+She().predicate(Like(object: He()))
 // → She likes him.
 ```
 
 ```swift
-Like(subject: She(), object: He().the())
+She().predicate(Like(object: He().the()))
 // error: 代名詞に冠詞や所有格は付きません
 ```
 
@@ -67,10 +67,10 @@ Like(subject: She(), object: He().the())
 動詞の分類は、後ろに何が要るかの違いです。1つの動詞が、いくつもの分類に入ります。eat は自動詞でも他動詞でもあるので、両方に準拠しています。分類は <doc:Patterns> で説明します。
 
 ```swift
-Eat(subject: She())
+She().predicate(Eat())
 // → She eats.
 
-Eat(subject: She(), object: Apple().a())
+She().predicate(Eat(object: Apple().a()))
 // → She eats an apple.
 ```
 
@@ -79,12 +79,12 @@ Eat(subject: She(), object: Apple().a())
 どの形容詞も補語になれます。名詞の前にも置けるのは ``AttributiveAdjective`` だけです。asleep や afraid は、名詞の前に置けません。
 
 ```swift
-Be(subject: Child().the(), complement: Asleep())
+Child().the().predicate(Be(complement: Asleep()))
 // → The child is asleep.
 ```
 
 ```swift
-See(subject: I(), object: Child().the().adjective(Asleep()))
+I().predicate(See(object: Child().the().adjective(Asleep())))
 // error: asleep は名詞の前に置けません。be などの補語にします
 ```
 
@@ -93,18 +93,18 @@ See(subject: I(), object: Child().the().adjective(Asleep()))
 ``Adverb`` は動詞を説明します。様子を表す副詞は動詞の前か文の終わりに、頻度を表す副詞は一般動詞の前か be の後ろに入ります。場所はライブラリが選びます。
 
 ```swift
-Go(subject: She()).frequency(Always())
+She().predicate(Go()).frequency(Always())
 // → She always goes.
 
-Be(subject: She(), complement: Busy()).frequency(Always())
+She().predicate(Be(complement: Busy())).frequency(Always())
 // → She is always busy.
 
-Work(subject: She()).manner(Hard())
+She().predicate(Work()).manner(Hard())
 // → She works hard.
 ```
 
 ```swift
-Work(subject: She()).manner(Good())
+She().predicate(Work()).manner(Good())
 // error: good は形容詞です。動詞を説明するのは副詞の well です
 ```
 
@@ -126,10 +126,10 @@ struct Heavy: AttributiveAdjective {
   static let form = AdjectiveForm("heavy", .size)
 }
 
-enum DrinkVerb: IntransitiveVerb, TransitiveVerb {
+struct DrinkVerb: IntransitiveVerb, TransitiveVerb {
   static let forms = VerbForms("drink", past: "drank", pastParticiple: "drunk")
 }
-typealias Drink<P: SentencePattern, S: Saturation> = VerbFrame<DrinkVerb, P, S>
+let Drink = DrinkVerb()
 ```
 
 ## Topics

@@ -1,23 +1,18 @@
 // 節や動詞句に、必要なものがそろっているか。
 //
-// 状態は型で、状態ごとにできることは protocol で表します。
+// 状態は型で、状態ごとにできることは protocol で表します。時制や否定は、ここではなく別の場所に入ります。
 
 /// 節や動詞句に、必要なものがそろっているか。
 ///
 /// | 状態 | 例 | 何か |
 /// |---|---|---|
 /// | ``Complete`` | he left the phone | 独立節。文になれる |
-/// | ``Question`` | did he leave the phone | 独立節。文になれる |
+/// | ``Asked`` | did he leave the phone | 独立節。文になれる |
 /// | ``MissingSubject`` | ▢ left the phone | 節。関係代名詞の節の中身 |
 /// | ``MissingObject`` | he left ▢ | 節。関係代名詞の節の中身 |
 /// | ``Subordinate`` | that he left | 従属節 |
 /// | ``Subjectless`` | leave the phone | 動詞句 |
-///
-/// 時制か助動詞を付けると、``Finite`` が外側に付きます。
-public protocol Saturation: Sendable {
-  /// What `perfect()` makes of this state.
-  associatedtype _Perfect: Saturation = Self
-}
+public protocol Saturation: Sendable {}
 
 // MARK: - 節
 
@@ -45,82 +40,61 @@ public enum Complete: Statement {}
 
 /// 疑問文になった節。もう出来上がっているので、あとから場所を空けたり、もう一度疑問文にしたりはできません。
 ///
+/// 時制や否定、副詞は、疑問文にしたあとでも付けられます。
+///
 /// - 正: `Does she talk about the movie?`
 /// - 誤: `What does she talk about?` を、Yes / No の疑問文から作る
-public enum Question<Base: HasSubject>: Independent {}
-
-/// Questions, also with a tense or a modal around them. The unavailable overloads use it.
-public protocol _QuestionState: Independent {}
-extension Question: _QuestionState {}
-extension Finite: _QuestionState where Base: _QuestionState {}
+public enum Asked: Independent {}
 
 /// 従属節になった状態。もう中身は変えられません: that he left
 public enum Subordinate: HasSubject {}
 
-/// 定形。時制か助動詞が決まった状態です。
-///
-/// 1つの節で時制を持てるのは、動詞のまとまりの先頭の1語だけです。だから、時制か助動詞のどちらかを、1回だけ付けられます。
-/// 付けなければ、現在形になります。
-///
-/// - 正: `She went.` / `She can go.`
-/// - 誤: `She can went.` / `She will can go.`
-public enum Finite<Base: Saturation>: Saturation {}
-
-extension Finite: HasSubject where Base: HasSubject {}
-extension Finite: Independent where Base: Independent {}
-extension Finite: Statement where Base: Statement {}
-
 // MARK: - 動詞句
 
-/// 主語のない状態。動詞句です。動名詞や不定詞になって、ほかの文の部品になります。
-///
-/// 時制も助動詞も付きません。主語を書かずに `init` を呼ぶと、この状態になります。
-///
-/// - 正: `Buying gifts is stressful.` ← `Gerund(Buy(object: Gift().plural()))`
-/// - 誤: `Buying gifts.` → 主語と、時制のある動詞がない
-public enum Subjectless: Saturation {
-  public typealias _Perfect = SubjectlessPerfect
+/// 主語のない状態。動詞句です。主語の後ろに続けると、節になります。
+public protocol LacksSubject: _PredicateState {
+  /// 主語を付けたときの、節の状態。
+  associatedtype WithSubject
 }
 
-/// 動詞句を完了形にした状態: having seen, to have seen
+/// The states that `predicate` takes.
+public protocol _PredicateState: Saturation {
+  associatedtype WithSubject: HasSubject
+}
+
+@available(*, unavailable, message: "述語の中に、主語は書きません。主語は .predicate の前に1つだけです")
+extension Complete: _PredicateState { public typealias WithSubject = Complete }
+@available(*, unavailable, message: "述語の中に、主語は書きません。主語は .predicate の前に1つだけです")
+extension Asked: _PredicateState { public typealias WithSubject = Complete }
+
+/// The states of a predicate whose subject is a gap.
+public protocol _GapPredicateState: Saturation {}
+extension Subjectless: _GapPredicateState {}
+@available(*, unavailable, message: "空いた場所は、1つの節に1つだけです")
+extension SubjectlessMissingObject: _GapPredicateState {}
+@available(*, unavailable, message: "空いた場所は、1つの節に1つだけです")
+extension SubjectlessMissingComplement: _GapPredicateState {}
+@available(*, unavailable, message: "空いた場所は、1つの節に1つだけです")
+extension MissingPrepositionObject: _GapPredicateState {}
+
+/// 主語だけがない状態。
 ///
-/// 動名詞と to 不定詞にはなれますが、知覚動詞や使役動詞の補語にはなれません。
+/// - 正: `She buys gifts.` ← `She().predicate(Buy(object: Gift().plural()))`
+/// - 正: `Buying gifts is stressful.` ← `Gerund(Buy(object: Gift().plural()))`
+/// - 誤: `Buying gifts.` → 主語と、時制のある動詞がない
+public enum Subjectless: LacksSubject {
+  public typealias WithSubject = Complete
+}
+
+/// 形式主語を待っている動詞句: `be great to watch movies`
 ///
-/// - 正: `Having seen her is great.`
-/// - 誤: `She watched him have opened it.`
-public enum SubjectlessPerfect: Saturation {}
-
-/// 動詞句の状態。準動詞（``VerbalPhrase``）にできます。
+/// 主語にできるのは ``FormalIt`` だけです。動名詞や to 不定詞にもできません。
 ///
-/// - 正: `buying gifts` / `to have seen her`
-/// - 誤: `she buying gifts` → 主語を書いている
-public protocol Nonfinite: Saturation {}
-
-extension Subjectless: Nonfinite {}
-extension SubjectlessPerfect: Nonfinite {}
-
-@available(*, unavailable, message: "to 不定詞や動名詞、原形不定詞にする動詞に、主語は書きません。subject: を外します")
-extension Complete: Nonfinite {}
-
-@available(*, unavailable, message: "to 不定詞や動名詞の中に、時制や助動詞は置けません。to can ではなく to be able to とします")
-extension Finite: Nonfinite {}
-
-/// 動詞の原形だけの状態。知覚動詞や使役動詞の補語になれます。
-///
-/// - 正: `She watched him open it.`
-/// - 誤: `She watched him have opened it.`
-public protocol PlainForm: Nonfinite {}
-
-extension Subjectless: PlainForm {}
-
-@available(*, unavailable, message: "知覚動詞や使役動詞の補語は、完了形にしません: watch him open it")
-extension SubjectlessPerfect: PlainForm {}
-
-@available(*, unavailable, message: "to 不定詞や動名詞、原形不定詞にする動詞に、主語は書きません。subject: を外します")
-extension Complete: PlainForm {}
-
-@available(*, unavailable, message: "to 不定詞や動名詞の中に、時制や助動詞は置けません。to can ではなく to be able to とします")
-extension Finite: PlainForm {}
+/// - 正: `It is great to watch movies.`
+/// - 誤: `This is great to watch movies.`
+public enum NeedsFormalSubject: LacksSubject {
+  public typealias WithSubject = Complete
+}
 
 // MARK: - 1か所が空いた状態
 
@@ -153,26 +127,21 @@ public enum MissingObject<Missing: Antecedent>: Incomplete {}
 public enum MissingComplement<Missing: Antecedent>: Incomplete {}
 
 /// 目的語が空いた動詞句: a book to `read ▢`
-public enum SubjectlessMissingObject<Missing: Antecedent>: IncompleteInfinitive {}
+public enum SubjectlessMissingObject<Missing: Antecedent>: LacksSubject, IncompleteInfinitive {
+  public typealias WithSubject = MissingObject<Missing>
+}
+
+/// 補語が空いた動詞句: what it `is ▢`
+public enum SubjectlessMissingComplement<Missing: Antecedent>: LacksSubject {
+  public typealias WithSubject = MissingComplement<Missing>
+}
 
 /// 前置詞の目的語が空いた状態: the table that `he left the phone on ▢`, music to `listen to ▢`
 ///
 /// `Base` は、空く前の状態です。
 public enum MissingPrepositionObject<Base: Saturation, Missing: Antecedent>: Saturation {}
 
-extension MissingPrepositionObject: HasSubject, Incomplete where Base: HasSubject {}
-extension MissingPrepositionObject: IncompleteInfinitive where Base: Nonfinite {}
-
-extension Finite: Incomplete where Base: Incomplete {
-  public typealias Missing = Base.Missing
+extension MissingPrepositionObject: HasSubject, Incomplete where Base == Complete {}
+extension MissingPrepositionObject: LacksSubject, _PredicateState, IncompleteInfinitive where Base == Subjectless {
+  public typealias WithSubject = MissingPrepositionObject<Complete, Missing>
 }
-
-/// 前置詞の目的語を空けられる状態。まだどこも空いていない節か動詞句です。
-///
-/// - 正: the table that `he left the phone on ▢`
-/// - 誤: 疑問文にしてから空ける
-public protocol CanStrandPreposition: Saturation {}
-
-extension Complete: CanStrandPreposition {}
-extension Subjectless: CanStrandPreposition {}
-extension Finite: CanStrandPreposition where Base: CanStrandPreposition {}

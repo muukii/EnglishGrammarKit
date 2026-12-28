@@ -33,11 +33,11 @@ public protocol VerbalPhrase: Phrase {}
 ///
 /// ```swift
 /// // 名詞的用法
-/// Want(subject: She(), object: ToInfinitive(Buy(object: Gift().a())))
+/// She().predicate(Want(object: ToInfinitive(Buy(object: Gift().a()))))
 /// // 形容詞的用法
-/// Buy(subject: She(), object: Book().a().to { Read(object: $0) })
+/// She().predicate(Buy(object: Book().a().to { Read(object: $0) }))
 /// // 副詞的用法
-/// Come(subject: She()).purpose(See(object: He()))
+/// She().predicate(Come()).purpose(See(object: He()))
 /// ```
 ///
 /// - 正: `She wants to buy a gift.`
@@ -49,7 +49,7 @@ public struct ToInfinitive<Content: VerbHeaded>: VerbalPhrase, Nominal, Adjectiv
   let content: Content
 
   /// 動詞句を to 不定詞にします: to buy gifts
-  public init(_ content: Content) where Content: VerbPhrase { self.content = content }
+  public init(_ content: Content) where Content: VerbPhrase, Content.Saturation == Subjectless { self.content = content }
 
   /// 名詞にかかる to 不定詞。どこか1か所が空いています。
   init(modifier content: Content) { self.content = content }
@@ -77,10 +77,15 @@ extension ToInfinitive: PrepositionObject {}
 extension VerbHeaded {
   /// 目的を表す to 不定詞を付けます（副詞的用法）: She came **to see him**.
   ///
-  /// - 正: `Come(subject: She()).purpose(See(object: He()))`
-  public func purpose<C: VerbPhrase>(_ phrase: C) -> ModifiedVerb<Self, ToInfinitive<C>> {
+  /// - 正: `She().predicate(Come()).purpose(See(object: He()))`
+  public func purpose<C: VerbPhrase>(_ phrase: C) -> Modified<ToInfinitive<C>> where C.Saturation == Subjectless {
     modified(ToInfinitive(phrase))
   }
+}
+
+extension _VerbPhraseCore {
+  public func purpose<C: VerbPhrase>(_ phrase: C) -> ModifiedVerb<Self, ToInfinitive<C>>
+  where C.Saturation == Subjectless { modified(ToInfinitive(phrase)) }
 }
 
 extension NounPhrase where Form: DescribableForm {
@@ -90,15 +95,15 @@ extension NounPhrase where Form: DescribableForm {
   ///
   /// - 正: `Book().a().to { Read(object: $0) }` → a book to read
   /// - 誤: `Book().a().to { _ in Read(object: It()) }` → a book to read it
-  public func to<C: VerbHeaded>(_ phrase: (Gap<Self>) -> C) -> ModifiedNoun<Self, ToInfinitive<C>>
-  where C.Saturation: IncompleteInfinitive, C.Saturation.Missing == Self {
-    modified(ToInfinitive(modifier: phrase(Gap())))
+  public func to<C: VerbHeaded>(_ phrase: (Gap<Self>) -> C) -> DescribedNoun<Self, ToInfinitive<C>>
+  where C.Saturation: IncompleteInfinitive, C.Saturation.Missing == Self, C.Finiteness: _NoStatedTense {
+    described(ToInfinitive(modifier: phrase(Gap())))
   }
 
   @available(*, unavailable, message: "空いた場所がありません。a book to read it のように、二重に書いていませんか")
   public func to<C: VerbHeaded>(_ phrase: (Gap<Self>) -> C) -> Self where C.Saturation == Subjectless { self }
 
-  @available(*, unavailable, message: "名詞にかかる to 不定詞に、主語や時制は付きません。主語を書くなら that を使います")
+  @available(*, unavailable, message: "名詞にかかる to 不定詞に、主語や時制、助動詞は付きません。主語を書くなら that を使います")
   public func to<C: VerbHeaded>(_ phrase: (Gap<Self>) -> C) -> Self where C.Saturation: HasSubject { self }
 }
 
@@ -117,7 +122,7 @@ public struct Gerund<Content: VerbPhrase>: VerbalPhrase, PrepositionObject, Nomi
   let content: Content
 
   /// 動詞句を動名詞にします: buying gifts
-  public init(_ content: Content) { self.content = content }
+  public init(_ content: Content) where Content.Saturation == Subjectless { self.content = content }
 
   public func _resolveArgument(
     _ grammaticalCase: _GrammaticalCase, in environment: _GrammarEnvironment
@@ -148,16 +153,24 @@ public struct BareInfinitive<Content: VerbPhrase>: VerbalPhrase, Complement {
   }
 }
 
-// MARK: - 形式主語
+extension VerbalPhrase { public typealias _SubjectDemand = _AnySubject }
 
-extension VerbFrame where Head: TakesFormalSubject {
-  /// It is great to watch movies. 本当の主語を後ろに回して、形式主語の it を前に置きます。
-  public init<A: DescribesAction, C: VerbPhrase>(subject: FormalIt, complement: A, to realSubject: C)
-  where Pattern == FormalSVC<A, C>, Saturation == Complete {
-    self.init(FormalSVC(complement: complement, realSubject: ToInfinitive(realSubject)))
-  }
+// MARK: - 主語のある節は、準動詞にできない
 
-  @available(*, unavailable, message: "「〜することは…だ」の主語は、形式主語の FormalIt() です: It is great to …")
-  public init<S: NounPhrase, A: Adjective, C: VerbPhrase>(subject: S, complement: A, to realSubject: C)
-  where Pattern == FormalSVC<A, C>, Saturation == Complete { fatalError() }
+/// A verb phrase that stands in for the result of code that doesn't compile.
+public typealias _NoPhrase = VerbFrame<BeVerb, SV, Subjectless>
+
+extension ToInfinitive where Content == _NoPhrase {
+  @available(*, unavailable, message: "to 不定詞や動名詞、原形不定詞にする動詞に、主語は書きません。動詞句だけを渡します")
+  public init<C: Clause>(_ clause: C) { fatalError() }
+}
+
+extension Gerund where Content == _NoPhrase {
+  @available(*, unavailable, message: "to 不定詞や動名詞、原形不定詞にする動詞に、主語は書きません。動詞句だけを渡します")
+  public init<C: Clause>(_ clause: C) { fatalError() }
+}
+
+extension VerbHeaded {
+  @available(*, unavailable, message: "to 不定詞や動名詞、原形不定詞にする動詞に、主語は書きません。動詞句だけを渡します")
+  public func purpose<C: Clause>(_ clause: C) -> Self { self }
 }

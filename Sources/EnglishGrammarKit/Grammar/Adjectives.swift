@@ -1,6 +1,6 @@
-/// 前置詞句や関係代名詞の節で、後ろから説明できる形。人称代名詞と固有名詞にはできません。
+/// 関係代名詞の節や to 不定詞で、後ろから説明できる形。人称代名詞と固有名詞にはできません。
 ///
-/// - 正: `the phone on the table` / `someone that she likes`
+/// - 正: `the phone that he left` / `someone that she likes`
 /// - 誤: `Emma that left`
 public protocol DescribableForm: NounForm {}
 
@@ -9,12 +9,34 @@ extension BarePlural: DescribableForm {}
 extension Uncountable: DescribableForm {}
 extension Determined: DescribableForm {}
 extension Indefinite: DescribableForm {}
+extension Described: DescribableForm {}
 
 @available(*, unavailable, message: "代名詞に形容詞や関係代名詞の節は付きません")
 extension Pronominal: DescribableForm {}
 
 @available(*, unavailable, message: "固有名詞に形容詞や関係代名詞の節は付けません")
 extension ProperName: DescribableForm {}
+
+/// 前置詞句で、後ろから説明できる形。
+///
+/// - 正: `the phone on the table` / `someone from the city`
+/// - 誤: `she on the table`
+public protocol TakesPrepositionalPhrase: NounForm {}
+
+extension NeedsDeterminer: TakesPrepositionalPhrase {}
+extension BarePlural: TakesPrepositionalPhrase {}
+extension Uncountable: TakesPrepositionalPhrase {}
+extension Determined: TakesPrepositionalPhrase {}
+extension Indefinite: TakesPrepositionalPhrase {}
+
+@available(*, unavailable, message: "代名詞を、前置詞句で後ろから説明することは、ふつうできません")
+extension Pronominal: TakesPrepositionalPhrase {}
+
+@available(*, unavailable, message: "固有名詞を、前置詞句で後ろから説明することは、ふつうできません")
+extension ProperName: TakesPrepositionalPhrase {}
+
+@available(*, unavailable, message: "名詞にかかる前置詞句は、that の節や to 不定詞より先に付けます。節の中の動詞にかけるなら、節の中に書きます")
+extension Described: TakesPrepositionalPhrase {}
 
 /// 名詞の前に形容詞を置ける形。
 ///
@@ -36,6 +58,9 @@ extension ProperName: TakesAdjective {}
 @available(*, unavailable, message: "someone / something の前に形容詞は置けません。後ろに置きます: something good")
 extension Indefinite: TakesAdjective {}
 
+@available(*, unavailable, message: "形容詞は、that の節や to 不定詞より先に付けます: Phone().the().old().that { … }")
+extension Described: TakesAdjective {}
+
 // MARK: - 形容詞
 
 /// 形容詞。補語の働き（叙述用法）をします。名詞の前にも置けるものは ``AttributiveAdjective`` です。
@@ -49,7 +74,7 @@ extension Indefinite: TakesAdjective {}
 ///
 /// - 正: `He is busy.` / `The child is asleep.`
 /// - 誤: `He is busily.`
-public protocol Adjective: Word, Complement {
+public protocol Adjective: Word, Complement where _SubjectDemand == _AnySubject {
   static var form: AdjectiveForm { get }
 }
 
@@ -115,4 +140,22 @@ extension NounHeaded where Form: TakesAdjective {
   public func red() -> ModifiedNoun<Self, Red> { modified(Red()) }
   public func blue() -> ModifiedNoun<Self, Blue> { modified(Blue()) }
   public func black() -> ModifiedNoun<Self, Black> { modified(Black()) }
+}
+
+// 限定詞が付いたあとでも、限定詞の内側に入ります: an [old phone]
+extension DeterminedNoun {
+  public func adjective<A: AttributiveAdjective>(_ adjective: A) -> DeterminedNoun<ModifiedNoun<Content, A>, D> { inserting(adjective) }
+
+  public func good() -> DeterminedNoun<ModifiedNoun<Content, Good>, D> { inserting(Good()) }
+  public func great() -> DeterminedNoun<ModifiedNoun<Content, Great>, D> { inserting(Great()) }
+  public func beautiful() -> DeterminedNoun<ModifiedNoun<Content, Beautiful>, D> { inserting(Beautiful()) }
+  public func interesting() -> DeterminedNoun<ModifiedNoun<Content, Interesting>, D> { inserting(Interesting()) }
+  public func big() -> DeterminedNoun<ModifiedNoun<Content, Big>, D> { inserting(Big()) }
+  public func small() -> DeterminedNoun<ModifiedNoun<Content, Small>, D> { inserting(Small()) }
+  public func old() -> DeterminedNoun<ModifiedNoun<Content, Old>, D> { inserting(Old()) }
+  public func new() -> DeterminedNoun<ModifiedNoun<Content, New>, D> { inserting(New()) }
+  public func young() -> DeterminedNoun<ModifiedNoun<Content, Young>, D> { inserting(Young()) }
+  public func red() -> DeterminedNoun<ModifiedNoun<Content, Red>, D> { inserting(Red()) }
+  public func blue() -> DeterminedNoun<ModifiedNoun<Content, Blue>, D> { inserting(Blue()) }
+  public func black() -> DeterminedNoun<ModifiedNoun<Content, Black>, D> { inserting(Black()) }
 }

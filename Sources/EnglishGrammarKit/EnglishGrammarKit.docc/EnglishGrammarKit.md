@@ -7,12 +7,12 @@ Swiftの型で読む、英語の文法書です。
 このパッケージでは、文法の規則がprotocolに、単語が型になっています。文法に合わない文は、コンパイルできません。コンパイルエラーは、どの規則に反したかの説明です。
 
 ```swift
-Buy(subject: She(), object: Phone().a().old())
+She().predicate(Buy(object: Phone().a().old()))
 // → She buys an old phone.
 ```
 
 ```swift
-Buy(subject: She(), object: Phone().old())
+She().predicate(Buy(object: Phone().old()))
 // error: 可算名詞の単数には a / the / my などが必要です
 ```
 

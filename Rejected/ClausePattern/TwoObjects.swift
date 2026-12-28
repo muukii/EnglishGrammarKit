@@ -1,5 +1,5 @@
 // *She used him a book.
-// expect: indirectObject
+// expect: 第4文型 SVOO では使えません
 import EnglishGrammarKit
 
 let sentence =

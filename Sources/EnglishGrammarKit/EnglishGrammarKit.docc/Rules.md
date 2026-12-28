@@ -11,7 +11,7 @@
 
 | 規則 | 型 | 弾かれる例 | 出典 |
 |---|---|---|---|
-| 可算名詞の単数は、限定詞が付いて初めて名詞句になる | ``CountableNoun``, ``NounPhrase`` | `NounPhrase/SingularNeedsDeterminer`, `NounPhrase/SingularSubject`, `NounPhrase/SingularComplement` | 1 |
+| 可算名詞の単数は、限定詞が付いて初めて名詞句になる | ``CountableNoun``, ``NounPhrase`` | `NounPhrase/SingularNeedsDeterminer`, `NounPhrase/SingularSubject`, `ClausePattern/PredicateOfBareNoun`, `NounPhrase/SingularComplement` | 1 |
 | 形容詞を付けただけでは、名詞句にならない | ``ModifiedNoun`` | `NounPhrase/AdjectiveIsNotDeterminer` | 1 |
 | 複数形、不可算名詞、代名詞は、1語で名詞句になる | ``PluralNoun``, ``UncountableNoun``, ``Pronoun`` | | 1, 28 |
 | 前置詞の後ろでも同じ | ``PrepositionObject`` | `NounPhrase/SingularNeedsDeterminerAfterPreposition` | 1 |
@@ -47,7 +47,7 @@
 | 目的語の補語を取れる動詞は決まっている（SVOC） | ``ComplexTransitiveVerb`` | `ClausePattern/ObjectComplement` | 11 |
 | 目的語のあとに原形を続けられるのは、知覚動詞と使役動詞だけ | ``TakesBareInfinitive``, ``PerceptionVerb``, ``CausativeVerb`` | `ClausePattern/BareInfinitive` | 18, 19 |
 | put には場所も要る | ``PlacementVerb`` | `ClausePattern/MissingPlace` | 11 |
-| 人が人であると言うとき、主語と補語の数をそろえる | ``NominalLinkingVerb`` | `ClausePattern/SingularComplementForPlural`, `ClausePattern/PluralComplementForSingular` | |
+| 人が人であると言うとき、主語と補語の数をそろえる | ``NominalLinkingVerb`` | `ClausePattern/SingularComplementForPlural`, `ClausePattern/PluralComplementForSingular`, `ClausePattern/SingularComplementInPredicate`, `ClausePattern/PluralComplementInPredicate` | |
 
 ### 4. 前置詞
 
@@ -67,21 +67,25 @@
 | 動詞を説明するのは形容詞ではなく副詞 | ``MannerAdverb`` | `Adverb/AdjectiveOnVerb` | |
 | hard や well は動詞の前に置かない | ``FinalMannerAdverb`` | `Adverb/HardBeforeVerb` | |
 | yesterday は過去形と使う | ``PastTime``, ``PresentTime`` | `Tense/PresentWithYesterday` | |
-| 現在完了は、yesterday のような終わった時の語と使わない | ``PresentTime``, ``PerfectVerb`` | `Tense/PerfectWithYesterday` | 20 |
-| 時制を持てるのは、動詞のまとまりの先頭だけ。時制は1つの節に1回 | ``Finite``, ``TakesTense`` | `Tense/TenseTwice`, `Tense/TenseTwiceInQuestion` | 21 |
-| 助動詞の後ろは原形で、時制は付かない | ``Modal``, ``Finite`` | `Modal/TenseAfterModal`, `Modal/ModalAfterTense` | 21 |
-| 助動詞は2つ重ねられない | ``TakesModal`` | `Modal/TwoModals` | 21 |
-| to や -ing の中に助動詞は置けない | ``TakesModal`` | `Modal/InsideInfinitive` | 21 |
+| 現在完了は、yesterday のような終わった時の語と使わない | ``PresentTime``, ``PerfectAspect`` | `Tense/PerfectWithYesterday` | 20 |
+| 時制を持てるのは、動詞のまとまりの先頭だけ。時制は1つの節に1回 | ``Finiteness``, ``UnstatedTense`` | `Tense/TenseTwice`, `Tense/TenseTwiceInQuestion` | 21 |
+| 助動詞の後ろは原形で、時制は付かない | ``Modal``, ``DecidedFiniteness`` | `Modal/TenseAfterModal`, `Modal/ModalAfterTense` | 21 |
+| 完了形は1つの節に1つだけ | ``SimpleAspect``, ``PerfectAspect`` | `Modal/RepeatedPerfect`, `Modal/RepeatedPerfectAfterQuestion`, `Modal/PerfectInAndAfterPredicate` | |
+| 短縮形の 've や 's は、主語に付く | ``ContractedHave`` | `Modal/ContractedPerfectWithoutSubject` | |
+| 否定は1つの節に1つだけ | ``Affirmative``, ``Negative`` | `Modal/RepeatedNegative`, `Modal/RepeatedNegativeAfterQuestion`, `Modal/NegativeInAndAfterPredicate` | |
+| 助動詞は2つ重ねられない | ``Modal``, ``Finiteness`` | `Modal/TwoModals` | 21 |
+| to や -ing の中に助動詞は置けない | ``Nonfinite`` | `Modal/InsideInfinitive` | 21 |
 
 ### 6. 関係代名詞
 
 | 規則 | 型 | 弾かれる例 | 出典 |
 |---|---|---|---|
-| 節の中で、先行詞の場所を空ける | ``Incomplete``, ``Gap`` | `RelativeClause/FilledTwice` | 16 |
+| 節の中で、先行詞の場所を空ける | ``Incomplete``, ``Gap`` | `RelativeClause/FilledTwice`, `RelativeClause/FilledTwiceInLongSentence` | 16 |
 | 空いた場所は1つだけ | ``MissingSubject``, ``MissingObject`` | `RelativeClause/UsedTwice` | |
 | 省略できるのは、主語以外の関係代名詞 | ``AllowsOmittedPronoun`` | `RelativeClause/OmittedSubject` | 16 |
 | who は人、which は物 | ``TakesWho``, ``TakesWhich`` | `RelativeClause/WhoForThing`, `RelativeClause/WhichForPerson` | 16 |
 | 空いた場所は、すぐ前の名詞のもの | ``Gap`` | `RelativeClause/WrongGapInNestedClause`, `RelativeClause/WrongGapBetweenThings` | |
+| 形容詞、限定詞、前置詞句は、関係代名詞の節より先に付ける | ``DescribedNoun``, ``Described`` | `RelativeClause/AdjectiveAfterClause`, `RelativeClause/DeterminerAfterClause`, `RelativeClause/PrepositionAfterClause` | |
 | 先行詞にも限定詞が要る | ``NounPhrase`` | `RelativeClause/BeforeDeterminer` | 1 |
 
 ### 7. 疑問文
@@ -89,25 +93,28 @@
 | 規則 | 型 | 弾かれる例 | 出典 |
 |---|---|---|---|
 | 関係代名詞の節は、疑問文の語順にならない | ``Statement`` | `Question/InsideRelativeClause` | |
-| 出来上がった疑問文から、あとで場所を空けない | ``Question`` | `Question/GapAfterQuestion` | |
-| what や who で尋ねるものは、文から抜ける | ``What``, ``Who`` | `Question/WhatFilledTwice` | |
+| 出来上がった疑問文から、あとで場所を空けない | ``Asked`` | `Question/GapAfterQuestion` | |
+| 疑問文にするのは1回だけ | ``Asked`` | `Question/QuestionTwice` | |
+| what や who で尋ねるものは、文から抜ける | ``Gap``, ``Question`` | `Question/WhatFilledTwice` | |
 
 ### 8. 準動詞
 
 | 規則 | 型 | 弾かれる例 | 出典 |
 |---|---|---|---|
+| 主語は1つの節に1つだけ | ``SubjectPosition``, ``VerbPhrase`` | `ClausePattern/SubjectInsidePredicate` | |
 | 主語がなければ、文にならない | ``VerbPhrase``, ``Sentence`` | `Verbal/GerundAlone` | |
 | 動詞句のままでは、主語や目的語になれない | ``VerbPhrase``, ``Nominal`` | `Verbal/VerbPhraseAsSubject` | |
-| to 不定詞や原形不定詞に、時制は付かない | ``TakesTense`` | `Verbal/TenseInInfinitive`, `Verbal/TenseInBareInfinitive` | 18, 19 |
-| 知覚動詞や使役動詞の補語は、完了形にしない | ``PlainForm``, ``SubjectlessPerfect`` | `Verbal/PerfectBareInfinitive` | |
-| 準動詞にする動詞に、主語は書かない | ``Nonfinite`` | `Verbal/SubjectInGerund` | |
+| to 不定詞や原形不定詞に、時制は付かない | ``Nonfinite`` | `Verbal/TenseInInfinitive`, `Verbal/TenseInBareInfinitive` | 18, 19 |
+| 知覚動詞や使役動詞の補語は、完了形にしない | ``TakesBareInfinitive``, ``SimpleAspect`` | `Verbal/PerfectBareInfinitive` | |
+| 準動詞にする動詞に、主語は書かない | ``VerbPhrase``, ``Subjectless`` | `Verbal/SubjectInGerund` | |
 | 動名詞は、主語や目的語、前置詞の目的語になれる | ``Gerund``, ``Nominal`` | | 22 |
 | 前置詞の後ろの動詞は、to 不定詞ではなく動名詞にする | ``PrepositionObject`` | `Verbal/InfinitiveAfterPreposition` | |
 | 目的語に動名詞を取るか、to 不定詞を取るかは、動詞で決まる | ``TakesGerund``, ``TakesToInfinitive`` | `Verbal/InfinitiveAfterEnjoy`, `Verbal/InfinitiveAfterDiscuss`, `Verbal/GerundAfterWant`, `Verbal/GerundAsObject` | 26 |
-| 名詞にかかる to 不定詞では、名詞にあたる場所が空く | ``ToInfinitive``, ``IncompleteInfinitive`` | `Verbal/InfinitiveFilledTwice`, `Verbal/SubjectInInfinitive` | 23 |
+| 名詞にかかる to 不定詞では、名詞にあたる場所が空く | ``ToInfinitive``, ``IncompleteInfinitive`` | `Verbal/InfinitiveFilledTwice`, `Verbal/SubjectInInfinitive`, `Verbal/ModalInNounInfinitive`, `Verbal/TenseInNounInfinitive` | 23 |
 | 目的語を取る動名詞に、冠詞は付かない | ``Gerund`` | `Verbal/ArticleOnGerund` | |
 | 目的は to 不定詞で表せる | ``ToInfinitive`` | | 23 |
-| 本当の主語を後ろに回すとき、前に置くのは形式主語の it | ``FormalIt``, ``TakesFormalSubject`` | `Verbal/RealItAsFormalSubject` | 24 |
+| 本当の主語を後ろに回すとき、前に置くのは形式主語の it | ``FormalIt``, ``TakesFormalSubject`` | `Verbal/RealItAsFormalSubject`, `Verbal/RealItAsFormalSubjectInPredicate` | 24 |
+| 形式主語の it には、本当の主語が要る | ``FormalIt``, ``NeedsFormalSubject`` | `Verbal/FormalItWithoutRealSubject`, `Verbal/FormalItWithoutRealSubjectVerbFirst` | |
 | it is … to の … には、行為の評価を表す形容詞が入る。人の気持ちは入らない | ``DescribesAction`` | `Verbal/FeelingWithFormalSubject` | 23 |
 
 ### 9. 文と文をつなぐ
@@ -135,12 +142,12 @@
 ### 型にしていないこと
 
 - **意味:** She put the city on the phone. のような文も、文法が合えば通ります。
-- **2回書けるもの:** 否定と完了形は、2回付けてもコンパイルできます。英文では1回分になります。
 - **人どうし以外の数:** They are a team. や The problem is my friends. が正しいので、制限していません。
 - **まったく同じ名詞句の入れ子:** ``Gap`` が見分けるのは名詞句の型です。`Phone().the()` の節の中に、もう1つ `Phone().the()` の節を入れると、取り違えを見つけられないことがあります。
 - **気持ちの理由を表す to 不定詞:** I am happy to see you. は、いまは目的の形で書けます。英文は同じですが、木では「何のために」と出ます。
 - **分詞:** a sleeping child や a phone made in Japan は、まだ書けません。
 - **ほかの従属節:** because や when の節（副詞節）、I think that … の節（名詞節）は、まだありません。
+- **同じ種類の説明の順番:** 形容詞どうし、副詞や前置詞句どうしは、書いた順が型に残ります。型の並びを、型だけで並べ替えることができないからです。
 - **自分で足した単語:** 間違った protocol への準拠は防げません。単語の性質は、書く人が決めます。
 
 ### 分け方が分かれるところ

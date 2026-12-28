@@ -5,7 +5,7 @@
 
 // MARK: - 自動詞なのに、目的語を続けてしまう
 
-@available(*, unavailable, message: "go は自動詞です。行き先は .to(…) か .place(.home) で書きます")
+@available(*, unavailable, message: "go は自動詞です。行き先は .to(…) か .place(Home()) で書きます")
 extension GoVerb: TransitiveVerb {}
 
 @available(*, unavailable, message: "sleep は自動詞です。目的語は取れません")
@@ -28,6 +28,21 @@ extension WaitVerb: TransitiveVerb {}
 
 @available(*, unavailable, message: "look は自動詞です。「〜を見る」は look at … で、at: に書きます")
 extension LookVerb: TransitiveVerb {}
+
+@available(*, unavailable, message: "come は自動詞です。来る場所は .to(…) か .place(Home()) で書きます")
+extension ComeVerb: TransitiveVerb {}
+
+@available(*, unavailable, message: "work は自動詞です。働く場所は .at(…) か .in(…) で書きます")
+extension WorkVerb: TransitiveVerb {}
+
+@available(*, unavailable, message: "be の後ろは、目的語ではなく補語です。complement: に書きます")
+extension BeVerb: TransitiveVerb {}
+
+@available(*, unavailable, message: "become の後ろは、目的語ではなく補語です。complement: に書きます")
+extension BecomeVerb: TransitiveVerb {}
+
+@available(*, unavailable, message: "seem の後ろは、目的語ではなく補語です。complement: に書きます")
+extension SeemVerb: TransitiveVerb {}
 
 // MARK: - 前置詞を取り違えてしまう
 
@@ -86,13 +101,13 @@ extension MakeVerb: TakesTo {}
 
 // MARK: - 受け手を modifier で足してしまう
 
-@available(*, unavailable, message: "受け手は引数の to: に書きます: Give(subject: She(), object: It(), to: He())")
+@available(*, unavailable, message: "受け手は引数の to: に書きます: Give(object: It(), to: He())")
 extension GiveVerb: TakesTo {}
 
-@available(*, unavailable, message: "受け手は引数の to: に書きます: Read(subject: She(), object: It(), to: He())")
+@available(*, unavailable, message: "受け手は引数の to: に書きます: Read(object: It(), to: He())")
 extension ReadVerb: TakesTo {}
 
-@available(*, unavailable, message: "受け手は引数の to: に書きます: Write(subject: She(), object: It(), to: He())")
+@available(*, unavailable, message: "受け手は引数の to: に書きます: Write(object: It(), to: He())")
 extension WriteVerb: TakesTo {}
 
 // MARK: - about を付けてしまう

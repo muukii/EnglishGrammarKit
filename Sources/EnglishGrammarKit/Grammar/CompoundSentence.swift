@@ -75,7 +75,7 @@ extension VerbHeaded where Saturation == Subjectless {
   public func but<C: Clause>(_ clause: C) -> Self { self }
 }
 
-extension VerbHeaded where Saturation: _QuestionState {
+extension VerbHeaded where Saturation == Asked {
   @available(*, unavailable, message: "疑問文の後ろに文はつなげません。疑問文は最後に置きます")
   public func and<C: Clause>(_ clause: C) -> Self { self }
   @available(*, unavailable, message: "疑問文の後ろに文はつなげません。疑問文は最後に置きます")

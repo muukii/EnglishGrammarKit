@@ -78,13 +78,29 @@ private let giftSentence =
     }
   }
 
-  @Test func shortTypes() {
-    #expect(String(describing: type(of: Buy(object: Gift().a()))) == "VerbFrame<BuyVerb, SVO<Unspoken, DeterminedNoun<Gift, IndefiniteArticle>>, Subjectless>")
-    #expect(
-      String(describing: type(of: Phone().the().old()))
-        == "ModifiedNoun<DeterminedNoun<Phone, The>, Old>")
-    #expect(
-      String(describing: type(of: Like(subject: She(), object: Music()).tense(Past())))
-        == "TensedVerb<VerbFrame<LikeVerb, SVO<She, Music>, Complete>, Past<NoTime>>")
+  /// Subject first, and the modifiers in another order: still the same type.
+  @Test func subjectFirst() {
+    var sentence = giftSentence
+    sentence = Gerund(Buy(object: Gift().plural())).predicate(Be(complement: Stressful()))
+      .modal(Can())
+      .but(
+        FormalIt().predicate(
+          Be(
+            complement: Great(),
+            to: Watch(
+              object: Someone(),
+              complement: Open(
+                object: Gift().a().that(.omitted) { gift in
+                  You().predicate(Buy(indirectObject: TheySingular(), directObject: gift)).perfect(.contracted)
+                }
+              )
+            )
+            .purpose(See(object: Reaction().their()))
+          )
+          .focus(Also())
+        )
+        .modal(Can())
+      )
+    #expect(sentence.render() == giftSentence.render())
   }
 }
