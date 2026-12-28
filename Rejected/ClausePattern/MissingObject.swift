@@ -1,6 +1,6 @@
 // *She likes.
 // expect: like は他動詞です
-import SentenceKit
+import EnglishGrammarKit
 
 let sentence =
   Like(subject: She())

@@ -1,6 +1,6 @@
 // *She hard works.
 // expect: 'MannerAdverb'
-import SentenceKit
+import EnglishGrammarKit
 
 let sentence =
   Work(subject: She()).manner(Hard(), at: .beforeVerb)

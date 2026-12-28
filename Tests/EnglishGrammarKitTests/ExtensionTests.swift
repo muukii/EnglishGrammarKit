@@ -1,4 +1,4 @@
-import SentenceKit
+import EnglishGrammarKit
 import Testing
 
 // Everything here uses only the public API, the way an app would.

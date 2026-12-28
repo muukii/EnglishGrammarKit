@@ -1,13 +1,13 @@
-# swift-english-builder
+# EnglishGrammarKit
 
-英語の文法を、Swiftの型を通して感覚的に学ぶためのパッケージです。モジュール名は `SentenceKit` です。
+英語の文法を、Swiftの型を通して感覚的に学ぶためのパッケージです。
 
 型の力で文法を完全に制御できるかを試す、実験的なプロジェクトです。型の名前の短さや、コンパイルの速さよりも、型で文法を守ることを優先します。
 
 文の構造をSwiftUIのmodifierのように書くと、正しい英文と「どの単語がどこにかかるか」の木が出ます。文法に合わない文は、コンパイルできません。
 
 ```swift
-import SentenceKit
+import EnglishGrammarKit
 
 let sentence = PickUp(
   subject: She(),
@@ -136,7 +136,7 @@ Be(subject: Gerund(Buy(object: Gift().plural())), complement: Stressful())
 // → Buying gifts can be stressful, but it can also be great to watch someone open a gift you've bought them to see their reaction.
 ```
 
-規則の一覧は [付録A](Sources/SentenceKit/SentenceKit.docc/Rules.md) にあります。規則ごとに、表している型、弾かれる例、出典、型にしていないことを書いています。
+規則の一覧は [付録A](Sources/EnglishGrammarKit/EnglishGrammarKit.docc/Rules.md) にあります。規則ごとに、表している型、弾かれる例、出典、型にしていないことを書いています。
 
 ## 5文型
 
@@ -183,7 +183,7 @@ Watch(subject: She(), object: He(), complement: Buy(object: Gift().plural()))
 
 ## SwiftUIとの対応
 
-| SwiftUI | SentenceKit |
+| SwiftUI | EnglishGrammarKit |
 |---|---|
 | `View` | `Clause`（節）と `NounPhrase`（名詞句） |
 | `init` の引数 | ないと文が壊れるもの。主語、目的語、補語 |
@@ -211,9 +211,9 @@ enum DrinkVerb: IntransitiveVerb, TransitiveVerb {
 typealias Drink<P: SentencePattern, S: Saturation> = VerbFrame<DrinkVerb, P, S>
 ```
 
-最初から入っている単語は [Vocabulary](Sources/SentenceKit/Vocabulary) に、品詞ごとにまとめています。
+最初から入っている単語は [Vocabulary](Sources/EnglishGrammarKit/Vocabulary) に、品詞ごとにまとめています。
 
-`Table` など、SwiftUIと同じ名前の型があります。両方を `import` したファイルでは、`SentenceKit.Table()` と書きます。
+`Table` など、SwiftUIと同じ名前の型があります。両方を `import` したファイルでは、`EnglishGrammarKit.Table()` と書きます。
 
 単語は型なので、実行中に届いた文字列から単語を作ることはできません。
 
@@ -243,7 +243,7 @@ sentence.node(containing: token)?.role       // .determiner
 
 ## Xcodeで試す
 
-[Playgrounds](Sources/SentenceKit/Playgrounds) に、`#Playground` で書いた例があります。Xcode 26以降で `Package.swift` を開き、スキームに `SentenceKit`、実行先にMy Macを選んで、例のファイルのcanvasを表示します。
+[Playgrounds](Sources/EnglishGrammarKit/Playgrounds) に、`#Playground` で書いた例があります。Xcode 26以降で `Package.swift` を開き、スキームに `EnglishGrammarKit`、実行先にMy Macを選んで、例のファイルのcanvasを表示します。
 
 ## 確かめ方
 

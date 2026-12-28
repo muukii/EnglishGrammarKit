@@ -1,6 +1,6 @@
 // *the phone that I saw the man that he left
 // expect: 外側の名詞
-import SentenceKit
+import EnglishGrammarKit
 
 let sentence =
   Phone().the().that { phone in

@@ -1,4 +1,4 @@
-import SentenceKit
+import EnglishGrammarKit
 import Testing
 
 @Suite struct ClausePatternTests {

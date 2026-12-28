@@ -1,4 +1,4 @@
-# ``SentenceKit``
+# ``EnglishGrammarKit``
 
 Swiftの型で読む、英語の文法書です。
 

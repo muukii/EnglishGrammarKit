@@ -1,4 +1,4 @@
-import SentenceKit
+import EnglishGrammarKit
 import Testing
 
 /// The three uses of the to-infinitive. Each one is a protocol that `ToInfinitive` conforms to.

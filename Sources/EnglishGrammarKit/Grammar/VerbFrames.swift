@@ -6,7 +6,7 @@
 ///
 /// - `Head`: 動詞
 /// - `Pattern`: 文型と、そこに入っているもの（``SentencePattern``）
-/// - `Saturation`: 必要なものがそろっているか（``SentenceKit/Saturation``）
+/// - `Saturation`: 必要なものがそろっているか（``EnglishGrammarKit/Saturation``）
 ///
 /// 枠の形は動詞が決めます。準拠している protocol で、使える `init` が決まります。
 ///
@@ -24,7 +24,7 @@
 /// | 場所も必要 | ``SVOA`` | ``PlacementVerb`` | `subject:object:place:` |
 ///
 /// 主語を渡せば節（``Clause``）、`subject:` を書かなければ動詞句（``VerbPhrase``）です。
-public struct VerbFrame<Head: Verb, Pattern: SentencePattern, Saturation: SentenceKit.Saturation>: _PrimitiveVerbHeaded {
+public struct VerbFrame<Head: Verb, Pattern: SentencePattern, Saturation: EnglishGrammarKit.Saturation>: _PrimitiveVerbHeaded {
   let pattern: Pattern
 
   init(_ pattern: Pattern) { self.pattern = pattern }

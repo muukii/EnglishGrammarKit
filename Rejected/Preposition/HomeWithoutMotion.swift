@@ -1,6 +1,6 @@
 // *She studied home.
 // expect: at home
-import SentenceKit
+import EnglishGrammarKit
 
 let sentence =
   Study(subject: She()).place(Home())

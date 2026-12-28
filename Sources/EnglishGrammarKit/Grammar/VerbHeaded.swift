@@ -17,7 +17,7 @@
 /// 外しても成り立つもの（副詞の働きをするもの）は modifier で付けます。
 public protocol VerbHeaded<Head, Saturation>: Constituent, _SentencePart {
   associatedtype Head: Verb
-  associatedtype Saturation: SentenceKit.Saturation
+  associatedtype Saturation: EnglishGrammarKit.Saturation
   associatedtype Body: VerbHeaded where Body.Head == Head, Body.Saturation == Saturation
 
   var body: Body { get }

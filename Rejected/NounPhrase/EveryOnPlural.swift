@@ -1,6 +1,6 @@
 // *every phones
 // expect: 複数形には付きません
-import SentenceKit
+import EnglishGrammarKit
 
 let sentence =
   Phone().plural().every()

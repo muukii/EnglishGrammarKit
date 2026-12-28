@@ -9,9 +9,9 @@ trap 'rm -rf "$results"' EXIT
 
 modules="$results/modules"
 mkdir "$modules"
-find Sources/SentenceKit -name '*.swift' -print0 |
-  xargs -0 swiftc -swift-version 6 -parse-as-library -module-name SentenceKit \
-    -emit-module -emit-module-path "$modules/SentenceKit.swiftmodule" || exit 1
+find Sources/EnglishGrammarKit -name '*.swift' -print0 |
+  xargs -0 swiftc -swift-version 6 -parse-as-library -module-name EnglishGrammarKit \
+    -emit-module -emit-module-path "$modules/EnglishGrammarKit.swiftmodule" || exit 1
 
 typecheck() { swiftc -typecheck -swift-version 6 -I "$modules" "$1" 2>&1; }
 
@@ -52,7 +52,7 @@ count="$(grep -c '^[✔✘]' "$results/log")"
 failures=0
 [[ -f "$results/failed" ]] && failures="$(wc -l <"$results/failed" | tr -d ' ')"
 # Every example has to back a rule in the catalogue, and the other way round.
-catalogue="Sources/SentenceKit/SentenceKit.docc/Rules.md"
+catalogue="Sources/EnglishGrammarKit/EnglishGrammarKit.docc/Rules.md"
 if ! difference="$(diff \
   <(find Rejected -mindepth 2 -name '*.swift' | sed 's|^Rejected/||; s|\.swift$||' | sort) \
   <(grep -oE '`[A-Z][A-Za-z]+/[A-Za-z]+`' "$catalogue" | tr -d '`' | sort -u))"; then

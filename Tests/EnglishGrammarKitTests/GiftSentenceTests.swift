@@ -1,4 +1,4 @@
-import SentenceKit
+import EnglishGrammarKit
 import Testing
 
 /// Every word and every relation is in the type of this value.

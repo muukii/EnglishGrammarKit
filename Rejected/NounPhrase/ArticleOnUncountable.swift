@@ -1,6 +1,6 @@
 // *a water
 // expect: 不可算名詞に a / every は付きません
-import SentenceKit
+import EnglishGrammarKit
 
 let sentence =
   Water().a()

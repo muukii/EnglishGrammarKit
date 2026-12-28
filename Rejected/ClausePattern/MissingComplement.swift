@@ -1,6 +1,6 @@
 // *She becomes.
 // expect: 'BecomeVerb' conform to 'IntransitiveVerb'
-import SentenceKit
+import EnglishGrammarKit
 
 let sentence =
   Become(subject: She())

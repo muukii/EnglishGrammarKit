@@ -1,6 +1,6 @@
 // *She sleeps the room.
 // expect: sleep は自動詞です
-import SentenceKit
+import EnglishGrammarKit
 
 let sentence =
   Sleep(subject: She(), object: Room().the())

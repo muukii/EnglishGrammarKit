@@ -1,5 +1,5 @@
 import Foundation
-import SentenceKit
+import EnglishGrammarKit
 import Testing
 
 @Suite struct RenderingTests {

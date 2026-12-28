@@ -1,6 +1,6 @@
 // *this phones
 // expect: this ではなく these
-import SentenceKit
+import EnglishGrammarKit
 
 let sentence =
   Phone().plural().this()

@@ -15,9 +15,9 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
 # Its own build, so that objects left over in .build can't get in the way.
-find Sources/SentenceKit -name '*.swift' -print0 |
-  xargs -0 swiftc -swift-version 6 -parse-as-library -module-name SentenceKit \
-    -emit-library -static -emit-module -emit-module-path "$work/SentenceKit.swiftmodule" -o "$work/libSentenceKit.a" ||
+find Sources/EnglishGrammarKit -name '*.swift' -print0 |
+  xargs -0 swiftc -swift-version 6 -parse-as-library -module-name EnglishGrammarKit \
+    -emit-library -static -emit-module -emit-module-path "$work/EnglishGrammarKit.swiftmodule" -o "$work/libEnglishGrammarKit.a" ||
   exit 1
 
 # Splits the examples into files: correct ones into one program, wrong ones and plain code into one file each.
@@ -31,7 +31,7 @@ awk -v work="$work" '
       file = sprintf("%s/%s-%03d.swift", work, kind, ++count)
       print "// place: " place > file
       if (kind == "error") print "// expect: " expected > file
-      print "import SentenceKit\n" (kind == "error" ? "let example =" : "") > file
+      print "import EnglishGrammarKit\n" (kind == "error" ? "let example =" : "") > file
       print code > file
       close(file)
     }
@@ -44,10 +44,10 @@ awk -v work="$work" '
   /^\/\/ 型: / { flush_code("type", substr($0, length("// 型: ") + 1)); next }
   /^\/\/ error: / { flush_code("error", substr($0, length("// error: ") + 1)); next }
   { if (code ~ /^[ \n]*$/) place = FILENAME ":" FNR; code = code $0 "\n" }
-' Sources/SentenceKit/SentenceKit.docc/*.md README.md
+' Sources/EnglishGrammarKit/EnglishGrammarKit.docc/*.md README.md
 
 cat >"$work/support.swift" <<'SWIFT'
-import SentenceKit
+import EnglishGrammarKit
 
 nonisolated(unsafe) var checked = 0
 nonisolated(unsafe) var failures = 0
@@ -66,11 +66,11 @@ func type(_ place: String, _ expected: String, _ value: some Constituent) {
   expect(place, expected, String(describing: Swift.type(of: value)))
 }
 SWIFT
-{ echo "import SentenceKit"; cat "$work/main.swift"; echo 'print("\(checked - failures) of \(checked) correct examples")'; echo "if failures > 0 { fatalError() }"; } >"$work/program.swift"
+{ echo "import EnglishGrammarKit"; cat "$work/main.swift"; echo 'print("\(checked - failures) of \(checked) correct examples")'; echo "if failures > 0 { fatalError() }"; } >"$work/program.swift"
 mv "$work/program.swift" "$work/main.swift"
 
 failed=0
-if ! swiftc -swift-version 6 -I "$work" -L "$work" -lSentenceKit \
+if ! swiftc -swift-version 6 -I "$work" -L "$work" -lEnglishGrammarKit \
   "$work/main.swift" "$work/support.swift" -o "$work/book" || ! "$work/book"; then
   failed=1
 fi

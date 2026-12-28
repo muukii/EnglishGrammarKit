@@ -1,6 +1,6 @@
 // *many phone
 // expect: many の後ろは複数形です
-import SentenceKit
+import EnglishGrammarKit
 
 let sentence =
   Phone().many()

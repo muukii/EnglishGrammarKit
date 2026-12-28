@@ -1,4 +1,4 @@
-import SentenceKit
+import EnglishGrammarKit
 import Testing
 
 private struct Emma: ProperNoun, RefersToPerson { static let spelling = Spelling("Emma") }

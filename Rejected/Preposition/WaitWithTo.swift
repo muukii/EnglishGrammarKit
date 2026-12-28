@@ -1,6 +1,6 @@
 // *She waits to him.
 // expect: wait for
-import SentenceKit
+import EnglishGrammarKit
 
 let sentence =
   Wait(subject: She(), to: He())
