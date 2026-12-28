@@ -8,6 +8,14 @@
 //     NounHeaded  DeterminedNoun  PluralNoun   ModifiedNoun
 //     VerbHeaded  TensedVerb      ModalVerb    ModifiedVerb   PerfectVerb  NegatedVerb
 
+/// 動詞の相。完了形は一度だけ付けられます。
+public enum SimpleAspect {}
+public enum PerfectAspect {}
+
+/// 動詞の極性。否定は一度だけ付けられます。
+public enum Affirmative {}
+public enum Negative {}
+
 /// 動詞を中心にしたまとまり。主語があれば節（``Clause``）、なければ動詞句（``VerbPhrase``）です。
 ///
 /// - `Head`: 中心の動詞。付けられる前置詞などを決めます（``Verb``）。
@@ -18,7 +26,10 @@
 public protocol VerbHeaded<Head, Saturation>: Constituent, _SentencePart {
   associatedtype Head: Verb
   associatedtype Saturation: EnglishGrammarKit.Saturation
-  associatedtype Body: VerbHeaded where Body.Head == Head, Body.Saturation == Saturation
+  associatedtype Aspect
+  associatedtype Polarity
+  associatedtype Body: VerbHeaded where Body.Head == Head, Body.Saturation == Saturation,
+    Body.Aspect == Aspect, Body.Polarity == Polarity
 
   var body: Body { get }
 
@@ -75,6 +86,8 @@ public protocol VerbPhrase<Head, Saturation>: Phrase, VerbHeaded where Saturatio
 /// // ModifiedVerb<VerbFrame<LeaveVerb, SV<She>, Complete>, Quickly>
 /// ```
 public struct ModifiedVerb<Content: VerbHeaded, Modifier: Adverbial>: _PrimitiveVerbHeaded {
+  public typealias Aspect = Content.Aspect
+  public typealias Polarity = Content.Polarity
   public typealias Head = Content.Head
   public typealias Saturation = Content.Saturation
 

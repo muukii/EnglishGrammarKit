@@ -52,6 +52,8 @@ public enum OmittedPronoun: RelativePronoun {
 /// - 正: `the phone that he left`
 /// - 誤: `the phone that he left it`
 public struct RelativeClause<Pronoun: RelativePronoun, Content: Clause>: _PrimitiveVerbHeaded, Clause, Adjectival {
+  public typealias Aspect = Content.Aspect
+  public typealias Polarity = Content.Polarity
   public typealias Head = Content.Head
   public typealias Saturation = Subordinate
 

@@ -25,6 +25,8 @@ public protocol Modal: Word {
 /// // ModalVerb<VerbFrame<GoVerb, SV<She>, Complete>, Can>
 /// ```
 public struct ModalVerb<Content: VerbHeaded, M: Modal>: _PrimitiveVerbHeaded {
+  public typealias Aspect = Content.Aspect
+  public typealias Polarity = Content.Polarity
   public typealias Head = Content.Head
   public typealias Saturation = Finite<Content.Saturation>
 
@@ -94,6 +96,8 @@ public enum ContractedHave: PerfectAuxiliary { public static let _style = _HaveS
 /// - 正: `She has bought it.` / `She bought it yesterday.`
 /// - 誤: `She has bought it yesterday.`
 public struct PerfectVerb<Content: VerbHeaded, Auxiliary: PerfectAuxiliary>: _PrimitiveVerbHeaded {
+  public typealias Aspect = PerfectAspect
+  public typealias Polarity = Content.Polarity
   public typealias Head = Content.Head
   public typealias Saturation = Content.Saturation._Perfect
 
@@ -110,14 +114,14 @@ extension PerfectVerb: Clause where Content.Saturation._Perfect: HasSubject {}
 extension PerfectVerb: VerbPhrase, Phrase where Content.Saturation._Perfect: Nonfinite {}
 extension PerfectVerb: Sentence where Content.Saturation._Perfect: Independent {}
 
-extension VerbHeaded {
+extension VerbHeaded where Aspect == SimpleAspect {
   /// 完了形にします: She has bought it. / having bought it
   ///
   /// 過去形にすると had bought、助動詞を付けると can have bought になります。
   public func perfect() -> PerfectVerb<Self, Have> { PerfectVerb(content: self) }
 }
 
-extension VerbHeaded where Saturation: HasSubject {
+extension VerbHeaded where Saturation: HasSubject, Aspect == SimpleAspect {
   /// 短縮形の完了形にします: you've bought it
   ///
   /// 短くするのは、人称代名詞のすぐ後ろだけです。ほかの所では短くしません。
@@ -140,6 +144,8 @@ public enum ContractedNot: Negation { public static let _polarity = _Polarity.ne
 ///
 /// be 以外の動詞には do / does / did が付き、動詞は原形に戻ります。
 public struct NegatedVerb<Content: VerbHeaded, N: Negation>: _PrimitiveVerbHeaded {
+  public typealias Aspect = Content.Aspect
+  public typealias Polarity = Negative
   public typealias Head = Content.Head
   public typealias Saturation = Content.Saturation
 
@@ -156,7 +162,7 @@ extension NegatedVerb: Clause where Content.Saturation: HasSubject {}
 extension NegatedVerb: VerbPhrase, Phrase where Content.Saturation: Nonfinite {}
 extension NegatedVerb: Sentence where Content.Saturation: Independent {}
 
-extension VerbHeaded {
+extension VerbHeaded where Polarity == Affirmative {
   /// 否定にします。
   ///
   /// 助動詞や have があれば、do は要りません。動詞句では not to go / not going になります。
@@ -168,4 +174,20 @@ extension VerbHeaded {
   ///
   /// 短くできない所（am not, may not, not to go）では、短くしません。
   public func negative(_: Contraction) -> NegatedVerb<Self, ContractedNot> { NegatedVerb(content: self) }
+}
+
+extension VerbHeaded where Aspect == PerfectAspect {
+  @available(*, unavailable, message: "完了形は1つの節に1つだけです")
+  public func perfect() -> Self { self }
+
+  @available(*, unavailable, message: "完了形は1つの節に1つだけです")
+  public func perfect(_: Contraction) -> Self { self }
+}
+
+extension VerbHeaded where Polarity == Negative {
+  @available(*, unavailable, message: "否定は1つの節に1つだけです")
+  public func negative() -> Self { self }
+
+  @available(*, unavailable, message: "否定は1つの節に1つだけです")
+  public func negative(_: Contraction) -> Self { self }
 }

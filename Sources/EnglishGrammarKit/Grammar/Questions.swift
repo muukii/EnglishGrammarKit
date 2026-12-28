@@ -2,6 +2,8 @@
 
 /// Yes / No で答える疑問文: Does she go?
 public struct YesNoQuestion<Content: Clause>: _PrimitiveVerbHeaded, Clause, Sentence where Content.Saturation: Statement {
+  public typealias Aspect = Content.Aspect
+  public typealias Polarity = Content.Polarity
   public typealias Head = Content.Head
   public typealias Saturation = Question<Content.Saturation>
 
@@ -34,6 +36,8 @@ extension VerbHeaded where Saturation: Incomplete {
 /// - 正: `What did she pick up?` ← `What { PickUp(subject: She(), object: $0) }`
 /// - 誤: `What did she pick up it?` → 空いた場所がない
 public struct What<Content: Clause>: _PrimitiveVerbHeaded, Clause, Sentence {
+  public typealias Aspect = Content.Aspect
+  public typealias Polarity = Content.Polarity
   public typealias Head = Content.Head
   public typealias Saturation = Question<Content.Saturation>
 
@@ -59,6 +63,8 @@ public struct What<Content: Clause>: _PrimitiveVerbHeaded, Clause, Sentence {
 /// - 正: `Who picked it up?` / `Who did she see?`
 /// - 誤: `Who did pick it up?`（強調でなければ did は要らない）
 public struct Who<Content: Clause>: _PrimitiveVerbHeaded, Clause, Sentence {
+  public typealias Aspect = Content.Aspect
+  public typealias Polarity = Content.Polarity
   public typealias Head = Content.Head
   public typealias Saturation = Question<Content.Saturation>
 

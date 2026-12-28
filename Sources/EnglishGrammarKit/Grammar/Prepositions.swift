@@ -153,6 +153,8 @@ extension VerbHeaded where Head: TakesAbout {
 /// - 正: `What does she talk about?` / `music to listen to`
 /// - 誤: `What does she talk about it?`
 public struct StrandedPreposition<Content: VerbHeaded, P: Preposition, Missing: Antecedent>: _PrimitiveVerbHeaded {
+  public typealias Aspect = Content.Aspect
+  public typealias Polarity = Content.Polarity
   public typealias Head = Content.Head
   public typealias Saturation = MissingPrepositionObject<Content.Saturation, Missing>
 

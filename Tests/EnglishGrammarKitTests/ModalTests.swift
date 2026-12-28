@@ -3,6 +3,19 @@ import Testing
 
 @Suite struct ModalTests {
 
+  @Test func modifierOrder() {
+    let go = Go(subject: She())
+    let first = go.negative().perfect().modal(Can()).render()
+    let second = go.modal(Can()).perfect().negative().render()
+    #expect(first.text == "She cannot have gone.")
+    #expect(second.text == first.text)
+
+    let before = Someone().to { Talk().perfect().to($0) }
+    let after = Someone().to { Talk().to($0).perfect() }
+    #expect(Want(subject: I(), object: before).render().text == "I want someone to have talked to.")
+    #expect(Want(subject: I(), object: after).render().text == "I want someone to have talked to.")
+  }
+
   @Test func theVerbIsPlain() {
     #expect(Go(subject: She()).modal(Can()).render().text == "She can go.")
     #expect(Be(subject: She(), complement: Busy()).modal(Should()).render().text == "She should be busy.")
