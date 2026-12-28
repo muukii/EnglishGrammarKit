@@ -103,7 +103,7 @@
 | 準動詞にする動詞に、主語は書かない | ``Nonfinite`` | `Verbal/SubjectInGerund` | |
 | 動名詞は、主語や目的語、前置詞の目的語になれる | ``Gerund``, ``Nominal`` | | 22 |
 | 前置詞の後ろの動詞は、to 不定詞ではなく動名詞にする | ``PrepositionObject`` | `Verbal/InfinitiveAfterPreposition` | |
-| 目的語に動名詞を取るか、to 不定詞を取るかは、動詞で決まる | ``TakesGerund``, ``TakesToInfinitive`` | `Verbal/InfinitiveAfterEnjoy`, `Verbal/GerundAfterWant`, `Verbal/GerundAsObject` | 26 |
+| 目的語に動名詞を取るか、to 不定詞を取るかは、動詞で決まる | ``TakesGerund``, ``TakesToInfinitive`` | `Verbal/InfinitiveAfterEnjoy`, `Verbal/InfinitiveAfterDiscuss`, `Verbal/GerundAfterWant`, `Verbal/GerundAsObject` | 26 |
 | 名詞にかかる to 不定詞では、名詞にあたる場所が空く | ``ToInfinitive``, ``IncompleteInfinitive`` | `Verbal/InfinitiveFilledTwice`, `Verbal/SubjectInInfinitive` | 23 |
 | 目的語を取る動名詞に、冠詞は付かない | ``Gerund`` | `Verbal/ArticleOnGerund` | |
 | 目的は to 不定詞で表せる | ``ToInfinitive`` | | 23 |

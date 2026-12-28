@@ -12,7 +12,8 @@ struct Linearizer {
     /// Where the node belongs among its siblings.
     var position = Int.max
     /// The noun that a relative pronoun stands for, or the real subject that a formal "it" stands for.
-    var antecedent: Node?
+    /// Weak, because the noun already owns the clause that points back at it.
+    weak var antecedent: Node?
 
     init(_ role: Role) { self.role = role }
   }

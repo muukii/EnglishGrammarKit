@@ -66,7 +66,7 @@ public typealias Enjoy<P: SentencePattern, S: Saturation> = VerbFrame<EnjoyVerb,
 public enum WantVerb: TakesToInfinitive { public static let forms = VerbForms("want") }
 public typealias Want<P: SentencePattern, S: Saturation> = VerbFrame<WantVerb, P, S>
 
-public enum HelpVerb: IntransitiveVerb, TransitiveVerb { public static let forms = VerbForms("help") }
+public enum HelpVerb: IntransitiveVerb, TakesToInfinitive { public static let forms = VerbForms("help") }
 public typealias Help<P: SentencePattern, S: Saturation> = VerbFrame<HelpVerb, P, S>
 
 public enum UseVerb: TransitiveVerb { public static let forms = VerbForms("use") }
@@ -75,7 +75,7 @@ public typealias Use<P: SentencePattern, S: Saturation> = VerbFrame<UseVerb, P, 
 public enum WatchVerb: PerceptionVerb { public static let forms = VerbForms("watch") }
 public typealias Watch<P: SentencePattern, S: Saturation> = VerbFrame<WatchVerb, P, S>
 
-public enum DiscussVerb: TransitiveVerb { public static let forms = VerbForms("discuss") }
+public enum DiscussVerb: TakesGerund { public static let forms = VerbForms("discuss") }
 public typealias Discuss<P: SentencePattern, S: Saturation> = VerbFrame<DiscussVerb, P, S>
 
 // MARK: - 自動詞にも他動詞にもなる動詞

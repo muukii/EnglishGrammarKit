@@ -395,6 +395,43 @@ extension VerbFrame where Head: ComplexTransitiveVerb {
   { self.init(SVOC(subject: Unspoken(), object: object, complement: complement)) }
 }
 
+// 目的語が動名詞のとき
+extension VerbFrame where Head: ComplexTransitiveVerb {
+  /// She made buying gifts stressful.
+  public init<S: Nominal, O: VerbPhrase, C: Adjective>(subject: S, object: Gerund<O>, complement: C)
+  where
+    Pattern == SVOC<S, Gerund<O>, C>, Saturation == Complete
+  { self.init(SVOC(subject: subject, object: object, complement: complement)) }
+  /// the man who made buying gifts stressful
+  public init<A: Antecedent, O: VerbPhrase, C: Adjective>(subject: Gap<A>, object: Gerund<O>, complement: C)
+  where
+    Pattern == SVOC<Gap<A>, Gerund<O>, C>, Saturation == MissingSubject<A>
+  { self.init(SVOC(subject: subject, object: object, complement: complement)) }
+  /// to make buying gifts stressful
+  public init<O: VerbPhrase, C: Adjective>(object: Gerund<O>, complement: C)
+  where
+    Pattern == SVOC<Unspoken, Gerund<O>, C>, Saturation == Subjectless
+  { self.init(SVOC(subject: Unspoken(), object: object, complement: complement)) }
+  /// She called buying gifts a problem.
+  public init<S: Nominal, O: VerbPhrase, C: NounPhrase>(subject: S, object: Gerund<O>, complement: C)
+  where
+    C.Referent == Thing,
+    Pattern == SVOC<S, Gerund<O>, C>, Saturation == Complete
+  { self.init(SVOC(subject: subject, object: object, complement: complement)) }
+  /// the man who called buying gifts a problem
+  public init<A: Antecedent, O: VerbPhrase, C: NounPhrase>(subject: Gap<A>, object: Gerund<O>, complement: C)
+  where
+    C.Referent == Thing,
+    Pattern == SVOC<Gap<A>, Gerund<O>, C>, Saturation == MissingSubject<A>
+  { self.init(SVOC(subject: subject, object: object, complement: complement)) }
+  /// to call buying gifts a problem
+  public init<O: VerbPhrase, C: NounPhrase>(object: Gerund<O>, complement: C)
+  where
+    C.Referent == Thing,
+    Pattern == SVOC<Unspoken, Gerund<O>, C>, Saturation == Subjectless
+  { self.init(SVOC(subject: Unspoken(), object: object, complement: complement)) }
+}
+
 // MARK: - 第5文型 SVOC で、C が動詞の原形
 
 extension VerbFrame where Head: TakesBareInfinitive {

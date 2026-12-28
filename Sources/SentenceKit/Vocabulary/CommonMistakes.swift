@@ -56,6 +56,9 @@ extension EnjoyVerb: TakesToInfinitive {}
 @available(*, unavailable, message: "want の後ろの動詞は、動名詞ではなく to 不定詞にします: want to buy a gift")
 extension WantVerb: TakesGerund {}
 
+@available(*, unavailable, message: "discuss の後ろの動詞は、to 不定詞ではなく動名詞にします: discuss buying gifts")
+extension DiscussVerb: TakesToInfinitive {}
+
 @available(*, unavailable, message: "enjoy は他動詞です。何を楽しむのか、目的語が必要です")
 extension EnjoyVerb: IntransitiveVerb {}
 

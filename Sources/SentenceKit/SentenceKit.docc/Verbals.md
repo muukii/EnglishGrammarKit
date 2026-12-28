@@ -82,8 +82,8 @@ Talk(subject: She()).about(ToInfinitive(Buy(object: Gift().plural())))
 
 | 動詞 | protocol | 例 |
 |---|---|---|
-| enjoy | ``TakesGerund`` | She enjoys buying gifts. |
-| want | ``TakesToInfinitive`` | She wants to buy a gift. |
+| enjoy, discuss | ``TakesGerund`` | She enjoys buying gifts. |
+| want, help | ``TakesToInfinitive`` | She wants to buy a gift. |
 | like | 両方 | She likes buying gifts. / She likes to buy gifts. |
 
 ```swift

@@ -46,7 +46,25 @@ import Testing
     #expect(Enjoy(subject: She(), object: buying).render().text == "She enjoys buying gifts.")
     #expect(Like(subject: She(), object: buying).render().text == "She likes buying gifts.")
     #expect(Talk(subject: She()).about(buying).render().text == "She talks about buying gifts.")
+    #expect(Discuss(subject: She(), object: buying).tense(Past()).render().text == "She discussed buying gifts.")
+    #expect(
+      Help(subject: She(), object: ToInfinitive(Open(object: Box().the()))).render().text == "She helps to open the box.")
     #expect(Be(subject: Problem().the(), complement: buying).render().text == "The problem is buying gifts.")
+  }
+
+  /// A gerund can also be the object that a complement describes.
+  @Test func gerundWithComplement() {
+    let buying = Gerund(Buy(object: Gift().plural()))
+    #expect(
+      Make(subject: She(), object: buying, complement: Stressful()).tense(Past()).render().text
+        == "She made buying gifts stressful.")
+    #expect(
+      Call(subject: She(), object: buying, complement: Problem().a()).render().text == "She calls buying gifts a problem.")
+    #expect(
+      Be(subject: FormalIt(), complement: Good(), to: Make(object: buying, complement: Interesting())).render().text
+        == "It is good to make buying gifts interesting.")
+    #expect(
+      Who { Make(subject: $0, object: buying, complement: Stressful()) }.render().text == "Who makes buying gifts stressful?")
   }
 
   /// A preposition can lose its object after the tense or the modal is decided.

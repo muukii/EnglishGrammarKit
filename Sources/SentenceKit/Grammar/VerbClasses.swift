@@ -49,13 +49,13 @@ public protocol NominalLinkingVerb: LinkingVerb {}
 /// - 誤: `She likes.` → 目的語がない
 public protocol TransitiveVerb: Verb {}
 
-/// 動名詞を目的語に取れる動詞: enjoy, like
+/// 動名詞を目的語に取れる動詞: enjoy, discuss, like
 ///
 /// - 正: `She enjoys buying gifts.`
 /// - 誤: `She enjoys to buy gifts.`
 public protocol TakesGerund: TransitiveVerb {}
 
-/// to 不定詞を目的語に取れる動詞: want, like
+/// to 不定詞を目的語に取れる動詞: want, help, like
 ///
 /// - 正: `She wants to buy a gift.`
 /// - 誤: `She wants buying a gift.`
