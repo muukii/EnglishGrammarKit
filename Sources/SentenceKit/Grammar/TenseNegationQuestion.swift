@@ -74,6 +74,9 @@ extension AfterModal: TakesTense {}
 @available(*, unavailable, message: "to 不定詞、動名詞、原形不定詞に時制は付きません。時制は外側の文に付けます")
 extension Subjectless: TakesTense {}
 
+@available(*, unavailable, message: "to 不定詞、動名詞、原形不定詞に時制は付きません。時制は外側の文に付けます")
+extension SubjectlessPerfect: TakesTense {}
+
 extension Clause where Saturation: TakesTense {
   /// 時制を決めます。
   ///

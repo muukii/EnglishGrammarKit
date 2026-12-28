@@ -101,6 +101,7 @@
 |---|---|---|---|
 | 主語がなければ、文にならない | ``Subjectless``, ``Sentence`` | `Nonfinite/GerundAlone` | |
 | to 不定詞や原形不定詞に、時制は付かない | ``TakesTense`` | `Nonfinite/TenseInInfinitive`, `Nonfinite/TenseInBareInfinitive` | 18, 19 |
+| 知覚動詞や使役動詞の補語は、完了形にしない | ``PlainForm``, ``SubjectlessPerfect`` | `Nonfinite/PerfectBareInfinitive` | |
 | 準動詞にする動詞に、主語は書かない | ``Nonfinite`` | `Nonfinite/SubjectInGerund` | |
 | 動名詞は、主語や目的語、前置詞の目的語になれる | ``Gerund``, ``GerundForm`` | | 22 |
 | 目的語を取る動名詞に、冠詞は付かない | ``GerundForm`` | `Nonfinite/ArticleOnGerund` | |
@@ -288,6 +289,8 @@
 
 ### 文型の中に入るもの
 
+- ``RequiredPhrase``
+- ``Place``
 - ``Argument``
 - ``Gap``
 - ``Antecedent``
@@ -309,6 +312,9 @@
 - ``Complete``
 - ``Question``
 - ``Subjectless``
+- ``SubjectlessPerfect``
+- ``HasSubject``
+- ``PlainForm``
 - ``Nonfinite``
 - ``Incomplete``
 - ``AfterModal``
@@ -324,6 +330,7 @@
 - ``NoTime``
 - ``TakesTense``
 - ``Have``
+- ``PerfectSubjectlessClause``
 - ``ContractedHave``
 - ``Not``
 - ``ContractedNot``

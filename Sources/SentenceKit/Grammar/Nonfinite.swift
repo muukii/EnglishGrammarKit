@@ -18,9 +18,24 @@
 public protocol Nonfinite: Saturation {}
 
 extension Subjectless: Nonfinite {}
+extension SubjectlessPerfect: Nonfinite {}
 
 @available(*, unavailable, message: "to 不定詞や動名詞、原形不定詞にする動詞に、主語は書きません。subject: を外します")
 extension Complete: Nonfinite {}
+
+/// 知覚動詞や使役動詞の補語になれる節。原形だけで、完了形にはできません。
+///
+/// - 正: `She watched him open it.`
+/// - 誤: `She watched him have opened it.`
+public protocol PlainForm: Nonfinite {}
+
+extension Subjectless: PlainForm {}
+
+@available(*, unavailable, message: "知覚動詞や使役動詞の補語は、完了形にしません: watch him open it")
+extension SubjectlessPerfect: PlainForm {}
+
+@available(*, unavailable, message: "to 不定詞や動名詞、原形不定詞にする動詞に、主語は書きません。subject: を外します")
+extension Complete: PlainForm {}
 
 // MARK: - 動名詞
 

@@ -40,6 +40,12 @@ struct ResolvedPrepositionalPhrase: Sendable {
   var object: _ResolvedNounPhrase
 }
 
+/// A phrase that the verb can't do without, and what it is to the verb.
+public struct _ResolvedRequiredPhrase: Sendable {
+  var phrase: ResolvedPrepositionalPhrase
+  var role: Role
+}
+
 struct ResolvedRelativeClause: Sendable {
   /// `nil` when the relative pronoun is left out: "the phone he left".
   var pronoun: String?
@@ -53,7 +59,7 @@ public struct _ResolvedArguments: Sendable {
   var object: _ResolvedNounPhrase?
   var complement: _ResolvedComplement?
   /// The phrase that the verb asks for: "to music" in "listen to music".
-  var phrase: ResolvedPrepositionalPhrase?
+  var phrase: _ResolvedRequiredPhrase?
   /// "to watch movies" in "it is great to watch movies"
   var realSubject: _ResolvedClause?
 
@@ -62,7 +68,7 @@ public struct _ResolvedArguments: Sendable {
     indirectObject: _ResolvedNounPhrase? = nil,
     object: _ResolvedNounPhrase? = nil,
     complement: _ResolvedComplement? = nil,
-    phrase: ResolvedPrepositionalPhrase? = nil,
+    phrase: _ResolvedRequiredPhrase? = nil,
     realSubject: _ResolvedClause? = nil
   ) {
     self.subject = subject

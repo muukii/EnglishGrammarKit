@@ -66,6 +66,8 @@ public struct ModifiedClause<Content: Clause, Modifier: ClauseModifier>: _Primit
     var environment = environment
     modifier._update(&environment)
     var clause = content._resolve(in: environment)
+    // What is attached belongs to this clause, so it sees the tense that the clause ended up with.
+    environment.tense = clause.tense
     modifier._attach(to: &clause, in: environment)
     return clause
   }
@@ -111,6 +113,23 @@ public enum Question: Sentence {}
 /// - 正: `Buying gifts is stressful.` ← `Gerund(Buy(object: Gift().plural()))`
 /// - 誤: `Buying gifts.` → 主語と時制のある動詞がない
 public enum Subjectless: Saturation {}
+
+/// 主語のない節を、完了形にしたもの: having seen, to have seen
+///
+/// 動名詞と to 不定詞にはなれますが、知覚動詞や使役動詞の補語にはなれません。
+///
+/// - 正: `Having seen her is great.`
+/// - 誤: `She watched him have opened it.`
+public enum SubjectlessPerfect: Saturation {}
+
+/// 主語のある節。
+public protocol HasSubject: Saturation {}
+
+extension Complete: HasSubject {}
+extension Question: HasSubject {}
+extension MissingSubject: HasSubject {}
+extension MissingObject: HasSubject {}
+extension MissingComplement: HasSubject {}
 
 /// 1か所が空いた節。関係代名詞や疑問詞が、空いた場所の代わりをします。
 ///

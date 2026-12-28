@@ -11,13 +11,17 @@
 ///
 /// - 正: `on the table`
 /// - 誤: `on table` → 可算名詞の単数に限定詞がない
-public protocol PrepositionalPhrase: NounModifier, ClauseModifier {
+public protocol PrepositionalPhrase: NounModifier, ClauseModifier, RequiredPhrase {
   associatedtype Object: Argument
   static var _word: String { get }
   var _object: Object { get }
 }
 
 extension PrepositionalPhrase {
+  public func _resolveRequired(in environment: _GrammarEnvironment) -> _ResolvedRequiredPhrase {
+    _ResolvedRequiredPhrase(phrase: _resolvePhrase(in: environment), role: .prepositionalPhrase)
+  }
+
   func _resolvePhrase(in environment: _GrammarEnvironment) -> ResolvedPrepositionalPhrase {
     ResolvedPrepositionalPhrase(
       preposition: Self._word, object: _object._resolveArgument(.objective, in: environment))

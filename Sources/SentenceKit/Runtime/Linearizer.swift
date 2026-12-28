@@ -136,8 +136,8 @@ struct Linearizer {
     case .phrase(let phrase): speak(phrase, complementRole, under: verb, front: front)
     case .bareInfinitive(let clause): speak(clause, complementRole, .bareInfinitive, under: verb)
     }
-    if let phrase = arguments.phrase {
-      speak(phrase, .prepositionalPhrase, under: verb, front: front)
+    if let required = arguments.phrase {
+      speak(required.phrase, required.role, under: verb, front: front)
     }
 
     for case .mannerAfterObject(let adverb) in clause.adjuncts { speak(adverb, .manner, under: verb) }

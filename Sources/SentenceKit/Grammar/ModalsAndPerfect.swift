@@ -42,6 +42,7 @@ public struct ModalClause<Content: Clause, M: Modal>: _PrimitiveClause {
 /// - 誤: `She can went.` / `She will can go.` → She will be able to go.
 public enum AfterModal<Base: Saturation>: Saturation {}
 
+extension AfterModal: HasSubject where Base: HasSubject {}
 extension AfterModal: Sentence where Base: Sentence {}
 extension AfterModal: Statement where Base: Statement {}
 extension AfterModal: Incomplete where Base: Incomplete {
@@ -68,7 +69,13 @@ extension AfterModal: TakesModal {}
 extension Subjectless: TakesModal {}
 
 @available(*, unavailable, message: "to 不定詞や動名詞の中に助動詞は置けません。to can ではなく to be able to とします")
+extension SubjectlessPerfect: TakesModal {}
+
+@available(*, unavailable, message: "to 不定詞や動名詞の中に助動詞は置けません。to can ではなく to be able to とします")
 extension AfterModal: Nonfinite {}
+
+@available(*, unavailable, message: "to 不定詞や動名詞の中に助動詞は置けません。to can ではなく to be able to とします")
+extension AfterModal: PlainForm {}
 
 extension Clause where Saturation: TakesModal {
   /// 助動詞を付けます。動詞は原形になります。
@@ -89,7 +96,7 @@ public struct ContractedHave: ClauseModifier {
   public func _update(_ environment: inout _GrammarEnvironment) { environment.perfect = .contracted }
 }
 
-extension Clause {
+extension Clause where Saturation: HasSubject {
   /// 完了形にします。have + 過去分詞です。
   ///
   /// 現在完了は、過去のことを今とつなげて言います。いつのことかを言うときは、過去形にします。
@@ -104,4 +111,25 @@ extension Clause {
   ///
   /// 短くするのは人称代名詞の後ろだけです。ほかの所では、短くしません。
   public func perfect(_: Contraction) -> ModifiedClause<Self, ContractedHave> { modified(ContractedHave()) }
+}
+
+/// 主語のない節の完了形: **having** seen her
+public struct PerfectSubjectlessClause<Content: Clause>: _PrimitiveClause where Content.Saturation == Subjectless {
+  public typealias Head = Content.Head
+  public typealias Saturation = SubjectlessPerfect
+
+  let content: Content
+
+  public func _resolve(in environment: _GrammarEnvironment) -> _ResolvedClause {
+    var environment = environment
+    environment.perfect = .full
+    return content._resolve(in: environment)
+  }
+}
+
+extension Clause where Saturation == Subjectless {
+  /// 完了形にします。文の動詞よりも前のことを表します。
+  ///
+  /// - 正: `Having seen her is great.` ← `Gerund(See(object: She()).perfect())`
+  public func perfect() -> PerfectSubjectlessClause<Self> { PerfectSubjectlessClause(content: self) }
 }

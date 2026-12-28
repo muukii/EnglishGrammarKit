@@ -67,6 +67,21 @@ import Testing
     #expect(sentence.tense(Past()).render().text == "It was great to use the phone that he bought.")
   }
 
+  /// The order of the modifiers makes no difference to the tense.
+  @Test func tenseReachesWhatIsAttachedLater() {
+    let phone = Phone().the().that { Buy(subject: He(), object: $0) }
+    let left = Leave(subject: She())
+    for text in [
+      left.tense(Past()).purpose(Use(object: phone)).render().text,
+      left.purpose(Use(object: phone)).tense(Past()).render().text,
+    ] {
+      #expect(text == "She left to use the phone that he bought.")
+    }
+    #expect(
+      Talk(subject: She()).tense(Past(Yesterday())).about(phone).render().text
+        == "She talked about the phone that he bought yesterday.")
+  }
+
   @Test func someone() {
     #expect(Leave(subject: Someone(), object: Phone().their()).tense(Past()).render().text == "Someone left their phone.")
     #expect(See(subject: I(), object: Someone()).render().text == "I see someone.")

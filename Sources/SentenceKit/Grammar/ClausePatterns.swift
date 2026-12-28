@@ -136,18 +136,18 @@ extension VerbClause where Head == BeVerb {
   public init<S: NounPhrase, P: PlacePhrase>(subject: S, complement: P)
   where
     S.Form: ArgumentForm,
-    Pattern == SVA<S, P>, Saturation == Complete
-  { self.init(SVA(subject: subject, phrase: complement)) }
+    Pattern == SVA<S, Place<P>>, Saturation == Complete
+  { self.init(SVA(subject: subject, phrase: Place(phrase: complement))) }
   /// the phone that is on the table
   public init<A: Antecedent, P: PlacePhrase>(subject: Gap<A>, complement: P)
   where
-    Pattern == SVA<Gap<A>, P>, Saturation == MissingSubject<A>
-  { self.init(SVA(subject: subject, phrase: complement)) }
+    Pattern == SVA<Gap<A>, Place<P>>, Saturation == MissingSubject<A>
+  { self.init(SVA(subject: subject, phrase: Place(phrase: complement))) }
   /// to be on the table
   public init<P: PlacePhrase>(complement: P)
   where
-    Pattern == SVA<Unspoken, P>, Saturation == Subjectless
-  { self.init(SVA(subject: Unspoken(), phrase: complement)) }
+    Pattern == SVA<Unspoken, Place<P>>, Saturation == Subjectless
+  { self.init(SVA(subject: Unspoken(), phrase: Place(phrase: complement))) }
 }
 
 // MARK: - 第3文型 SVO
@@ -331,25 +331,25 @@ extension VerbClause where Head: TakesBareInfinitive {
   /// She watched him open the box.
   public init<S: NounPhrase, O: NounPhrase, C: Clause>(subject: S, object: O, complement: C)
   where
-    S.Form: ArgumentForm, O.Form: ArgumentForm, C.Saturation: Nonfinite,
+    S.Form: ArgumentForm, O.Form: ArgumentForm, C.Saturation: PlainForm,
     Pattern == SVOC<S, O, BareInfinitive<C>>, Saturation == Complete
   { self.init(SVOC(subject: subject, object: object, complement: BareInfinitive(content: complement))) }
   /// the woman who watched him open the box
   public init<A: Antecedent, O: NounPhrase, C: Clause>(subject: Gap<A>, object: O, complement: C)
   where
-    O.Form: ArgumentForm, C.Saturation: Nonfinite,
+    O.Form: ArgumentForm, C.Saturation: PlainForm,
     Pattern == SVOC<Gap<A>, O, BareInfinitive<C>>, Saturation == MissingSubject<A>
   { self.init(SVOC(subject: subject, object: object, complement: BareInfinitive(content: complement))) }
   /// the man that she watched open the box
   public init<S: NounPhrase, A: Antecedent, C: Clause>(subject: S, object: Gap<A>, complement: C)
   where
-    S.Form: ArgumentForm, C.Saturation: Nonfinite,
+    S.Form: ArgumentForm, C.Saturation: PlainForm,
     Pattern == SVOC<S, Gap<A>, BareInfinitive<C>>, Saturation == MissingObject<A>
   { self.init(SVOC(subject: subject, object: object, complement: BareInfinitive(content: complement))) }
   /// to watch him open the box / watching him open the box
   public init<O: NounPhrase, C: Clause>(object: O, complement: C)
   where
-    O.Form: ArgumentForm, C.Saturation: Nonfinite,
+    O.Form: ArgumentForm, C.Saturation: PlainForm,
     Pattern == SVOC<Unspoken, O, BareInfinitive<C>>, Saturation == Subjectless
   { self.init(SVOC(subject: Unspoken(), object: object, complement: BareInfinitive(content: complement))) }
 }
@@ -444,24 +444,24 @@ extension VerbClause where Head: PlacementVerb {
   public init<S: NounPhrase, O: NounPhrase, P: PlacePhrase>(subject: S, object: O, place: P)
   where
     S.Form: ArgumentForm, O.Form: ArgumentForm,
-    Pattern == SVOA<S, O, P>, Saturation == Complete
-  { self.init(SVOA(subject: subject, object: object, phrase: place)) }
+    Pattern == SVOA<S, O, Place<P>>, Saturation == Complete
+  { self.init(SVOA(subject: subject, object: object, phrase: Place(phrase: place))) }
   /// the man who put the phone on the table
   public init<A: Antecedent, O: NounPhrase, P: PlacePhrase>(subject: Gap<A>, object: O, place: P)
   where
     O.Form: ArgumentForm,
-    Pattern == SVOA<Gap<A>, O, P>, Saturation == MissingSubject<A>
-  { self.init(SVOA(subject: subject, object: object, phrase: place)) }
+    Pattern == SVOA<Gap<A>, O, Place<P>>, Saturation == MissingSubject<A>
+  { self.init(SVOA(subject: subject, object: object, phrase: Place(phrase: place))) }
   /// the phone that she put on the table
   public init<S: NounPhrase, A: Antecedent, P: PlacePhrase>(subject: S, object: Gap<A>, place: P)
   where
     S.Form: ArgumentForm,
-    Pattern == SVOA<S, Gap<A>, P>, Saturation == MissingObject<A>
-  { self.init(SVOA(subject: subject, object: object, phrase: place)) }
+    Pattern == SVOA<S, Gap<A>, Place<P>>, Saturation == MissingObject<A>
+  { self.init(SVOA(subject: subject, object: object, phrase: Place(phrase: place))) }
   /// to put the phone on the table
   public init<O: NounPhrase, P: PlacePhrase>(object: O, place: P)
   where
     O.Form: ArgumentForm,
-    Pattern == SVOA<Unspoken, O, P>, Saturation == Subjectless
-  { self.init(SVOA(subject: Unspoken(), object: object, phrase: place)) }
+    Pattern == SVOA<Unspoken, O, Place<P>>, Saturation == Subjectless
+  { self.init(SVOA(subject: Unspoken(), object: object, phrase: Place(phrase: place))) }
 }

@@ -21,15 +21,32 @@ public struct SV<Subject: Argument>: SentencePattern {
   }
 }
 
+/// 文型に必要な前置詞句（A）。``Place`` か、動詞が決まった前置詞で取る相手です。
+///
+/// - 正: `She put it on the table.` / `She listens to music.`
+/// - 誤: `She put it.`
+public protocol RequiredPhrase: Sendable {
+  func _resolveRequired(in environment: _GrammarEnvironment) -> _ResolvedRequiredPhrase
+}
+
+/// 文型に必要な場所: put it **on the table**, be **on the table**
+public struct Place<Phrase: PlacePhrase>: RequiredPhrase {
+  let phrase: Phrase
+
+  public func _resolveRequired(in environment: _GrammarEnvironment) -> _ResolvedRequiredPhrase {
+    _ResolvedRequiredPhrase(phrase: phrase._resolvePhrase(in: environment), role: .place)
+  }
+}
+
 /// 第1文型に、必要な前置詞句が付いた形: She listens to music. / The phone is on the table.
-public struct SVA<Subject: Argument, Phrase: PrepositionalPhrase>: SentencePattern {
+public struct SVA<Subject: Argument, Phrase: RequiredPhrase>: SentencePattern {
   let subject: Subject
   let phrase: Phrase
 
   public func _arguments(in environment: _GrammarEnvironment) -> _ResolvedArguments {
     _ResolvedArguments(
       subject: subject._resolveArgument(.subjective, in: environment),
-      phrase: phrase._resolvePhrase(in: environment)
+      phrase: phrase._resolveRequired(in: environment)
     )
   }
 }
@@ -75,7 +92,7 @@ public struct SVO<Subject: Argument, Object: Argument>: SentencePattern {
 }
 
 /// 第3文型に、必要な前置詞句が付いた形: She put it on the table. / She gave it to him.
-public struct SVOA<Subject: Argument, Object: Argument, Phrase: PrepositionalPhrase>: SentencePattern {
+public struct SVOA<Subject: Argument, Object: Argument, Phrase: RequiredPhrase>: SentencePattern {
   let subject: Subject
   let object: Object
   let phrase: Phrase
@@ -84,7 +101,7 @@ public struct SVOA<Subject: Argument, Object: Argument, Phrase: PrepositionalPhr
     _ResolvedArguments(
       subject: subject._resolveArgument(.subjective, in: environment),
       object: object._resolveArgument(.objective, in: environment),
-      phrase: phrase._resolvePhrase(in: environment)
+      phrase: phrase._resolveRequired(in: environment)
     )
   }
 }
