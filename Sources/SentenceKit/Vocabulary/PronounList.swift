@@ -16,3 +16,9 @@ public let theySingular = Pronoun<Singular, Person>("they", "them", .plain)
 
 /// 物を指す they: They are phones.
 public let theyThings = Pronoun<Plural, Thing>("they", "them", .plain)
+
+// MARK: - 不定代名詞
+
+/// だれか。「だれかの」は their、「その人を」は them（`theySingular`）で受けます。
+public let someone = IndefinitePronoun<Person>("someone")
+public let something = IndefinitePronoun<Thing>("something")

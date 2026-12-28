@@ -15,14 +15,15 @@ struct Word: Sendable, Hashable {
   }
 }
 
-/// 動詞の活用。原形、三人称単数現在形、過去形です。
+/// 動詞の活用。原形、三人称単数現在形、過去形、過去分詞、ing形です。
 ///
 /// 規則動詞は原形だけを書きます。不規則な形だけ、足して書きます。
 ///
 /// ```swift
 /// VerbForms("work")                                      // works, worked
-/// VerbForms("go", past: "went")                          // goes, went
-/// VerbForms("stop", past: "stopped")                     // 子音を重ねる動詞
+/// VerbForms("buy", past: "bought")                       // 過去分詞も bought
+/// VerbForms("go", past: "went", pastParticiple: "gone")  // 過去形と過去分詞が違う動詞
+/// VerbForms("stop", past: "stopped", ing: "stopping")    // 子音を重ねる動詞
 /// VerbForms("have", thirdSingular: "has", past: "had")
 /// VerbForms("pick", particle: "up")                      // 句動詞 pick up
 /// ```
@@ -30,6 +31,8 @@ public struct VerbForms: Sendable, Hashable {
   let base: String
   let thirdSingular: String
   let past: String
+  let pastParticiple: String
+  let ing: String
   /// "up" in "pick up"
   let particle: String?
   let isBe: Bool
@@ -38,11 +41,15 @@ public struct VerbForms: Sendable, Hashable {
     _ base: String,
     thirdSingular: String? = nil,
     past: String? = nil,
+    pastParticiple: String? = nil,
+    ing: String? = nil,
     particle: String? = nil
   ) {
     self.base = base
     self.thirdSingular = thirdSingular ?? Spelling.addingS(to: base)
     self.past = past ?? Spelling.addingEd(to: base)
+    self.pastParticiple = pastParticiple ?? self.past
+    self.ing = ing ?? Spelling.addingIng(to: base)
     self.particle = particle
     self.isBe = false
   }
@@ -51,12 +58,15 @@ public struct VerbForms: Sendable, Hashable {
     base = "be"
     thirdSingular = "is"
     past = "was"
+    pastParticiple = "been"
+    ing = "being"
     particle = nil
     isBe = true
   }
 
   static let be = VerbForms(be: ())
-  static let `do` = VerbForms("do", past: "did")
+  static let `do` = VerbForms("do", past: "did", pastParticiple: "done")
+  static let have = VerbForms("have", thirdSingular: "has", past: "had")
 
   /// The form that carries tense and agreement: "goes", "went", "are".
   func finite(_ tense: Tense.Base, _ agreement: Agreement) -> String {
@@ -96,5 +106,12 @@ enum Spelling {
   static func addingEd(to word: String) -> String {
     if endsInConsonantY(word) { return word.dropLast() + "ied" }
     return word + (word.hasSuffix("e") ? "d" : "ed")
+  }
+
+  static func addingIng(to word: String) -> String {
+    if word.hasSuffix("ie") { return word.dropLast(2) + "ying" }
+    // "making", but "seeing" and "being"
+    let dropsE = word.count > 2 && word.hasSuffix("e") && !["ee", "oe", "ye"].contains(where: word.hasSuffix)
+    return (dropsE ? String(word.dropLast()) : word) + "ing"
   }
 }

@@ -22,6 +22,12 @@ extension Pronominal: UndeterminedForm {}
 @available(*, unavailable, message: "人の名前に冠詞や所有格は付けません")
 extension ProperName: UndeterminedForm {}
 
+@available(*, unavailable, message: "someone / something に冠詞や所有格は付きません")
+extension Indefinite: UndeterminedForm {}
+
+@available(*, unavailable, message: "目的語などを取る動名詞に、冠詞は付きません")
+extension GerundForm: UndeterminedForm {}
+
 /// a と every を付けられる形。可算名詞の単数だけです。
 ///
 /// - 正: `a phone` / `every phone`

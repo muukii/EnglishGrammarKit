@@ -24,6 +24,12 @@ extension FrequencyAdverb {
   public static let often = FrequencyAdverb("often")
 }
 
+// MARK: - 焦点（一般動詞の前、be や助動詞の後ろ）
+
+extension FocusAdverb {
+  public static let also = FocusAdverb("also")
+}
+
 // MARK: - 場所
 
 extension PlaceAdverb {

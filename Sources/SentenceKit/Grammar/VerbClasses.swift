@@ -65,6 +65,29 @@ public protocol DitransitiveVerb: TransitiveVerb {}
 /// - 誤: `She used him happy.` → use は補語を取れない
 public protocol ComplexTransitiveVerb: TransitiveVerb {}
 
+/// 目的語のあとに、動詞の原形を続けられる動詞（第5文型 SVOC の一種）。
+///
+/// 目的語が、後ろの動詞の意味上の主語になります。him = go の人です。to は付きません。
+///
+/// - 正: `She saw him go.` / `She made him go.`
+/// - 誤: `She saw him to go.` / `She used him go.`
+public protocol TakesBareInfinitive: TransitiveVerb {}
+
+/// 知覚動詞: see, watch
+///
+/// - 正: `She watched him open the box.`（開けるところを終わりまで見た）
+public protocol PerceptionVerb: TakesBareInfinitive {}
+
+/// 使役動詞: make
+///
+/// - 正: `She made him open the box.`（開けさせた）
+public protocol CausativeVerb: TakesBareInfinitive {}
+
+/// 形式主語の it を取れる連結動詞: be, seem, become
+///
+/// - 正: `It is great to watch movies.` / `It seems good to wait.`
+public protocol TakesFormalSubject: LinkingVerb {}
+
 // MARK: - 前置詞との相性
 
 /// give 型の授与動詞。第3文型にすると、受け手は to で表します。

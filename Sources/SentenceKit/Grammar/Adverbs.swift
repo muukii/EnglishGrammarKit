@@ -19,11 +19,22 @@ public struct FinalMannerAdverb: Sendable, Hashable {
   public init(_ text: String) { self.text = text }
 }
 
-/// 頻度を表す副詞。一般動詞の前、be の後ろに入ります: always, often
+/// 頻度を表す副詞。一般動詞の前、be や助動詞の後ろに入ります: always, often
 ///
 /// - 正: `She always goes.` / `She is always busy.`
 /// - 誤: `She goes always.` / `She always is busy.`
 public struct FrequencyAdverb: Sendable, Hashable {
+  let text: String
+  public init(_ text: String) { self.text = text }
+}
+
+/// 「〜も」のように、文のどこかに焦点を当てる副詞: also
+///
+/// 頻度の副詞と同じく、一般動詞の前、be や助動詞の後ろに入ります。
+///
+/// - 正: `She also likes music.` / `It can also be great.`
+/// - 誤: `She likes also music.`
+public struct FocusAdverb: Sendable, Hashable {
   let text: String
   public init(_ text: String) { self.text = text }
 }
@@ -63,6 +74,11 @@ extension Clause {
   /// 頻度を表す副詞を付けます。
   public func frequency(_ adverb: FrequencyAdverb) -> some Clause<Head, Saturation> {
     adjunct(.frequency(adverb.text))
+  }
+
+  /// 焦点を当てる副詞を付けます: also
+  public func focus(_ adverb: FocusAdverb) -> some Clause<Head, Saturation> {
+    adjunct(.focus(adverb.text))
   }
 
   /// 場所を表す副詞を付けます。

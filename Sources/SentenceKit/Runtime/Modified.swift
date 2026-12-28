@@ -29,9 +29,8 @@ extension NounPhrase {
 }
 
 /// Sets a value for everything inside.
-struct EnvironmentClause<Content: Clause>: Clause {
+struct EnvironmentClause<Content: Clause, Saturation: SentenceKit.Saturation>: Clause {
   typealias Head = Content.Head
-  typealias Saturation = Content.Saturation
 
   let content: Content
   let transform: @Sendable (inout _GrammarEnvironment) -> Void
@@ -65,7 +64,7 @@ extension Clause {
   func environment(
     _ transform: @escaping @Sendable (inout _GrammarEnvironment) -> Void
   ) -> some Clause<Head, Saturation> {
-    EnvironmentClause(content: self, transform: transform)
+    EnvironmentClause<Self, Saturation>(content: self, transform: transform)
   }
 
   func adjunct(_ adjunct: ResolvedAdjunct) -> some Clause<Head, Saturation> {

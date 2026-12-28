@@ -10,13 +10,21 @@
 /// | 第4文型 SVOO | ``DitransitiveVerb`` | `subject:indirectObject:directObject:` |
 /// | 第4文型を第3文型に | ``GiveTypeVerb`` | `subject:object:to:` |
 /// | 第5文型 SVOC | ``ComplexTransitiveVerb`` | `subject:object:complement:` |
+/// | 第5文型 C が原形 | ``TakesBareInfinitive`` | `subject:object:complement:` |
+/// | 形式主語 | ``TakesFormalSubject`` | `subject: .it, complement:to:` |
 /// | 前置詞で相手を取る | ``PrepositionalVerb`` | `subject:to:` / `for:` / `at:` |
 /// | 場所も必要 | ``PlacementVerb`` | `subject:object:place:` |
+///
+/// どの文型も、`subject:` を書かなければ ``Subjectless`` の節になります。
 public struct VerbClause<Head: Verb, Saturation: SentenceKit.Saturation>: Clause {
 
   enum Argument: Sendable {
     case phrase(any NounPhrase)
     case gap
+    /// The "it" of "it is great to …"
+    case formalSubject
+    /// The subject of an infinitive or a gerund
+    case unspoken
 
     func resolve(
       _ grammaticalCase: GrammaticalCase,
@@ -25,6 +33,8 @@ public struct VerbClause<Head: Verb, Saturation: SentenceKit.Saturation>: Clause
       switch self {
       case .phrase(let phrase): phrase._resolve(in: environment.argument(grammaticalCase))
       case .gap: .gap(in: environment)
+      case .formalSubject: .formalSubject
+      case .unspoken: .unspoken
       }
     }
   }
@@ -33,14 +43,17 @@ public struct VerbClause<Head: Verb, Saturation: SentenceKit.Saturation>: Clause
     case adjective(AdjectiveLexeme)
     case phrase(Argument)
     case place(PlacePhrase)
+    case bareInfinitive(any Clause)
   }
 
-  let subject: Argument
+  var subject: Argument = .unspoken
   var indirectObject: Argument?
   var object: Argument?
   var complement: Complement?
   /// The preposition that the verb asks for, and its object: "to music" in "listen to music".
   var prepositionalObject: (preposition: PrepositionWord, object: Argument)?
+  /// "to watch movies" in "it is great to watch movies"
+  var realSubject: (any Clause)?
 
   public var body: Self { self }
 
@@ -55,6 +68,8 @@ public struct VerbClause<Head: Verb, Saturation: SentenceKit.Saturation>: Clause
         case .adjective(let adjective): .adjective(adjective)
         case .phrase(let phrase): .phrase(phrase.resolve(.objective, in: environment))
         case .place(let place): .place(place.resolve(in: environment))
+        case .bareInfinitive(let clause):
+          .bareInfinitive(clause._resolve(in: environment.innerClause()))
         }
       },
       prepositionalObject: prepositionalObject.map {
@@ -63,7 +78,10 @@ public struct VerbClause<Head: Verb, Saturation: SentenceKit.Saturation>: Clause
           object: $0.object.resolve(.objective, in: environment)
         )
       },
+      _realSubject: realSubject.map { .clause($0._resolve(in: environment.innerClause())) },
       tense: environment.tense,
+      modal: environment.modal,
+      perfect: environment.perfect,
       polarity: environment.polarity,
       mood: environment.mood
     )
@@ -80,6 +98,8 @@ extension VerbClause where Head: IntransitiveVerb {
   public init<A: Antecedent>(subject: Gap<A>) where Saturation == MissingSubject<A> {
     self.init(subject: .gap)
   }
+  /// to sleep / sleeping
+  public init() where Saturation == Subjectless { self.init(subject: .unspoken) }
 }
 
 // MARK: - 第2文型 SVC
@@ -93,6 +113,10 @@ extension VerbClause where Head: LinkingVerb {
   public init<A: Antecedent, P: AdjectivePosition>(subject: Gap<A>, complement: Adjective<P>)
   where Saturation == MissingSubject<A> {
     self.init(subject: .gap, complement: .adjective(complement.lexeme))
+  }
+  /// to be happy / being happy
+  public init<P: AdjectivePosition>(complement: Adjective<P>) where Saturation == Subjectless {
+    self.init(complement: .adjective(complement.lexeme))
   }
 }
 
@@ -150,6 +174,10 @@ extension VerbClause where Head: NominalLinkingVerb {
   where S.Form: ArgumentForm, Saturation == MissingComplement<A> {
     self.init(subject: .phrase(subject), complement: .phrase(.gap))
   }
+  /// to be a teacher / being a teacher
+  public init<C: NounPhrase>(complement: C) where C.Form: ArgumentForm, Saturation == Subjectless {
+    self.init(complement: .phrase(.phrase(complement)))
+  }
 }
 
 extension VerbClause where Head == BeVerb {
@@ -160,6 +188,9 @@ extension VerbClause where Head == BeVerb {
   }
   public init<A: Antecedent>(subject: Gap<A>, complement: PlacePhrase) where Saturation == MissingSubject<A> {
     self.init(subject: .gap, complement: .place(complement))
+  }
+  public init(complement: PlacePhrase) where Saturation == Subjectless {
+    self.init(complement: .place(complement))
   }
 }
 
@@ -178,6 +209,10 @@ extension VerbClause where Head: TransitiveVerb {
   public init<S: NounPhrase, A: Antecedent>(subject: S, object: Gap<A>)
   where S.Form: ArgumentForm, Saturation == MissingObject<A> {
     self.init(subject: .phrase(subject), object: .gap)
+  }
+  /// to like music / liking music
+  public init<O: NounPhrase>(object: O) where O.Form: ArgumentForm, Saturation == Subjectless {
+    self.init(object: .phrase(object))
   }
 
   @available(*, unavailable, message: "空いた場所は、1つの節に1つだけです")
@@ -206,6 +241,11 @@ extension VerbClause where Head: DitransitiveVerb {
   where S.Form: ArgumentForm, I.Form: ArgumentForm, Saturation == MissingObject<A> {
     self.init(subject: .phrase(subject), indirectObject: .phrase(indirectObject), object: .gap)
   }
+  /// to give him a book / giving him a book
+  public init<I: NounPhrase, D: NounPhrase>(indirectObject: I, directObject: D)
+  where I.Form: ArgumentForm, D.Form: DirectObjectForm, Saturation == Subjectless {
+    self.init(indirectObject: .phrase(indirectObject), object: .phrase(directObject))
+  }
 }
 
 // MARK: - 第4文型を第3文型に書き換えた形
@@ -228,6 +268,11 @@ extension VerbClause where Head: GiveTypeVerb {
   public init<S: NounPhrase, O: NounPhrase, A: Antecedent>(subject: S, object: O, to recipient: Gap<A>)
   where S.Form: ArgumentForm, O.Form: ArgumentForm, Saturation == MissingObject<A> {
     self.init(subject: .phrase(subject), object: .phrase(object), prepositionalObject: (.to, .gap))
+  }
+  /// to give a book to him / giving a book to him
+  public init<O: NounPhrase, R: NounPhrase>(object: O, to recipient: R)
+  where O.Form: ArgumentForm, R.Form: ArgumentForm, Saturation == Subjectless {
+    self.init(object: .phrase(object), prepositionalObject: (.to, .phrase(recipient)))
   }
 }
 
@@ -253,6 +298,24 @@ extension VerbClause where Head: ComplexTransitiveVerb {
   )
   where S.Form: ArgumentForm, Saturation == MissingObject<A> {
     self.init(subject: .phrase(subject), object: .gap, complement: .adjective(complement.lexeme))
+  }
+  /// to make him happy / making him happy
+  public init<O: NounPhrase, P: AdjectivePosition>(object: O, complement: Adjective<P>)
+  where O.Form: ArgumentForm, Saturation == Subjectless {
+    self.init(object: .phrase(object), complement: .adjective(complement.lexeme))
+  }
+  /// to make him a teacher
+  public init<O: NounPhrase, C: NounPhrase>(object: O, complement: C)
+  where
+    O.Form: ArgumentForm, C.Form: ArgumentForm, C.Referent == Person, O.Number == C.Number,
+    Saturation == Subjectless
+  {
+    self.init(object: .phrase(object), complement: .phrase(.phrase(complement)))
+  }
+  /// to make them a team
+  public init<O: NounPhrase, C: NounPhrase>(object: O, complement: C)
+  where O.Form: ArgumentForm, C.Form: ArgumentForm, C.Referent == Thing, Saturation == Subjectless {
+    self.init(object: .phrase(object), complement: .phrase(.phrase(complement)))
   }
 
   /// She made him a teacher. 補語が人なら、目的語と数をそろえます。
@@ -299,6 +362,31 @@ extension VerbClause where Head: ComplexTransitiveVerb {
   }
 }
 
+// MARK: - 第5文型 SVOC で、C が動詞の原形
+
+extension VerbClause where Head: TakesBareInfinitive {
+  /// She watched him open the box.
+  public init<S: NounPhrase, O: NounPhrase, C: Clause>(subject: S, object: O, complement: C)
+  where S.Form: ArgumentForm, O.Form: ArgumentForm, C.Saturation: Nonfinite, Saturation == Complete {
+    self.init(subject: .phrase(subject), object: .phrase(object), complement: .bareInfinitive(complement))
+  }
+  /// the woman who watched him open the box
+  public init<A: Antecedent, O: NounPhrase, C: Clause>(subject: Gap<A>, object: O, complement: C)
+  where O.Form: ArgumentForm, C.Saturation: Nonfinite, Saturation == MissingSubject<A> {
+    self.init(subject: .gap, object: .phrase(object), complement: .bareInfinitive(complement))
+  }
+  /// the man she watched open the box
+  public init<S: NounPhrase, A: Antecedent, C: Clause>(subject: S, object: Gap<A>, complement: C)
+  where S.Form: ArgumentForm, C.Saturation: Nonfinite, Saturation == MissingObject<A> {
+    self.init(subject: .phrase(subject), object: .gap, complement: .bareInfinitive(complement))
+  }
+  /// to watch him open the box / watching him open the box
+  public init<O: NounPhrase, C: Clause>(object: O, complement: C)
+  where O.Form: ArgumentForm, C.Saturation: Nonfinite, Saturation == Subjectless {
+    self.init(object: .phrase(object), complement: .bareInfinitive(complement))
+  }
+}
+
 // MARK: - 決まった前置詞で相手を取る
 
 extension VerbClause where Head: PrepositionalVerb {
@@ -322,6 +410,10 @@ extension VerbClause where Head: PrepositionalVerb, Head.Preposition == To {
   where S.Form: ArgumentForm, Saturation == MissingObject<A> {
     self.init(subject: .phrase(subject), prepositional: .gap)
   }
+  /// to listen to music
+  public init<O: NounPhrase>(to object: O) where O.Form: ArgumentForm, Saturation == Subjectless {
+    self.init(subject: .unspoken, prepositional: .phrase(object))
+  }
 }
 
 extension VerbClause where Head: PrepositionalVerb, Head.Preposition == For {
@@ -338,6 +430,10 @@ extension VerbClause where Head: PrepositionalVerb, Head.Preposition == For {
   where S.Form: ArgumentForm, Saturation == MissingObject<A> {
     self.init(subject: .phrase(subject), prepositional: .gap)
   }
+  /// to wait for him
+  public init<O: NounPhrase>(for object: O) where O.Form: ArgumentForm, Saturation == Subjectless {
+    self.init(subject: .unspoken, prepositional: .phrase(object))
+  }
 }
 
 extension VerbClause where Head: PrepositionalVerb, Head.Preposition == At {
@@ -353,6 +449,10 @@ extension VerbClause where Head: PrepositionalVerb, Head.Preposition == At {
   public init<S: NounPhrase, A: Antecedent>(subject: S, at object: Gap<A>)
   where S.Form: ArgumentForm, Saturation == MissingObject<A> {
     self.init(subject: .phrase(subject), prepositional: .gap)
+  }
+  /// to look at him
+  public init<O: NounPhrase>(at object: O) where O.Form: ArgumentForm, Saturation == Subjectless {
+    self.init(subject: .unspoken, prepositional: .phrase(object))
   }
 }
 
@@ -371,5 +471,10 @@ extension VerbClause where Head: PlacementVerb {
   public init<S: NounPhrase, A: Antecedent>(subject: S, object: Gap<A>, place: PlacePhrase)
   where S.Form: ArgumentForm, Saturation == MissingObject<A> {
     self.init(subject: .phrase(subject), object: .gap, complement: .place(place))
+  }
+  /// to put the phone on the table
+  public init<O: NounPhrase>(object: O, place: PlacePhrase)
+  where O.Form: ArgumentForm, Saturation == Subjectless {
+    self.init(object: .phrase(object), complement: .place(place))
   }
 }

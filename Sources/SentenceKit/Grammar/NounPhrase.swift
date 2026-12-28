@@ -130,6 +130,27 @@ public struct Name: NounPhrase {
   }
 }
 
+/// 不定代名詞。だれか、何かを指します。冠詞は付かず、前に形容詞も置けません。
+///
+/// 動詞は単数に合わせます。人を受け直すときは、ふつう they / them / their を使います。
+///
+/// - 正: `Someone left their phone.`
+/// - 誤: `The someone left.`
+public struct IndefinitePronoun<Referent: ReferentKind>: NounPhrase {
+  public typealias Form = Indefinite
+  public typealias Number = Singular
+
+  let word: Word
+
+  init(_ word: String) { self.word = Word(word) }
+
+  public var body: Self { self }
+
+  public func _resolve(in environment: _GrammarEnvironment) -> _ResolvedNounPhrase {
+    _ResolvedNounPhrase(head: .word(word), agreement: .thirdSingular)
+  }
+}
+
 /// 人称代名詞。冠詞も形容詞も付きません。
 ///
 /// 主格と目的格は、置く場所から自動で決まります。`she` を目的語に渡せば her になります。

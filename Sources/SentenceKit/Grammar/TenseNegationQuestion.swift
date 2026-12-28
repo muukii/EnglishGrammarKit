@@ -44,24 +44,49 @@ public enum NegationStyle: Sendable, Hashable {
   case contracted
 }
 
-extension Clause {
+/// 時制を決められる節。主語があって、助動詞がまだない節です。
+///
+/// - 正: `She went home.`
+/// - 誤: `She can went home.` / `to went home`
+public protocol TakesTense: Saturation {}
+
+extension Complete: TakesTense {}
+extension Question: TakesTense {}
+extension MissingSubject: TakesTense {}
+extension MissingObject: TakesTense {}
+extension MissingComplement: TakesTense {}
+
+@available(*, unavailable, message: "助動詞の後ろは原形です。時制は付きません")
+extension WithModal: TakesTense {}
+
+@available(*, unavailable, message: "to 不定詞、動名詞、原形不定詞に時制は付きません。時制は外側の文に付けます")
+extension Subjectless: TakesTense {}
+
+extension Clause where Saturation: TakesTense {
   /// 時制を決めます。
   ///
   /// SwiftUIのEnvironmentのように、中にある関係代名詞の節にも届きます。
   /// 節に自分の `tense` があれば、そちらが勝ちます。
   public func tense(_ tense: Tense) -> some Clause<Head, Saturation> {
-    environment { $0.tense = tense }
+    environment {
+      $0.tense = tense
+      $0.modal = nil
+    }
   }
+}
 
+extension Clause {
   /// 否定文にします。be 以外の動詞には do / does / did が付き、動詞は原形に戻ります。
   ///
-  /// - 正: `She does not go.` / `She is not busy.`
+  /// 助動詞や have があれば、do は要りません。主語のない節では not to go / not going になります。
+  ///
+  /// - 正: `She does not go.` / `She is not busy.` / `She cannot go.`
   public func negative(_ style: NegationStyle = .full) -> some Clause<Head, Saturation> {
     environment { $0.polarity = .negative(style) }
   }
 }
 
-extension Clause where Saturation == Complete {
+extension Clause where Saturation: Statement {
   /// Yes / No で答える疑問文にします。
   ///
   /// 文になれる節だけが対象です。関係代名詞の節の中は、疑問文の語順になりません。
@@ -95,7 +120,7 @@ public struct What<Content: Clause>: Clause {
   }
 
   @available(*, unavailable, message: "節に空いた場所がありません。What did she pick up it? のように、二重に書いていませんか")
-  public init(_ content: (Gap<Something>) -> Content) where Content.Saturation == Complete { fatalError() }
+  public init(_ content: (Gap<Something>) -> Content) where Content.Saturation: Statement { fatalError() }
 
   public var body: some Clause<Content.Head, Question> {
     QuestionClause(content: content, mood: .question(word: "what"))
@@ -117,7 +142,7 @@ public struct Who<Content: Clause>: Clause {
   }
 
   @available(*, unavailable, message: "節に空いた場所がありません。Who did she see him? のように、二重に書いていませんか")
-  public init(_ content: (Gap<Someone>) -> Content) where Content.Saturation == Complete { fatalError() }
+  public init(_ content: (Gap<Someone>) -> Content) where Content.Saturation: Statement { fatalError() }
 
   public var body: some Clause<Content.Head, Question> {
     QuestionClause(content: content, mood: .question(word: "who"))

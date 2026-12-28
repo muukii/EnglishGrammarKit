@@ -81,22 +81,22 @@ extension NounPhrase where Form: DescribableForm, Form: ArgumentForm {
 extension NounPhrase where Form: DescribableForm, Form: ArgumentForm {
   @available(*, unavailable, message: "節に空いた場所がありません。the phone that he left it のように、二重に書いていませんか")
   public func that<C: Clause>(_ clause: (Gap<Self>) -> C) -> some NounPhrase<Form, Number, Referent>
-  where C.Saturation == Complete { self }
+  where C.Saturation: Statement { self }
 
   @available(*, unavailable, message: "節に空いた場所がありません。the phone he left it のように、二重に書いていませんか")
   public func that<C: Clause>(
     _: OmittedPronoun,
     _ clause: (Gap<Self>) -> C
   ) -> some NounPhrase<Form, Number, Referent>
-  where C.Saturation == Complete { self }
+  where C.Saturation: Statement { self }
 
   @available(*, unavailable, message: "節に空いた場所がありません。the man who she saw him のように、二重に書いていませんか")
   public func who<C: Clause>(_ clause: (Gap<Self>) -> C) -> some NounPhrase<Form, Number, Referent>
-  where C.Saturation == Complete { self }
+  where C.Saturation: Statement { self }
 
   @available(*, unavailable, message: "節に空いた場所がありません。the phone which he left it のように、二重に書いていませんか")
   public func which<C: Clause>(_ clause: (Gap<Self>) -> C) -> some NounPhrase<Form, Number, Referent>
-  where C.Saturation == Complete { self }
+  where C.Saturation: Statement { self }
 }
 
 // MARK: - 別の名詞の場所を使っている節

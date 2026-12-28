@@ -34,16 +34,30 @@ public protocol Saturation: Sendable {}
 /// 1つの文として言い切れる節。`render()` で英文にできます。
 public protocol Sentence: Saturation {}
 
+/// 平叙文。疑問文にしたり、and や but でほかの文につないだりできます。
+///
+/// - 正: `She is busy, but he can come.`
+/// - 誤: `Is she busy, but he can come.`
+public protocol Statement: Sentence {}
+
 /// すべてそろった節。
 ///
 /// - 正: `He left the phone.`
-public enum Complete: Sentence {}
+public enum Complete: Statement {}
 
 /// 疑問文になった節。もう出来上がっているので、あとから場所を空けたり、もう一度疑問文にしたりはできません。
 ///
 /// - 正: `Does she talk about the movie?`
 /// - 誤: `What does she talk about?` を、Yes / No の疑問文から作る
 public enum Question: Sentence {}
+
+/// 主語のない節。それだけでは文になりません。動名詞や不定詞になって、ほかの文の部品になります。
+///
+/// 時制も助動詞も付きません。主語を書かずに `init` を呼ぶと、この節になります。
+///
+/// - 正: `Buying gifts is stressful.` ← `Gerund(Buy(object: gift.plural()))`
+/// - 誤: `Buying gifts.` → 主語と時制のある動詞がない
+public enum Subjectless: Saturation {}
 
 /// 1か所が空いた節。関係代名詞や疑問詞が、空いた場所の代わりをします。
 ///

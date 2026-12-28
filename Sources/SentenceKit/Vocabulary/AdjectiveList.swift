@@ -1,11 +1,18 @@
 // 形容詞の一覧。どこに置けるかと、並べるときの種類を書いています。
 
+// MARK: - 名詞の前にも、補語にも置けて、it is … to にも使える
+
+extension Adjective where Position == Evaluative {
+  public static var good: Self { Self("good", .opinion) }
+  public static var great: Self { Self("great", .opinion) }
+  public static var beautiful: Self { Self("beautiful", .opinion) }
+  public static var interesting: Self { Self("interesting", .opinion) }
+  public static var stressful: Self { Self("stressful", .opinion) }
+}
+
 // MARK: - 名詞の前にも、補語にも置ける
 
 extension Adjective where Position == AnyPosition {
-  public static var good: Self { Self("good", .opinion) }
-  public static var beautiful: Self { Self("beautiful", .opinion) }
-  public static var interesting: Self { Self("interesting", .opinion) }
   public static var happy: Self { Self("happy", .opinion) }
   public static var busy: Self { Self("busy", .opinion) }
   public static var tired: Self { Self("tired", .opinion) }

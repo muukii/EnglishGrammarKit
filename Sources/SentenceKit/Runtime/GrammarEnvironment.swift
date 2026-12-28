@@ -4,6 +4,10 @@
 public struct _GrammarEnvironment: Sendable {
 
   var tense: Tense = .present
+  /// A modal takes the place of tense, so the one closest to the verb wins between the two.
+  var modal: Modal?
+  /// Not `nil` in the perfect: "have bought".
+  var perfect: HaveStyle?
   var polarity: Polarity = .affirmative
   var mood: Mood = .declarative
 
@@ -24,14 +28,23 @@ public struct _GrammarEnvironment: Sendable {
   }
 
   /// The environment for a relative clause.
-  ///
-  /// Tense keeps flowing. Negation, questions and time adverbs belong to one clause, so they stop here.
   func relativeClause(antecedent: Agreement) -> Self {
+    var copy = innerClause()
+    copy.antecedent = antecedent
+    return copy
+  }
+
+  /// The environment for a clause inside another one: a relative clause, an infinitive or a gerund.
+  ///
+  /// Tense keeps flowing. Everything else that belongs to one verb stops here.
+  func innerClause() -> Self {
     var copy = self
     copy.tense.time = nil
+    copy.modal = nil
+    copy.perfect = nil
     copy.polarity = .affirmative
     copy.mood = .declarative
-    copy.antecedent = antecedent
+    copy.isPlural = false
     return copy
   }
 }
