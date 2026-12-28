@@ -1,6 +1,6 @@
 // *these phone
 // expect: these ではなく this
-import SentenceKit
+import EnglishGrammarKit
 
 let sentence =
   Phone().these()

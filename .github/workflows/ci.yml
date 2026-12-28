@@ -26,3 +26,5 @@ jobs:
         run: swift test
       - name: Ungrammatical code doesn't compile
         run: Scripts/check-rejected.sh
+      - name: Examples in the book
+        run: Scripts/check-book.sh

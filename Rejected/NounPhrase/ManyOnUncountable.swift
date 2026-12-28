@@ -1,6 +1,6 @@
 // *many water
 // expect: many ではなく much
-import SentenceKit
+import EnglishGrammarKit
 
 let sentence =
   Water().many()

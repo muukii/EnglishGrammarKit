@@ -1,6 +1,6 @@
 // *She used him happy.
 // expect: complement
-import SentenceKit
+import EnglishGrammarKit
 
 let sentence =
   Use(subject: She(), object: He(), complement: Happy())

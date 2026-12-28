@@ -1,6 +1,6 @@
 // *much phones
 // expect: much ではなく many
-import SentenceKit
+import EnglishGrammarKit
 
 let sentence =
   Phone().plural().much()
