@@ -3,4 +3,4 @@
 import SentenceKit
 
 let sentence =
-  Put(subject: she, object: phone.the())
+  Put(subject: She(), object: Phone().the())

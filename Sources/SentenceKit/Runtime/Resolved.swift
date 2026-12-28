@@ -17,8 +17,8 @@ public struct _ResolvedNounPhrase: Sendable {
   var isPronoun = false
   /// The "it" of "it is great to …", which only holds the place of the real subject.
   var isFormalSubject = false
-  var determiner: Determiner?
-  var adjectives: [AdjectiveLexeme] = []
+  var determiner: _Determiner?
+  var adjectives: [AdjectiveForm] = []
   var prepositionalPhrases: [ResolvedPrepositionalPhrase] = []
   var relativeClauses: [ResolvedRelativeClause] = []
 
@@ -36,14 +36,8 @@ public struct _ResolvedNounPhrase: Sendable {
 }
 
 struct ResolvedPrepositionalPhrase: Sendable {
-  var preposition: PrepositionWord
+  var preposition: String
   var object: _ResolvedNounPhrase
-}
-
-extension ResolvedPrepositionalPhrase {
-  init(_ preposition: PrepositionWord, _ object: any NounPhrase, in environment: _GrammarEnvironment) {
-    self.init(preposition: preposition, object: object._resolve(in: environment.argument(.objective)))
-  }
 }
 
 struct ResolvedRelativeClause: Sendable {
@@ -52,35 +46,77 @@ struct ResolvedRelativeClause: Sendable {
   var clause: _ResolvedClause
 }
 
-public struct _ResolvedClause: Sendable {
-  /// A clause inside another one of the same type has to live behind a reference.
-  indirect enum Inner: Sendable { case clause(_ResolvedClause) }
-
-  indirect enum Complement: Sendable {
-    case adjective(AdjectiveLexeme)
-    case phrase(_ResolvedNounPhrase)
-    case place(ResolvedPrepositionalPhrase)
-    /// "open the box" in "watch him open the box"
-    case bareInfinitive(_ResolvedClause)
-  }
-
-  var verb: VerbForms
+/// What a sentence pattern puts around the verb.
+public struct _ResolvedArguments: Sendable {
   var subject: _ResolvedNounPhrase
   var indirectObject: _ResolvedNounPhrase?
   var object: _ResolvedNounPhrase?
-  var complement: Complement?
+  var complement: _ResolvedComplement?
   /// The phrase that the verb asks for: "to music" in "listen to music".
-  var prepositionalObject: ResolvedPrepositionalPhrase?
-  /// "to see it" in "it is great to see it"
-  var realSubject: _ResolvedClause? { _realSubject.map { switch $0 { case .clause(let clause): clause } } }
-  var _realSubject: Inner?
+  var phrase: ResolvedPrepositionalPhrase?
+  /// "to watch movies" in "it is great to watch movies"
+  var realSubject: _ResolvedClause?
+
+  init(
+    subject: _ResolvedNounPhrase,
+    indirectObject: _ResolvedNounPhrase? = nil,
+    object: _ResolvedNounPhrase? = nil,
+    complement: _ResolvedComplement? = nil,
+    phrase: ResolvedPrepositionalPhrase? = nil,
+    realSubject: _ResolvedClause? = nil
+  ) {
+    self.subject = subject
+    self.indirectObject = indirectObject
+    self.object = object
+    self.complement = complement
+    self.phrase = phrase
+    self.realSubject = realSubject
+  }
+}
+
+public indirect enum _ResolvedComplement: Sendable {
+  case adjective(AdjectiveForm)
+  case phrase(_ResolvedNounPhrase)
+  /// "open the box" in "watch him open the box"
+  case bareInfinitive(_ResolvedClause)
+}
+
+public struct _ResolvedClause: Sendable {
+  /// Clauses contain clauses, so the arguments live behind a reference.
+  private indirect enum Storage: Sendable { case arguments(_ResolvedArguments) }
+
+  var verb: VerbForms
+  private let storage: Storage
+  var arguments: _ResolvedArguments { switch storage { case .arguments(let arguments): arguments } }
   var adjuncts: [ResolvedAdjunct] = []
 
-  var tense: Tense
-  var modal: Modal?
+  var tense: _ResolvedTense
+  var modal: _ModalForms?
   var perfect: HaveStyle?
   var polarity: Polarity
   var mood: Mood
+
+  init(verb: VerbForms, arguments: _ResolvedArguments, in environment: _GrammarEnvironment) {
+    self.verb = verb
+    storage = .arguments(arguments)
+    tense = environment.tense
+    modal = environment.modal
+    perfect = environment.perfect
+    polarity = environment.polarity
+    mood = environment.mood
+  }
+}
+
+/// Clauses side by side, joined by conjunctions.
+public struct _ResolvedParts: Sendable {
+  var first: _ResolvedClause
+  var others: [(conjunction: String, clause: _ResolvedClause)] = []
+}
+
+public enum _Determiner: Sendable, Hashable {
+  /// "a" or "an", decided by the next word.
+  case indefinite
+  case word(String)
 }
 
 enum ResolvedAdjunct: Sendable {
@@ -93,14 +129,4 @@ enum ResolvedAdjunct: Sendable {
   case focus(String)
   /// "to see it" in "she came to see it"
   case purpose(_ResolvedClause)
-}
-
-enum PrepositionWord: String, Sendable, Hashable {
-  case to, on, `in`, at, from, with, `for`, about
-}
-
-/// Lets a public type name a preposition without making the whole list public.
-public struct _PrepositionWord: Sendable {
-  let value: PrepositionWord
-  init(_ value: PrepositionWord) { self.value = value }
 }

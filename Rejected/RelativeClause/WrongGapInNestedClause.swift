@@ -3,6 +3,6 @@
 import SentenceKit
 
 let sentence =
-  phone.the().that { phone in
-    See(subject: man.the().that { _ in Leave(subject: he, object: phone) }, object: phone)
+  Phone().the().that { phone in
+    See(subject: Man().the().that { _ in Leave(subject: He(), object: phone) }, object: phone)
   }

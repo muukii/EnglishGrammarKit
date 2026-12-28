@@ -3,4 +3,4 @@
 import SentenceKit
 
 let sentence =
-  Be(subject: they, complement: teacher.a())
+  Be(subject: They(), complement: Teacher().a())

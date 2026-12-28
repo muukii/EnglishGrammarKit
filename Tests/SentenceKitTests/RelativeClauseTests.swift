@@ -5,18 +5,18 @@ import Testing
 
   @Test func missingObject() {
     let sentence = PickUp(
-      subject: she,
-      object: phone
+      subject: She(),
+      object: Phone()
         .the()
         .old()
         .that { phone in
-          Leave(subject: he, object: phone)
-            .tense(.past)
-            .on(table.the())
+          Leave(subject: He(), object: phone)
+            .tense(Past())
+            .on(Table().the())
         }
     )
-    .tense(.past)
-    .manner(.quickly)
+    .tense(Past())
+    .manner(Quickly())
     .render()
 
     #expect(sentence.text == "She quickly picked up the old phone that he left on the table.")
@@ -39,18 +39,18 @@ import Testing
 
   @Test func missingSubject() {
     let sentence = See(
-      subject: I,
-      object: student.the().who { student in Study(subject: student, object: English) }
+      subject: I(),
+      object: Student().the().who { student in Study(subject: student, object: English()) }
     )
     #expect(sentence.render().text == "I see the student who studies English.")
   }
 
   @Test func missingPrepositionObject() {
     let sentence = Be(
-      subject: table.the().that { table in
-        Leave(subject: he, object: phone.the()).tense(.past).on(table)
+      subject: Table().the().that { table in
+        Leave(subject: He(), object: Phone().the()).tense(Past()).on(table)
       },
-      complement: .old
+      complement: Old()
     )
     .render()
 
@@ -64,8 +64,8 @@ import Testing
 
   @Test func omittedPronoun() {
     let sentence = Be(
-      subject: phone.the().that(.omitted) { Leave(subject: he, object: $0).tense(.past) },
-      complement: .old
+      subject: Phone().the().that(.omitted) { Leave(subject: He(), object: $0).tense(Past()) },
+      complement: Old()
     )
     .render()
 
@@ -76,65 +76,65 @@ import Testing
   }
 
   @Test func agreementReachesTheClause() {
-    let students = student.plural().the().who { Study(subject: $0) }
-    #expect(Be(subject: students, complement: .busy).render().text == "The students who study are busy.")
+    let students = Student().plural().the().who { Study(subject: $0) }
+    #expect(Be(subject: students, complement: Busy()).render().text == "The students who study are busy.")
 
-    let student = student.the().who { Study(subject: $0) }
-    #expect(Be(subject: student, complement: .busy).render().text == "The student who studies is busy.")
+    let student = Student().the().who { Study(subject: $0) }
+    #expect(Be(subject: student, complement: Busy()).render().text == "The student who studies is busy.")
   }
 
   @Test func tenseFlowsIn() {
-    let leftPhone = phone.the().that { Leave(subject: he, object: $0) }
-    #expect(PickUp(subject: she, object: leftPhone).tense(.past).render().text == "She picked up the phone that he left.")
+    let leftPhone = Phone().the().that { Leave(subject: He(), object: $0) }
+    #expect(PickUp(subject: She(), object: leftPhone).tense(Past()).render().text == "She picked up the phone that he left.")
 
     // The tense closest to the verb wins.
-    let own = phone.the().that { Like(subject: he, object: $0).tense(.present) }
-    #expect(PickUp(subject: she, object: own).tense(.past).render().text == "She picked up the phone that he likes.")
+    let own = Phone().the().that { Like(subject: He(), object: $0).tense(Present()) }
+    #expect(PickUp(subject: She(), object: own).tense(Past()).render().text == "She picked up the phone that he likes.")
   }
 
   @Test func negationQuestionAndTimeStayOutside() {
-    let leftPhone = phone.the().that { Leave(subject: he, object: $0) }
+    let leftPhone = Phone().the().that { Leave(subject: He(), object: $0) }
     #expect(
-      PickUp(subject: she, object: leftPhone).negative().question().tense(.past(.yesterday)).render().text
+      PickUp(subject: She(), object: leftPhone).negative().question().tense(Past(Yesterday())).render().text
         == "Did she not pick up the phone that he left yesterday?")
   }
 
   @Test func negationInside() {
     let sentence = Like(
-      subject: I,
-      object: man.the().who { Like(subject: $0, object: dog.plural()).negative(.contracted) }
+      subject: I(),
+      object: Man().the().who { Like(subject: $0, object: Dog().plural()).negative(.contracted) }
     )
     #expect(sentence.render().text == "I like the man who doesn't like dogs.")
   }
 
   @Test func nested() {
     let sentence = See(
-      subject: I,
-      object: man.the().who { man in
-        Buy(subject: man, object: phone.the().that { phone in Leave(subject: she, object: phone) })
+      subject: I(),
+      object: Man().the().who { man in
+        Buy(subject: man, object: Phone().the().that { phone in Leave(subject: She(), object: phone) })
       }
     )
-    .tense(.past)
+    .tense(Past())
     #expect(sentence.render().text == "I saw the man who bought the phone that she left.")
   }
 
   /// The inner clause uses its own gap, and the outer gap waits for its place outside.
   @Test func nestedGaps() {
     let sentence = See(
-      subject: I,
-      object: phone.the().that { phone in
-        Give(subject: man.the().who { man in Leave(subject: man) }, indirectObject: she, directObject: phone)
+      subject: I(),
+      object: Phone().the().that { phone in
+        Give(subject: Man().the().who { man in Leave(subject: man) }, indirectObject: She(), directObject: phone)
       }
     )
-    .tense(.past)
+    .tense(Past())
     #expect(sentence.render().text == "I saw the phone that the man who left gave her.")
   }
 
   @Test func insideAQuestion() {
     let sentence = What { what in
-      Give(subject: he, object: what, to: friend.the().who { Come(subject: $0) })
+      Give(subject: He(), object: what, to: Friend().the().who { Come(subject: $0) })
     }
-    .tense(.past)
+    .tense(Past())
     #expect(sentence.render().text == "What did he give to the friend who came?")
   }
 }

@@ -3,4 +3,4 @@
 import SentenceKit
 
 let sentence =
-  phone.the().my()
+  Phone().the().my()

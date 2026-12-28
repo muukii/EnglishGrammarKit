@@ -3,4 +3,4 @@
 import SentenceKit
 
 let sentence =
-  Discuss(subject: she, object: it).about(movie.the())
+  Discuss(subject: She(), object: It()).about(Movie().the())

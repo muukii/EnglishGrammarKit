@@ -36,7 +36,7 @@ struct VerbGroup {
     }
 
     let base = clause.tense.base
-    let agreement = clause.subject.agreement
+    let agreement = clause.arguments.subject.agreement
 
     if let modal = clause.modal {
       if isContracted, let contracted = modal.contractedNegative {
@@ -53,7 +53,7 @@ struct VerbGroup {
 
     if let style = clause.perfect {
       let word = VerbForms.have.finite(base, agreement)
-      let isPronoun = clause.subject.isPronoun && !isInverted
+      let isPronoun = clause.arguments.subject.isPronoun && !isInverted
       if style == .contracted, isPronoun, !isContracted {
         // 've, 's, 'd
         `operator` = .contractedHave("'" + (word == "have" ? "ve" : String(word.last!)))

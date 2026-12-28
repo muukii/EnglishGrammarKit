@@ -3,16 +3,16 @@
 /// As in SwiftUI, the modifier closest to the content wins.
 public struct _GrammarEnvironment: Sendable {
 
-  var tense: Tense = .present
+  var tense = _ResolvedTense(base: .present, time: nil)
   /// A modal takes the place of tense, so the one closest to the verb wins between the two.
-  var modal: Modal?
+  var modal: _ModalForms?
   /// Not `nil` in the perfect: "have bought".
   var perfect: HaveStyle?
   var polarity: Polarity = .affirmative
   var mood: Mood = .declarative
 
   var isPlural = false
-  var grammaticalCase: GrammaticalCase = .subjective
+  var grammaticalCase: _GrammaticalCase = .subjective
 
   /// Person and number of the noun that a gap stands for.
   var antecedent: Agreement = .thirdSingular
@@ -20,10 +20,18 @@ public struct _GrammarEnvironment: Sendable {
   init() {}
 
   /// The environment for a subject or an object.
-  func argument(_ grammaticalCase: GrammaticalCase) -> Self {
+  func argument(_ grammaticalCase: _GrammaticalCase) -> Self {
     var copy = self
     copy.grammaticalCase = grammaticalCase
     copy.isPlural = false
+    return copy
+  }
+
+  /// The environment for a question. What is asked for counts as one: "who is", "what is".
+  func question(_ mood: Mood) -> Self {
+    var copy = self
+    copy.mood = mood
+    copy.antecedent = .thirdSingular
     return copy
   }
 
@@ -49,7 +57,7 @@ public struct _GrammarEnvironment: Sendable {
   }
 }
 
-enum GrammaticalCase: Sendable, Hashable { case subjective, objective }
+public enum _GrammaticalCase: Sendable, Hashable { case subjective, objective }
 
 enum Polarity: Sendable, Hashable {
   case affirmative
@@ -69,4 +77,31 @@ enum Agreement: Sendable, Hashable {
   case thirdPlural
   /// "you", and "we": the same forms as the third person plural.
   static let plain = Agreement.thirdPlural
+}
+
+public struct _ResolvedTense: Sendable, Hashable {
+  enum Base: Sendable, Hashable { case present, past }
+
+  var base: Base
+  var time: String?
+}
+
+enum HaveStyle: Sendable, Hashable { case full, contracted }
+
+enum NegationStyle: Sendable, Hashable { case full, contracted }
+
+public struct _ModalForms: Sendable, Hashable {
+  struct Contracted: Sendable, Hashable { let modal, not: String }
+
+  let text: String
+  /// "can" + "'t". `nil` for "may" and "might", which are hardly ever contracted.
+  let contractedNegative: Contracted?
+  /// "cannot" is one word.
+  let joinsNot: Bool
+
+  init(_ text: String, contracted: (String, String)?, joinsNot: Bool = false) {
+    self.text = text
+    self.contractedNegative = contracted.map { Contracted(modal: $0.0, not: $0.1) }
+    self.joinsNot = joinsNot
+  }
 }

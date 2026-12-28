@@ -1,62 +1,101 @@
-// 副詞と、時を表す語の一覧。どの型の値かで、置ける場所や一緒に使える時制が決まります。
+// 副詞と、時を表す語の一覧。準拠している protocol で、置ける場所や一緒に使える時制が決まります。
 
 // MARK: - 様子（動詞の前か、文の終わり）
 
-extension MannerAdverb {
-  public static let quickly = MannerAdverb("quickly")
-  public static let slowly = MannerAdverb("slowly")
-  public static let quietly = MannerAdverb("quietly")
-  public static let carefully = MannerAdverb("carefully")
+public struct Quickly: MannerAdverb {
+  public static let text = "quickly"
+  public init() {}
+}
+public struct Slowly: MannerAdverb {
+  public static let text = "slowly"
+  public init() {}
+}
+public struct Quietly: MannerAdverb {
+  public static let text = "quietly"
+  public init() {}
+}
+public struct Carefully: MannerAdverb {
+  public static let text = "carefully"
+  public init() {}
 }
 
 // MARK: - 様子（動詞と目的語の後ろだけ）
 
-extension FinalMannerAdverb {
-  public static let well = FinalMannerAdverb("well")
-  public static let hard = FinalMannerAdverb("hard")
+public struct Well: FinalMannerAdverb {
+  public static let text = "well"
+  public init() {}
+}
+public struct Hard: FinalMannerAdverb {
+  public static let text = "hard"
+  public init() {}
 }
 
 // MARK: - 頻度
 
-extension FrequencyAdverb {
-  public static let always = FrequencyAdverb("always")
-  public static let usually = FrequencyAdverb("usually")
-  public static let often = FrequencyAdverb("often")
+public struct Always: FrequencyAdverb {
+  public static let text = "always"
+  public init() {}
+}
+public struct Usually: FrequencyAdverb {
+  public static let text = "usually"
+  public init() {}
+}
+public struct Often: FrequencyAdverb {
+  public static let text = "often"
+  public init() {}
 }
 
 // MARK: - 焦点（一般動詞の前、be や助動詞の後ろ）
 
-extension FocusAdverb {
-  public static let also = FocusAdverb("also")
+public struct Also: FocusAdverb {
+  public static let text = "also"
+  public init() {}
 }
 
 // MARK: - 場所
 
-extension PlaceAdverb {
-  public static let here = PlaceAdverb("here")
-  public static let there = PlaceAdverb("there")
+public struct Here: PlaceAdverb {
+  public static let text = "here"
+  public init() {}
+}
+public struct There: PlaceAdverb {
+  public static let text = "there"
+  public init() {}
 }
 
-// MARK: - 行き先（移動の動詞だけ）
+// MARK: - 行き先（移動や到着の動詞だけ）
 
-extension DirectionAdverb {
-  public static let home = DirectionAdverb("home")
+public struct Home: DirectionAdverb {
+  public static let text = "home"
+  public init() {}
 }
 
-// MARK: - 現在形と一緒に使う時
+// MARK: - 時（現在形とも過去形とも使う）
 
-extension PresentTime {
-  public static let everyDay = PresentTime("every day")
-  public static let today = PresentTime("today")
+public struct EveryDay: PresentTime, PastTime {
+  public static let text: String? = "every day"
+  public init() {}
+}
+public struct Today: PresentTime, PastTime {
+  public static let text: String? = "today"
+  public init() {}
 }
 
-// MARK: - 過去形と一緒に使う時
+// MARK: - 時（過去形とだけ使う）
 
-extension PastTime {
-  public static let yesterday = PastTime("yesterday")
-  public static let lastNight = PastTime("last night")
-  public static let lastWeek = PastTime("last week")
-  public static let thisMorning = PastTime("this morning")
-  public static let today = PastTime("today")
-  public static let everyDay = PastTime("every day")
+public struct Yesterday: PastTime {
+  public static let text: String? = "yesterday"
+  public init() {}
+}
+public struct LastNight: PastTime {
+  public static let text: String? = "last night"
+  public init() {}
+}
+public struct LastWeek: PastTime {
+  public static let text: String? = "last week"
+  public init() {}
+}
+public struct ThisMorning: PastTime {
+  public static let text: String? = "this morning"
+  public init() {}
 }

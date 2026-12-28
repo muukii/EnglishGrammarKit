@@ -3,4 +3,4 @@
 import SentenceKit
 
 let sentence =
-  Become(subject: she)
+  Become(subject: She())

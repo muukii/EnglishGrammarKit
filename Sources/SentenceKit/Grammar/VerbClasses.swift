@@ -13,7 +13,7 @@
 /// enum DrinkVerb: IntransitiveVerb, TransitiveVerb {
 ///   static let forms = VerbForms("drink", past: "drank")
 /// }
-/// typealias Drink<S: Saturation> = VerbClause<DrinkVerb, S>
+/// typealias Drink<P: SentencePattern, S: Saturation> = VerbClause<DrinkVerb, P, S>
 /// ```
 public protocol Verb: Sendable {
   /// 動詞の活用。
@@ -136,24 +136,17 @@ public protocol TakesAbout: Verb {}
 ///
 /// - 正: `She listens to music.`
 /// - 誤: `She listens music.`
-public protocol PrepositionalVerb: Verb {
-  /// 相手の前に付く前置詞。
-  associatedtype Preposition: VerbPreposition
-}
+public protocol PrepositionalVerb: Verb {}
+
+/// to で相手を表す動詞: listen to, write to
+public protocol TakesObjectWithTo: PrepositionalVerb {}
+/// for で相手を表す動詞: wait for
+public protocol TakesObjectWithFor: PrepositionalVerb {}
+/// at で相手を表す動詞: look at
+public protocol TakesObjectWithAt: PrepositionalVerb {}
 
 /// 目的語のほかに、場所も必要な動詞（SVOA）。
 ///
 /// - 正: `She put the phone on the table.`
 /// - 誤: `She put the phone.` → どこに、がない
 public protocol PlacementVerb: Verb {}
-
-/// ``PrepositionalVerb`` が取る前置詞。
-public protocol VerbPreposition: Sendable {
-  static var _word: _PrepositionWord { get }
-}
-/// listen **to**
-public enum To: VerbPreposition { public static let _word = _PrepositionWord(.to) }
-/// wait **for**
-public enum For: VerbPreposition { public static let _word = _PrepositionWord(.for) }
-/// look **at**
-public enum At: VerbPreposition { public static let _word = _PrepositionWord(.at) }

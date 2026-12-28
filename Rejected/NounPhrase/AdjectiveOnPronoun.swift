@@ -3,4 +3,4 @@
 import SentenceKit
 
 let sentence =
-  she.old()
+  She().old()

@@ -28,26 +28,19 @@ struct Linearizer {
 
   private var pieces: [Piece] = []
 
-  static func render(_ clause: _ResolvedClause) -> Rendering {
+  static func render(_ parts: _ResolvedParts) -> Rendering {
     var linearizer = Linearizer()
     let root = Node(.root)
-    linearizer.speak(clause, as: root, front: nil)
-    return linearizer.finish(root: root, isQuestion: clause.mood != .declarative)
-  }
-
-  /// Clauses side by side: "She is busy, but he can come."
-  static func render(_ first: _ResolvedClause, _ others: [(Conjunction, _ResolvedClause)]) -> Rendering {
-    var linearizer = Linearizer()
-    let root = Node(.root)
-    linearizer.speak(first, as: root, front: nil)
-    for (conjunction, clause) in others {
+    linearizer.speak(parts.first, as: root, front: nil)
+    for (conjunction, clause) in parts.others {
       linearizer.pieces[linearizer.pieces.count - 1].hasComma = true
       let verb = Node(.coordinateClause)
       root.children.append(verb)
-      linearizer.speak(conjunction.rawValue, .conjunction, under: verb)
+      linearizer.speak(conjunction, .conjunction, under: verb)
       linearizer.speak(clause, as: verb, front: nil)
     }
-    return linearizer.finish(root: root, isQuestion: (others.last?.1 ?? first).mood != .declarative)
+    let last = parts.others.last?.clause ?? parts.first
+    return linearizer.finish(root: root, isQuestion: last.mood != .declarative)
   }
 
   // MARK: - Words
@@ -88,6 +81,7 @@ struct Linearizer {
     form: VerbGroup.Form = .finite,
     front: Node?
   ) {
+    let arguments = clause.arguments
     var front = front
     if case .question(let word) = clause.mood {
       let node = Node(.object)
@@ -99,12 +93,12 @@ struct Linearizer {
       switch clause.mood {
       case .declarative: false
       case .yesNoQuestion: true
-      case .question: !clause.subject.isGap  // "Who left?" keeps its order.
+      case .question: !arguments.subject.isGap  // "Who left?" keeps its order.
       }
     let group = VerbGroup(clause, form, isInverted: isInverted)
-    let subjectRole: Role = clause.subject.isFormalSubject ? .formalSubject : .subject
+    let subjectRole: Role = arguments.subject.isFormalSubject ? .formalSubject : .subject
 
-    if !isInverted { speak(clause.subject, subjectRole, under: verb, front: front) }
+    if !isInverted { speak(arguments.subject, subjectRole, under: verb, front: front) }
     switch group.operator {
     case nil: break
     case .auxiliary(let word): speak(word, .auxiliary, under: verb)
@@ -114,7 +108,7 @@ struct Linearizer {
     if let negation = group.joinedNegation {
       speak(negation, .negation, under: verb, joinsPrevious: true)
     }
-    if isInverted { speak(clause.subject, subjectRole, under: verb, front: front) }
+    if isInverted { speak(arguments.subject, subjectRole, under: verb, front: front) }
 
     if clause.polarity != .affirmative, group.joinedNegation == nil {
       speak("not", .negation, under: verb)
@@ -129,21 +123,20 @@ struct Linearizer {
     if let main = group.main { speak(main, as: verb) }
 
     // "picked up the phone", but "picked it up"
-    let particleFollowsObject = clause.object?.isPronoun ?? false
+    let particleFollowsObject = arguments.object?.isPronoun ?? false
     if let particle = clause.verb.particle, !particleFollowsObject { speak(particle, as: verb) }
-    if let object = clause.indirectObject { speak(object, .indirectObject, under: verb, front: front) }
-    if let object = clause.object { speak(object, .object, under: verb, front: front) }
+    if let object = arguments.indirectObject { speak(object, .indirectObject, under: verb, front: front) }
+    if let object = arguments.object { speak(object, .object, under: verb, front: front) }
     if let particle = clause.verb.particle, particleFollowsObject { speak(particle, as: verb) }
 
-    let complementRole: Role = clause.object == nil ? .complement : .objectComplement
-    switch clause.complement {
+    let complementRole: Role = arguments.object == nil ? .complement : .objectComplement
+    switch arguments.complement {
     case nil: break
     case .adjective(let adjective): speak(adjective.word.text, complementRole, under: verb)
     case .phrase(let phrase): speak(phrase, complementRole, under: verb, front: front)
-    case .place(let phrase): speak(phrase, .place, under: verb, front: front)
     case .bareInfinitive(let clause): speak(clause, complementRole, .bareInfinitive, under: verb)
     }
-    if let phrase = clause.prepositionalObject {
+    if let phrase = arguments.phrase {
       speak(phrase, .prepositionalPhrase, under: verb, front: front)
     }
 
@@ -159,7 +152,7 @@ struct Linearizer {
     if let time = clause.tense.time, clause.modal == nil { speak(time, .time, under: verb) }
 
     let formalSubject = verb.children.first { $0.role == .formalSubject }
-    if let clause = clause.realSubject {
+    if let clause = arguments.realSubject {
       formalSubject?.antecedent = speak(clause, .realSubject, .toInfinitive, under: verb)
     }
     for case .purpose(let clause) in clause.adjuncts { speak(clause, .purpose, .toInfinitive, under: verb) }
@@ -242,7 +235,7 @@ struct Linearizer {
   ) {
     let preposition = Node(role)
     parent.children.append(preposition)
-    speak(phrase.preposition.rawValue, as: preposition)
+    speak(phrase.preposition, as: preposition)
     speak(phrase.object, .prepositionObject, under: preposition, front: front)
   }
 

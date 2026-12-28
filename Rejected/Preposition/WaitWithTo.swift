@@ -1,6 +1,6 @@
 // *She waits to him.
-// expect: 'WaitVerb.Preposition'
+// expect: wait for
 import SentenceKit
 
 let sentence =
-  Wait(subject: she, to: he)
+  Wait(subject: She(), to: He())

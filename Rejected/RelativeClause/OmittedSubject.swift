@@ -3,4 +3,4 @@
 import SentenceKit
 
 let sentence =
-  man.the().that(.omitted) { man in Leave(subject: man) }
+  Man().the().that(.omitted) { man in Leave(subject: man) }

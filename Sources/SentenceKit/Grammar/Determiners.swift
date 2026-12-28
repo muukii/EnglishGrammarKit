@@ -3,6 +3,45 @@
 // 学校文法では、冠詞（a / the）、所有格（my）、指示形容詞（this）などに分かれます。
 // どれも同じ場所を取り合うので、ここではまとめて限定詞として扱います。
 
+/// 限定詞。名詞の前に1つだけ付きます: the, a, my, this, every, many
+///
+/// 単語は1語が1つの型です。数が決まっていて増えないので、自分では足せません。
+public protocol Determiner: Sendable {
+  static var _determiner: _Determiner { get }
+}
+
+/// 限定詞が付いた名詞句: **the** phone
+public struct DeterminedNoun<Content: NounPhrase, D: Determiner>: _PrimitiveNounPhrase {
+  public typealias Form = Determined
+  public typealias Number = Content.Number
+  public typealias Referent = Content.Referent
+
+  let content: Content
+
+  public func _resolve(in environment: _GrammarEnvironment) -> _ResolvedNounPhrase {
+    var phrase = content._resolve(in: environment)
+    phrase.determiner = D._determiner
+    return phrase
+  }
+}
+
+/// 複数形の名詞句: phone**s**
+public struct PluralNoun<Content: NounPhrase>: _PrimitiveNounPhrase {
+  public typealias Form = BarePlural
+  public typealias Number = Plural
+  public typealias Referent = Content.Referent
+
+  let content: Content
+
+  public func _resolve(in environment: _GrammarEnvironment) -> _ResolvedNounPhrase {
+    var environment = environment
+    environment.isPlural = true
+    return content._resolve(in: environment)
+  }
+}
+
+// MARK: - 形ごとの制限
+
 /// 限定詞を付けられる形。1つの名詞に付くのは1つだけです。
 ///
 /// - 正: `the phone` / `my phone`
@@ -77,8 +116,8 @@ extension BarePlural: MassForm {}
 
 /// 複数形にできる形。可算名詞だけです。
 ///
-/// - 正: `phone.plural().the()` → the phones
-/// - 誤: `water.plural()`
+/// - 正: `Phone().plural().the()` → the phones
+/// - 誤: `Water().plural()`
 public protocol PluralizableForm: NounForm {}
 
 extension NeedsDeterminer: PluralizableForm {}
@@ -86,7 +125,7 @@ extension NeedsDeterminer: PluralizableForm {}
 @available(*, unavailable, message: "不可算名詞は複数形になりません")
 extension Uncountable: PluralizableForm {}
 
-@available(*, unavailable, message: "複数形にするのは限定詞より先です: phone.plural().the()")
+@available(*, unavailable, message: "複数形にするのは限定詞より先です: Phone().plural().the()")
 extension Determined: PluralizableForm {}
 
 /// this と一緒に使える数。単数だけです。
@@ -109,64 +148,52 @@ extension Singular: TakesThese {}
 
 // MARK: - 付け方
 
+extension NounPhrase {
+  fileprivate func determined<D: Determiner>(by _: D.Type) -> DeterminedNoun<Self, D> {
+    DeterminedNoun(content: self)
+  }
+}
+
 extension NounPhrase where Form: PluralizableForm {
   /// 複数形にします: phones, children
-  public func plural() -> some NounPhrase<BarePlural, Plural, Referent> {
-    ModifiedNounPhrase<Self, BarePlural, Plural>(content: self) { content, environment in
-      var environment = environment
-      environment.isPlural = true
-      return content._resolve(in: environment)
-    }
-  }
+  public func plural() -> PluralNoun<Self> { PluralNoun(content: self) }
 }
 
 extension NounPhrase where Form: SingularCountForm {
   /// 不定冠詞: a phone, an old phone。a と an は、すぐ後ろの単語の音で決まります。
-  public func a() -> some NounPhrase<Determined, Number, Referent> { determined(by: .indefinite) }
+  public func a() -> DeterminedNoun<Self, IndefiniteArticle> { determined(by: IndefiniteArticle.self) }
   /// every phone。意味は「すべて」でも、文法では単数です。
-  public func every() -> some NounPhrase<Determined, Number, Referent> { determined(by: .word("every")) }
+  public func every() -> DeterminedNoun<Self, Every> { determined(by: Every.self) }
 }
 
 extension NounPhrase where Form: PluralCountForm {
   /// many phones
-  public func many() -> some NounPhrase<Determined, Number, Referent> { determined(by: .word("many")) }
+  public func many() -> DeterminedNoun<Self, Many> { determined(by: Many.self) }
 }
 
 extension NounPhrase where Form: MassForm {
   /// much water
-  public func much() -> some NounPhrase<Determined, Number, Referent> { determined(by: .word("much")) }
+  public func much() -> DeterminedNoun<Self, Much> { determined(by: Much.self) }
 }
 
 extension NounPhrase where Form: UndeterminedForm, Number: TakesThis {
   /// this phone
-  public func this() -> some NounPhrase<Determined, Number, Referent> { determined(by: .word("this")) }
+  public func this() -> DeterminedNoun<Self, This> { determined(by: This.self) }
 }
 
 extension NounPhrase where Form: UndeterminedForm, Number: TakesThese {
   /// these phones
-  public func these() -> some NounPhrase<Determined, Number, Referent> { determined(by: .word("these")) }
+  public func these() -> DeterminedNoun<Self, These> { determined(by: These.self) }
 }
 
 extension NounPhrase where Form: UndeterminedForm {
   /// 定冠詞: the phone, the phones, the water
-  public func the() -> some NounPhrase<Determined, Number, Referent> { determined(by: .word("the")) }
-  public func my() -> some NounPhrase<Determined, Number, Referent> { determined(by: .word("my")) }
-  public func your() -> some NounPhrase<Determined, Number, Referent> { determined(by: .word("your")) }
-  public func his() -> some NounPhrase<Determined, Number, Referent> { determined(by: .word("his")) }
-  public func her() -> some NounPhrase<Determined, Number, Referent> { determined(by: .word("her")) }
-  public func its() -> some NounPhrase<Determined, Number, Referent> { determined(by: .word("its")) }
-  public func our() -> some NounPhrase<Determined, Number, Referent> { determined(by: .word("our")) }
-  public func their() -> some NounPhrase<Determined, Number, Referent> { determined(by: .word("their")) }
-}
-
-enum Determiner: Sendable, Hashable {
-  /// "a" or "an", decided by the next word.
-  case indefinite
-  case word(String)
-}
-
-extension NounPhrase {
-  private func determined(by determiner: Determiner) -> some NounPhrase<Determined, Number, Referent> {
-    attaching(Determined.self) { phrase, _ in phrase.determiner = determiner }
-  }
+  public func the() -> DeterminedNoun<Self, The> { determined(by: The.self) }
+  public func my() -> DeterminedNoun<Self, My> { determined(by: My.self) }
+  public func your() -> DeterminedNoun<Self, Your> { determined(by: Your.self) }
+  public func his() -> DeterminedNoun<Self, His> { determined(by: His.self) }
+  public func her() -> DeterminedNoun<Self, Her> { determined(by: Her.self) }
+  public func its() -> DeterminedNoun<Self, Its> { determined(by: Its.self) }
+  public func our() -> DeterminedNoun<Self, Our> { determined(by: Our.self) }
+  public func their() -> DeterminedNoun<Self, Their> { determined(by: Their.self) }
 }

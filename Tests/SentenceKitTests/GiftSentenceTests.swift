@@ -1,31 +1,89 @@
 import SentenceKit
 import Testing
 
-@Suite struct GiftSentenceTests {
-  @Test func fullSentence() {
-    let sentence =
-      Be(subject: Gerund(Buy(object: gift.plural())), complement: .stressful)
-      .modal(.can)
-      .but(
-        Be(
-          subject: .it, complement: .great,
-          to: Watch(
-            object: someone,
-            complement: Open(
-              object: gift.a().that(.omitted) {
-                Buy(subject: you, indirectObject: theySingular, directObject: $0).perfect(.contracted)
-              })
-          )
-          .purpose(See(object: reaction.their()))
+/// Every word and every relation is in the type of this value.
+private let giftSentence =
+  Be(subject: Gerund(Buy(object: Gift().plural())), complement: Stressful())
+  .modal(Can())
+  .but(
+    Be(
+      subject: FormalIt(),
+      complement: Great(),
+      to: Watch(
+        object: Someone(),
+        complement: Open(
+          object: Gift().a().that(.omitted) { gift in
+            Buy(subject: You(), indirectObject: TheySingular(), directObject: gift).perfect(.contracted)
+          }
         )
-        .modal(.can)
-        .focus(.also)
       )
-      .render()
+      .purpose(See(object: Reaction().their()))
+    )
+    .modal(Can())
+    .focus(Also())
+  )
+
+@Suite struct GiftSentenceTests {
+
+  @Test func text() {
     #expect(
-      sentence.text
+      giftSentence.render().text
         == "Buying gifts can be stressful, but it can also be great to watch someone open a gift you've bought them to see their reaction."
     )
-    print(sentence.tree.treeDescription)
+  }
+
+  @Test func tree() {
+    #expect(
+      giftSentence.render().tree.treeDescription == """
+        be  … 文の中心
+        ├─ Buying  … be の主語
+        │  └─ gifts  … Buying の目的語
+        ├─ can  … be を助けて、時制や可能性、疑問などを表す
+        ├─ stressful  … be の補語（主語を説明する）
+        └─ be  … be の文と対等につながる文
+           ├─ but  … be の文を前の文につなぐ
+           ├─ it  … be の形式主語（本当の主語の代わり）（＝watch）
+           ├─ can  … be を助けて、時制や可能性、疑問などを表す
+           ├─ also  … be に「〜も」などの意味を足す
+           ├─ great  … be の補語（主語を説明する）
+           └─ watch  … be の本当の主語
+              ├─ to  … watch を to 不定詞にする
+              ├─ someone  … watch の目的語
+              ├─ open  … watch の補語（目的語を説明する）
+              │  └─ gift  … open の目的語
+              │     ├─ a  … gift を限定する
+              │     └─ bought  … どの gift かを説明する節
+              │        ├─ you  … bought の主語
+              │        ├─ 've  … bought を助けて、時制や可能性、疑問などを表す
+              │        ├─ them  … bought の間接目的語（受け手）
+              │        └─ (gift)  … bought の目的語（＝gift）
+              └─ see  … 何のために watch か
+                 ├─ to  … see を to 不定詞にする
+                 └─ reaction  … see の目的語
+                    └─ their  … reaction を限定する
+        """)
+  }
+
+  /// A value without any bits has nothing to say beyond its type.
+  @Test func everythingIsInTheType() {
+    #expect(MemoryLayout.size(ofValue: giftSentence) == 0)
+
+    let type = String(describing: type(of: giftSentence))
+    for word in [
+      "BuyVerb", "Gift", "PluralNoun", "Gerund", "Can", "BeVerb", "Stressful", "But", "FormalSVC", "Also", "Great",
+      "ToInfinitive", "WatchVerb", "Someone", "BareInfinitive", "OpenVerb", "IndefiniteArticle", "OmittedPronoun",
+      "You", "ContractedHave", "TheySingular", "SeeVerb", "Their", "Reaction",
+    ] {
+      #expect(type.contains(word), "\(word)")
+    }
+  }
+
+  @Test func shortTypes() {
+    #expect(
+      String(describing: type(of: Phone().the().old()))
+        == "ModifiedNoun<DeterminedNoun<Phone, The>, Old>")
+    #expect(
+      String(describing: type(of: Like(subject: She(), object: Music()).tense(Past())))
+        == "ModifiedClause<VerbClause<LikeVerb, SVO<She, Music>, Complete>, Past<NoTime>>")
   }
 }

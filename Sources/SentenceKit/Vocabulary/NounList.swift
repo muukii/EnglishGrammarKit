@@ -1,46 +1,131 @@
-// 名詞の一覧。1行に、その単語について知っておくことだけを書いています。
+// 名詞の一覧。その単語について知っておくことだけを書いています。
 //
 // - 数えられるか: CountableNoun / UncountableNoun
-// - 人か物か: <Person> / <Thing>
+// - 人か物か: PersonNoun / ThingNoun
 // - 不規則な複数形: plural
 // - つづりと違う最初の音: sound
 
+
 // MARK: - 可算名詞（物・動物・場所）
 
-public let phone = CountableNoun<Thing>("phone")
-public let table = CountableNoun<Thing>("table")
-public let book = CountableNoun<Thing>("book")
-public let letter = CountableNoun<Thing>("letter")
-public let email = CountableNoun<Thing>("email")
-public let movie = CountableNoun<Thing>("movie")
-public let problem = CountableNoun<Thing>("problem")
-public let team = CountableNoun<Thing>("team")
-public let apple = CountableNoun<Thing>("apple")
-public let umbrella = CountableNoun<Thing>("umbrella")
-public let gift = CountableNoun<Thing>("gift")
-public let reaction = CountableNoun<Thing>("reaction")
-public let box = CountableNoun<Thing>("box")
-public let dog = CountableNoun<Thing>("dog")
-public let room = CountableNoun<Thing>("room")
-public let city = CountableNoun<Thing>("city")
-public let university = CountableNoun<Thing>("university", sound: .consonant)
+public struct Phone: CountableNoun, ThingNoun {
+  public static let forms = CountableForms("phone")
+  public init() {}
+}
+public struct Table: CountableNoun, ThingNoun {
+  public static let forms = CountableForms("table")
+  public init() {}
+}
+public struct Book: CountableNoun, ThingNoun {
+  public static let forms = CountableForms("book")
+  public init() {}
+}
+public struct Letter: CountableNoun, ThingNoun {
+  public static let forms = CountableForms("letter")
+  public init() {}
+}
+public struct Email: CountableNoun, ThingNoun {
+  public static let forms = CountableForms("email")
+  public init() {}
+}
+public struct Movie: CountableNoun, ThingNoun {
+  public static let forms = CountableForms("movie")
+  public init() {}
+}
+public struct Problem: CountableNoun, ThingNoun {
+  public static let forms = CountableForms("problem")
+  public init() {}
+}
+public struct Team: CountableNoun, ThingNoun {
+  public static let forms = CountableForms("team")
+  public init() {}
+}
+public struct Apple: CountableNoun, ThingNoun {
+  public static let forms = CountableForms("apple")
+  public init() {}
+}
+public struct Umbrella: CountableNoun, ThingNoun {
+  public static let forms = CountableForms("umbrella")
+  public init() {}
+}
+public struct Gift: CountableNoun, ThingNoun {
+  public static let forms = CountableForms("gift")
+  public init() {}
+}
+public struct Reaction: CountableNoun, ThingNoun {
+  public static let forms = CountableForms("reaction")
+  public init() {}
+}
+public struct Box: CountableNoun, ThingNoun {
+  public static let forms = CountableForms("box")
+  public init() {}
+}
+public struct Dog: CountableNoun, ThingNoun {
+  public static let forms = CountableForms("dog")
+  public init() {}
+}
+public struct Room: CountableNoun, ThingNoun {
+  public static let forms = CountableForms("room")
+  public init() {}
+}
+public struct City: CountableNoun, ThingNoun {
+  public static let forms = CountableForms("city")
+  public init() {}
+}
+public struct University: CountableNoun, ThingNoun {
+  public static let forms = CountableForms("university", sound: .consonant)
+  public init() {}
+}
 
 // MARK: - 可算名詞（人）
 
-public let friend = CountableNoun<Person>("friend")
-public let teacher = CountableNoun<Person>("teacher")
-public let student = CountableNoun<Person>("student")
-public let man = CountableNoun<Person>("man", plural: "men")
-public let woman = CountableNoun<Person>("woman", plural: "women")
-public let child = CountableNoun<Person>("child", plural: "children")
+public struct Friend: CountableNoun, PersonNoun {
+  public static let forms = CountableForms("friend")
+  public init() {}
+}
+public struct Teacher: CountableNoun, PersonNoun {
+  public static let forms = CountableForms("teacher")
+  public init() {}
+}
+public struct Student: CountableNoun, PersonNoun {
+  public static let forms = CountableForms("student")
+  public init() {}
+}
+public struct Man: CountableNoun, PersonNoun {
+  public static let forms = CountableForms("man", plural: "men")
+  public init() {}
+}
+public struct Woman: CountableNoun, PersonNoun {
+  public static let forms = CountableForms("woman", plural: "women")
+  public init() {}
+}
+public struct Child: CountableNoun, PersonNoun {
+  public static let forms = CountableForms("child", plural: "children")
+  public init() {}
+}
 
 // MARK: - 本来の目的で行くとき、冠詞が要らない名詞
 
-public let school = ActivityPlaceNoun("school")
+public struct School: ActivityPlaceNoun {
+  public static let forms = CountableForms("school")
+  public init() {}
+}
 
 // MARK: - 不可算名詞
 
-public let water = UncountableNoun("water")
-public let coffee = UncountableNoun("coffee")
-public let music = UncountableNoun("music")
-public let English = UncountableNoun("English")
+public struct Water: UncountableNoun {
+  public static let word = Word("water")
+  public init() {}
+}
+public struct Coffee: UncountableNoun {
+  public static let word = Word("coffee")
+  public init() {}
+}
+public struct Music: UncountableNoun {
+  public static let word = Word("music")
+  public init() {}
+}
+public struct English: UncountableNoun {
+  public static let word = Word("English")
+  public init() {}
+}

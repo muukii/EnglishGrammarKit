@@ -3,4 +3,4 @@
 import SentenceKit
 
 let sentence =
-  man.who { man in Leave(subject: man) }
+  Man().who { man in Leave(subject: man) }
