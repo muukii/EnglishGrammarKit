@@ -3,4 +3,4 @@
 import SentenceKit
 
 let sentence =
-  Listen(subject: she, object: music)
+  Listen(subject: She(), object: Music())

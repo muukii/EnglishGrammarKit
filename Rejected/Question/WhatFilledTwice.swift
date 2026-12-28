@@ -3,4 +3,4 @@
 import SentenceKit
 
 let sentence =
-  What { _ in PickUp(subject: she, object: it) }
+  What { _ in PickUp(subject: She(), object: It()) }

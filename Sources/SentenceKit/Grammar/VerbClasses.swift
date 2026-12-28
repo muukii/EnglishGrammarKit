@@ -13,7 +13,7 @@
 /// enum DrinkVerb: IntransitiveVerb, TransitiveVerb {
 ///   static let forms = VerbForms("drink", past: "drank")
 /// }
-/// typealias Drink<S: Saturation> = VerbClause<DrinkVerb, S>
+/// typealias Drink<P: SentencePattern, S: Saturation> = VerbClause<DrinkVerb, P, S>
 /// ```
 public protocol Verb: Sendable {
   /// 動詞の活用。
@@ -65,6 +65,29 @@ public protocol DitransitiveVerb: TransitiveVerb {}
 /// - 誤: `She used him happy.` → use は補語を取れない
 public protocol ComplexTransitiveVerb: TransitiveVerb {}
 
+/// 目的語のあとに、動詞の原形を続けられる動詞（第5文型 SVOC の一種）。
+///
+/// 目的語が、後ろの動詞の意味上の主語になります。him = go の人です。to は付きません。
+///
+/// - 正: `She saw him go.` / `She made him go.`
+/// - 誤: `She saw him to go.` / `She used him go.`
+public protocol TakesBareInfinitive: TransitiveVerb {}
+
+/// 知覚動詞: see, watch
+///
+/// - 正: `She watched him open the box.`（開けるところを終わりまで見た）
+public protocol PerceptionVerb: TakesBareInfinitive {}
+
+/// 使役動詞: make
+///
+/// - 正: `She made him open the box.`（開けさせた）
+public protocol CausativeVerb: TakesBareInfinitive {}
+
+/// 形式主語の it を取れる連結動詞: be, seem, become
+///
+/// - 正: `It is great to watch movies.` / `It seems good to wait.`
+public protocol TakesFormalSubject: LinkingVerb {}
+
 // MARK: - 前置詞との相性
 
 /// give 型の授与動詞。第3文型にすると、受け手は to で表します。
@@ -113,24 +136,17 @@ public protocol TakesAbout: Verb {}
 ///
 /// - 正: `She listens to music.`
 /// - 誤: `She listens music.`
-public protocol PrepositionalVerb: Verb {
-  /// 相手の前に付く前置詞。
-  associatedtype Preposition: VerbPreposition
-}
+public protocol PrepositionalVerb: Verb {}
+
+/// to で相手を表す動詞: listen to, write to
+public protocol TakesObjectWithTo: PrepositionalVerb {}
+/// for で相手を表す動詞: wait for
+public protocol TakesObjectWithFor: PrepositionalVerb {}
+/// at で相手を表す動詞: look at
+public protocol TakesObjectWithAt: PrepositionalVerb {}
 
 /// 目的語のほかに、場所も必要な動詞（SVOA）。
 ///
 /// - 正: `She put the phone on the table.`
 /// - 誤: `She put the phone.` → どこに、がない
 public protocol PlacementVerb: Verb {}
-
-/// ``PrepositionalVerb`` が取る前置詞。
-public protocol VerbPreposition: Sendable {
-  static var _word: _PrepositionWord { get }
-}
-/// listen **to**
-public enum To: VerbPreposition { public static let _word = _PrepositionWord(.to) }
-/// wait **for**
-public enum For: VerbPreposition { public static let _word = _PrepositionWord(.for) }
-/// look **at**
-public enum At: VerbPreposition { public static let _word = _PrepositionWord(.at) }

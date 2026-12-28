@@ -3,4 +3,4 @@
 import SentenceKit
 
 let sentence =
-  phone.many()
+  Phone().many()

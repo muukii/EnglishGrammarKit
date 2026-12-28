@@ -29,6 +29,11 @@ extension WaitVerb: TransitiveVerb {}
 @available(*, unavailable, message: "look は自動詞です。「〜を見る」は look at … で、at: に書きます")
 extension LookVerb: TransitiveVerb {}
 
+// MARK: - 前置詞を取り違えてしまう
+
+@available(*, unavailable, message: "「〜を待つ」は wait to ではなく wait for … で、for: に書きます")
+extension WaitVerb: TakesObjectWithTo {}
+
 // MARK: - 他動詞なのに、目的語を忘れてしまう
 
 @available(*, unavailable, message: "pick up は他動詞です。何を拾うのか、目的語が必要です")
@@ -64,13 +69,13 @@ extension MakeVerb: TakesTo {}
 
 // MARK: - 受け手を modifier で足してしまう
 
-@available(*, unavailable, message: "受け手は引数の to: に書きます: Give(subject: she, object: it, to: he)")
+@available(*, unavailable, message: "受け手は引数の to: に書きます: Give(subject: She(), object: It(), to: He())")
 extension GiveVerb: TakesTo {}
 
-@available(*, unavailable, message: "受け手は引数の to: に書きます: Read(subject: she, object: it, to: he)")
+@available(*, unavailable, message: "受け手は引数の to: に書きます: Read(subject: She(), object: It(), to: He())")
 extension ReadVerb: TakesTo {}
 
-@available(*, unavailable, message: "受け手は引数の to: に書きます: Write(subject: she, object: it, to: he)")
+@available(*, unavailable, message: "受け手は引数の to: に書きます: Write(subject: She(), object: It(), to: He())")
 extension WriteVerb: TakesTo {}
 
 // MARK: - about を付けてしまう
@@ -88,16 +93,46 @@ extension SeemVerb: NominalLinkingVerb {}
 
 // MARK: - 合わない時制・副詞
 
-extension PresentTime {
-  @available(*, unavailable, message: "yesterday は過去形と一緒に使います: .past(.yesterday)")
-  public static var yesterday: PresentTime { fatalError() }
+@available(*, unavailable, message: "yesterday は過去形と一緒に使います: Past(Yesterday())")
+extension Yesterday: PresentTime {}
 
-  @available(*, unavailable, message: "last night は過去形と一緒に使います: .past(.lastNight)")
-  public static var lastNight: PresentTime { fatalError() }
+@available(*, unavailable, message: "last night は過去形と一緒に使います: Past(LastNight())")
+extension LastNight: PresentTime {}
+
+@available(*, unavailable, message: "last week は過去形と一緒に使います: Past(LastWeek())")
+extension LastWeek: PresentTime {}
+
+@available(*, unavailable, message: "home は go / come / arrive などと一緒に使います。ほかの動詞では at home とします")
+extension Home: PlaceAdverb {}
+
+// MARK: - 副詞の代わりに、形容詞を使ってしまう
+
+@available(*, unavailable, message: "good は形容詞です。動詞を説明するのは副詞の well です")
+extension Good: FinalMannerAdverb {
+  public static var text: String { "good" }
 }
 
-extension PlaceAdverb {
-  // DirectionAdverb にもあるので、移動の動詞ではそちらが選ばれます。
-  @available(*, unavailable, message: "home は go / come / arrive などと一緒に使います。ほかの動詞では at home とします")
-  public static var home: PlaceAdverb { fatalError() }
-}
+// MARK: - 名詞の前に置けない形容詞
+
+@available(*, unavailable, message: "asleep は名詞の前に置けません。be などの補語にします")
+extension Asleep: AttributiveAdjective {}
+
+@available(*, unavailable, message: "awake は名詞の前に置けません。be などの補語にします")
+extension Awake: AttributiveAdjective {}
+
+@available(*, unavailable, message: "afraid は名詞の前に置けません。be などの補語にします")
+extension Afraid: AttributiveAdjective {}
+
+// MARK: - it is … to に、人の気持ちや状態を入れてしまう
+
+@available(*, unavailable, message: "happy は人の気持ちです。it is ではなく I am happy to … とします")
+extension Happy: DescribesAction {}
+
+@available(*, unavailable, message: "busy は人の状態です。it is … to には使えません")
+extension Busy: DescribesAction {}
+
+@available(*, unavailable, message: "tired は人の状態です。it is … to には使えません")
+extension Tired: DescribesAction {}
+
+@available(*, unavailable, message: "afraid は人の気持ちです。it is ではなく I am afraid to … とします")
+extension Afraid: DescribesAction {}

@@ -3,4 +3,4 @@
 import SentenceKit
 
 let sentence =
-  Use(subject: she, object: he, complement: .happy)
+  Use(subject: She(), object: He(), complement: Happy())

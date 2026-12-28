@@ -4,7 +4,7 @@ import Testing
 
 @Suite struct RenderingTests {
 
-  private let sentence = PickUp(subject: she, object: it).negative(.contracted).tense(.past).render()
+  private let sentence = PickUp(subject: She(), object: It()).negative(.contracted).tense(Past()).render()
 
   @Test func tokensPointIntoTheText() {
     #expect(sentence.text == "She didn't pick it up.")

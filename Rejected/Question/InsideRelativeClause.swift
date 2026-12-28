@@ -3,4 +3,4 @@
 import SentenceKit
 
 let sentence =
-  phone.the().that { phone in Leave(subject: he, object: phone).question() }
+  Phone().the().that { phone in Leave(subject: He(), object: phone).question() }

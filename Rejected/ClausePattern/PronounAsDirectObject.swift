@@ -3,4 +3,4 @@
 import SentenceKit
 
 let sentence =
-  Give(subject: she, indirectObject: he, directObject: it)
+  Give(subject: She(), indirectObject: He(), directObject: It())

@@ -1,129 +1,114 @@
-// 動詞の一覧。29個あります。
+// 動詞の一覧。30個あります。
 //
 // 1行目が、その動詞について知っておくことのすべてです。
 //
 // - 準拠している protocol: 取れる形
-// - forms: 不規則な過去形、句動詞の up など
+// - forms: 不規則な過去形と過去分詞、句動詞の up など
 //
-// 2行目は、文を書くときに使う名前です。間違えやすい形は CommonMistakes.swift にあります。
+// 2行目は、文を書くときに使う名前です。Like(subject: She(), object: Music()) のように書きます。間違えやすい形は CommonMistakes.swift にあります。
 
 // MARK: - 自動詞
 
-public enum GoVerb: MotionVerb { public static let forms = VerbForms("go", past: "went") }
-public typealias Go<S: Saturation> = VerbClause<GoVerb, S>
+public enum GoVerb: MotionVerb { public static let forms = VerbForms("go", past: "went", pastParticiple: "gone") }
+public typealias Go<P: SentencePattern, S: Saturation> = VerbClause<GoVerb, P, S>
 
-public enum ComeVerb: MotionVerb { public static let forms = VerbForms("come", past: "came") }
-public typealias Come<S: Saturation> = VerbClause<ComeVerb, S>
+public enum ComeVerb: MotionVerb { public static let forms = VerbForms("come", past: "came", pastParticiple: "come") }
+public typealias Come<P: SentencePattern, S: Saturation> = VerbClause<ComeVerb, P, S>
 
 public enum SleepVerb: IntransitiveVerb { public static let forms = VerbForms("sleep", past: "slept") }
-public typealias Sleep<S: Saturation> = VerbClause<SleepVerb, S>
+public typealias Sleep<P: SentencePattern, S: Saturation> = VerbClause<SleepVerb, P, S>
 
 public enum ArriveVerb: IntransitiveVerb, TakesDirectionAdverb { public static let forms = VerbForms("arrive") }
-public typealias Arrive<S: Saturation> = VerbClause<ArriveVerb, S>
+public typealias Arrive<P: SentencePattern, S: Saturation> = VerbClause<ArriveVerb, P, S>
 
 public enum WorkVerb: IntransitiveVerb { public static let forms = VerbForms("work") }
-public typealias Work<S: Saturation> = VerbClause<WorkVerb, S>
+public typealias Work<P: SentencePattern, S: Saturation> = VerbClause<WorkVerb, P, S>
 
 public enum TalkVerb: IntransitiveVerb, TakesTo, TakesAbout { public static let forms = VerbForms("talk") }
-public typealias Talk<S: Saturation> = VerbClause<TalkVerb, S>
+public typealias Talk<P: SentencePattern, S: Saturation> = VerbClause<TalkVerb, P, S>
 
 // MARK: - 自動詞（決まった前置詞で相手を取る）
 
-public enum ListenVerb: IntransitiveVerb, PrepositionalVerb {
-  public typealias Preposition = To
-  public static let forms = VerbForms("listen")
-}
-public typealias Listen<S: Saturation> = VerbClause<ListenVerb, S>
+public enum ListenVerb: IntransitiveVerb, TakesObjectWithTo { public static let forms = VerbForms("listen") }
+public typealias Listen<P: SentencePattern, S: Saturation> = VerbClause<ListenVerb, P, S>
 
-public enum ReplyVerb: IntransitiveVerb, PrepositionalVerb {
-  public typealias Preposition = To
-  public static let forms = VerbForms("reply")
-}
-public typealias Reply<S: Saturation> = VerbClause<ReplyVerb, S>
+public enum ReplyVerb: IntransitiveVerb, TakesObjectWithTo { public static let forms = VerbForms("reply") }
+public typealias Reply<P: SentencePattern, S: Saturation> = VerbClause<ReplyVerb, P, S>
 
-public enum WaitVerb: IntransitiveVerb, PrepositionalVerb {
-  public typealias Preposition = For
-  public static let forms = VerbForms("wait")
-}
-public typealias Wait<S: Saturation> = VerbClause<WaitVerb, S>
+public enum WaitVerb: IntransitiveVerb, TakesObjectWithFor { public static let forms = VerbForms("wait") }
+public typealias Wait<P: SentencePattern, S: Saturation> = VerbClause<WaitVerb, P, S>
 
 // MARK: - 連結動詞
 
-public enum BeVerb: NominalLinkingVerb { public static let forms = VerbForms.be }
-public typealias Be<S: Saturation> = VerbClause<BeVerb, S>
+public enum BeVerb: NominalLinkingVerb, TakesFormalSubject { public static let forms = VerbForms.be }
+public typealias Be<P: SentencePattern, S: Saturation> = VerbClause<BeVerb, P, S>
 
-public enum BecomeVerb: NominalLinkingVerb { public static let forms = VerbForms("become", past: "became") }
-public typealias Become<S: Saturation> = VerbClause<BecomeVerb, S>
+public enum BecomeVerb: NominalLinkingVerb, TakesFormalSubject { public static let forms = VerbForms("become", past: "became", pastParticiple: "become") }
+public typealias Become<P: SentencePattern, S: Saturation> = VerbClause<BecomeVerb, P, S>
 
-public enum SeemVerb: LinkingVerb { public static let forms = VerbForms("seem") }
-public typealias Seem<S: Saturation> = VerbClause<SeemVerb, S>
+public enum SeemVerb: LinkingVerb, TakesFormalSubject { public static let forms = VerbForms("seem") }
+public typealias Seem<P: SentencePattern, S: Saturation> = VerbClause<SeemVerb, P, S>
 
-public enum LookVerb: LinkingVerb, PrepositionalVerb {
-  public typealias Preposition = At
-  public static let forms = VerbForms("look")
-}
-public typealias Look<S: Saturation> = VerbClause<LookVerb, S>
+public enum LookVerb: LinkingVerb, TakesObjectWithAt { public static let forms = VerbForms("look") }
+public typealias Look<P: SentencePattern, S: Saturation> = VerbClause<LookVerb, P, S>
 
 // MARK: - 他動詞
 
 public enum PickUpVerb: TransitiveVerb { public static let forms = VerbForms("pick", particle: "up") }
-public typealias PickUp<S: Saturation> = VerbClause<PickUpVerb, S>
+public typealias PickUp<P: SentencePattern, S: Saturation> = VerbClause<PickUpVerb, P, S>
 
 public enum LikeVerb: TransitiveVerb { public static let forms = VerbForms("like") }
-public typealias Like<S: Saturation> = VerbClause<LikeVerb, S>
+public typealias Like<P: SentencePattern, S: Saturation> = VerbClause<LikeVerb, P, S>
 
 public enum UseVerb: TransitiveVerb { public static let forms = VerbForms("use") }
-public typealias Use<S: Saturation> = VerbClause<UseVerb, S>
+public typealias Use<P: SentencePattern, S: Saturation> = VerbClause<UseVerb, P, S>
 
-public enum WatchVerb: TransitiveVerb { public static let forms = VerbForms("watch") }
-public typealias Watch<S: Saturation> = VerbClause<WatchVerb, S>
+public enum WatchVerb: PerceptionVerb { public static let forms = VerbForms("watch") }
+public typealias Watch<P: SentencePattern, S: Saturation> = VerbClause<WatchVerb, P, S>
 
 public enum DiscussVerb: TransitiveVerb { public static let forms = VerbForms("discuss") }
-public typealias Discuss<S: Saturation> = VerbClause<DiscussVerb, S>
+public typealias Discuss<P: SentencePattern, S: Saturation> = VerbClause<DiscussVerb, P, S>
 
 // MARK: - 自動詞にも他動詞にもなる動詞
 
 public enum LeaveVerb: IntransitiveVerb, TransitiveVerb { public static let forms = VerbForms("leave", past: "left") }
-public typealias Leave<S: Saturation> = VerbClause<LeaveVerb, S>
+public typealias Leave<P: SentencePattern, S: Saturation> = VerbClause<LeaveVerb, P, S>
 
-public enum SeeVerb: IntransitiveVerb, TransitiveVerb { public static let forms = VerbForms("see", past: "saw") }
-public typealias See<S: Saturation> = VerbClause<SeeVerb, S>
+public enum SeeVerb: IntransitiveVerb, PerceptionVerb { public static let forms = VerbForms("see", past: "saw", pastParticiple: "seen") }
+public typealias See<P: SentencePattern, S: Saturation> = VerbClause<SeeVerb, P, S>
 
-public enum EatVerb: IntransitiveVerb, TransitiveVerb { public static let forms = VerbForms("eat", past: "ate") }
-public typealias Eat<S: Saturation> = VerbClause<EatVerb, S>
+public enum EatVerb: IntransitiveVerb, TransitiveVerb { public static let forms = VerbForms("eat", past: "ate", pastParticiple: "eaten") }
+public typealias Eat<P: SentencePattern, S: Saturation> = VerbClause<EatVerb, P, S>
+
+public enum OpenVerb: IntransitiveVerb, TransitiveVerb { public static let forms = VerbForms("open") }
+public typealias Open<P: SentencePattern, S: Saturation> = VerbClause<OpenVerb, P, S>
 
 public enum StudyVerb: IntransitiveVerb, TransitiveVerb { public static let forms = VerbForms("study") }
-public typealias Study<S: Saturation> = VerbClause<StudyVerb, S>
+public typealias Study<P: SentencePattern, S: Saturation> = VerbClause<StudyVerb, P, S>
 
 // MARK: - 授与動詞
 
-public enum GiveVerb: GiveTypeVerb { public static let forms = VerbForms("give", past: "gave") }
-public typealias Give<S: Saturation> = VerbClause<GiveVerb, S>
+public enum GiveVerb: GiveTypeVerb { public static let forms = VerbForms("give", past: "gave", pastParticiple: "given") }
+public typealias Give<P: SentencePattern, S: Saturation> = VerbClause<GiveVerb, P, S>
 
-public enum ReadVerb: IntransitiveVerb, GiveTypeVerb, PrepositionalVerb {
-  public typealias Preposition = To
-  public static let forms = VerbForms("read", past: "read")
-}
-public typealias Read<S: Saturation> = VerbClause<ReadVerb, S>
+public enum ReadVerb: IntransitiveVerb, GiveTypeVerb, TakesObjectWithTo { public static let forms = VerbForms("read", past: "read") }
+public typealias Read<P: SentencePattern, S: Saturation> = VerbClause<ReadVerb, P, S>
 
-public enum WriteVerb: IntransitiveVerb, GiveTypeVerb, PrepositionalVerb {
-  public typealias Preposition = To
-  public static let forms = VerbForms("write", past: "wrote")
-}
-public typealias Write<S: Saturation> = VerbClause<WriteVerb, S>
+public enum WriteVerb: IntransitiveVerb, GiveTypeVerb, TakesObjectWithTo { public static let forms = VerbForms("write", past: "wrote", pastParticiple: "written") }
+public typealias Write<P: SentencePattern, S: Saturation> = VerbClause<WriteVerb, P, S>
 
 public enum BuyVerb: BuyTypeVerb { public static let forms = VerbForms("buy", past: "bought") }
-public typealias Buy<S: Saturation> = VerbClause<BuyVerb, S>
+public typealias Buy<P: SentencePattern, S: Saturation> = VerbClause<BuyVerb, P, S>
 
-public enum MakeVerb: BuyTypeVerb, ComplexTransitiveVerb { public static let forms = VerbForms("make", past: "made") }
-public typealias Make<S: Saturation> = VerbClause<MakeVerb, S>
+public enum MakeVerb: BuyTypeVerb, ComplexTransitiveVerb, CausativeVerb { public static let forms = VerbForms("make", past: "made") }
+public typealias Make<P: SentencePattern, S: Saturation> = VerbClause<MakeVerb, P, S>
 
 // MARK: - 目的語と補語を取る動詞
 
 public enum CallVerb: ComplexTransitiveVerb { public static let forms = VerbForms("call") }
-public typealias Call<S: Saturation> = VerbClause<CallVerb, S>
+public typealias Call<P: SentencePattern, S: Saturation> = VerbClause<CallVerb, P, S>
 
 // MARK: - 目的語と場所を取る動詞
 
-public enum PutVerb: PlacementVerb { public static let forms = VerbForms("put", past: "put") }
-public typealias Put<S: Saturation> = VerbClause<PutVerb, S>
+public enum PutVerb: PlacementVerb { public static let forms = VerbForms("put", past: "put", ing: "putting") }
+public typealias Put<P: SentencePattern, S: Saturation> = VerbClause<PutVerb, P, S>

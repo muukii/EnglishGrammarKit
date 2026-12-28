@@ -2,24 +2,26 @@
 
 英語の文法を、Swiftの型を通して感覚的に学ぶためのパッケージです。モジュール名は `SentenceKit` です。
 
+型の力で文法を完全に制御できるかを試す、実験的なプロジェクトです。型の名前の短さや、コンパイルの速さよりも、型で文法を守ることを優先します。
+
 文の構造をSwiftUIのmodifierのように書くと、正しい英文と「どの単語がどこにかかるか」の木が出ます。文法に合わない文は、コンパイルできません。
 
 ```swift
 import SentenceKit
 
 let sentence = PickUp(
-  subject: she,
-  object: phone
+  subject: She(),
+  object: Phone()
     .the()
     .old()
     .that { phone in
-      Leave(subject: he, object: phone)
-        .tense(.past)
-        .on(table.the())
+      Leave(subject: He(), object: phone)
+        .tense(Past())
+        .on(Table().the())
     }
 )
-.tense(.past)
-.manner(.quickly)
+.tense(Past())
+.manner(Quickly())
 .render()
 
 print(sentence.text)
@@ -56,14 +58,63 @@ public enum GiveVerb: GiveTypeVerb { … }                      // 目的語を2
 間違えると、理由がコンパイルエラーに出ます。
 
 ```swift
-Buy(subject: she, object: phone)
+Buy(subject: She(), object: Phone())
 // 可算名詞の単数には a / the / my などが必要です
 
-Listen(subject: she, object: music)
+Buy(subject: She(), object: It()).modal(Can()).tense(Past())
+// 助動詞の後ろは原形です。時制は付きません
+
+Be(subject: FormalIt(), complement: Happy(), to: See(object: You()))
+// happy は人の気持ちです。it is ではなく I am happy to … とします
+
+Listen(subject: She(), object: Music())
 // listen は自動詞です。「〜を聞く」は listen to … で、to: に書きます
 
-phone.the().that { _ in Leave(subject: he, object: it) }
+Phone().the().that { _ in Leave(subject: He(), object: It()) }
 // 節に空いた場所がありません。the phone that he left it のように、二重に書いていませんか
+```
+
+## 文がまるごと型になる
+
+単語も、限定詞も、時制も、1つずつが型です。文を書くと、書いたことがすべて型に残ります。
+
+```swift
+let sentence = Like(subject: She(), object: Phone().the().old()).tense(Past())
+
+print(type(of: sentence))
+// ModifiedClause<
+//   VerbClause<LikeVerb, SVO<She, ModifiedNoun<DeterminedNoun<Phone, The>, Old>>, Complete>,
+//   Past<NoTime>
+// >
+print(MemoryLayout.size(ofValue: sentence))  // 0
+```
+
+値は0バイトです。型のほかには、何も持っていません。`SVO` は文型、`Complete` は「足りないものがない」という意味です。
+
+次の文も書けて、これも0バイトです。
+
+```swift
+Be(subject: Gerund(Buy(object: Gift().plural())), complement: Stressful())
+  .modal(Can())
+  .but(
+    Be(
+      subject: FormalIt(),
+      complement: Great(),
+      to: Watch(
+        object: Someone(),
+        complement: Open(
+          object: Gift().a().that(.omitted) { gift in
+            Buy(subject: You(), indirectObject: TheySingular(), directObject: gift).perfect(.contracted)
+          }
+        )
+      )
+      .purpose(See(object: Reaction().their()))
+    )
+    .modal(Can())
+    .focus(Also())
+  )
+// Buying gifts can be stressful, but it can also be great to watch someone open a gift
+// you've bought them to see their reaction.
 ```
 
 規則の一覧は [文法の目次](Sources/SentenceKit/SentenceKit.docc/SentenceKit.md) にあります。規則ごとに、表している型、弾かれる例、出典、型にしていないことを書いています。Xcodeでは、Build Documentationでも読めます。
@@ -71,23 +122,36 @@ phone.the().that { _ in Leave(subject: he, object: it) }
 ## 5文型
 
 ```swift
-Sleep(subject: she)                                          // SV    She sleeps.
-Look(subject: she, complement: .happy)                       // SVC   She looks happy.
-Like(subject: she, object: music)                            // SVO   She likes music.
-Give(subject: she, indirectObject: he, directObject: book.a())  // SVOO  She gives him a book.
-Make(subject: she, object: he, complement: .happy)           // SVOC  She makes him happy.
+Sleep(subject: She())                                                 // SV    She sleeps.
+Look(subject: She(), complement: Happy())                             // SVC   She looks happy.
+Like(subject: She(), object: Music())                                 // SVO   She likes music.
+Give(subject: She(), indirectObject: He(), directObject: Book().a())  // SVOO  She gives him a book.
+Make(subject: She(), object: He(), complement: Happy())               // SVOC  She makes him happy.
 ```
 
 同じ英文でも、構造が違えば木が変わります。
 
 ```swift
-Make(subject: she, indirectObject: he, directObject: teacher.a())  // 彼に先生を作る
-Make(subject: she, object: he, complement: teacher.a())            // 彼を先生にする
+Make(subject: She(), indirectObject: He(), directObject: Teacher().a())  // 彼に先生を作る
+Make(subject: She(), object: He(), complement: Teacher().a())            // 彼を先生にする
 // どちらも She makes him a teacher.
 
-See(subject: I, object: man.the()).in(room.the())   // in は see にかかる
-See(subject: I, object: man.the().in(room.the()))   // in は man にかかる
+See(subject: I(), object: Man().the()).in(Room().the())   // in は see にかかる
+See(subject: I(), object: Man().the().in(Room().the()))   // in は man にかかる
 // どちらも I see the man in the room.
+```
+
+## 主語のない節
+
+`subject:` を書かなければ、主語のない節になります。それだけでは文になりませんが、ほかの文の部品になります。学校文法の準動詞です。
+
+```swift
+let gifts = Gift().plural()
+
+Be(subject: Gerund(Buy(object: gifts)), complement: Stressful())      // 動名詞: Buying gifts is stressful.
+Go(subject: She()).purpose(Buy(object: gifts))                        // to 不定詞: She goes to buy gifts.
+Be(subject: FormalIt(), complement: Great(), to: Buy(object: gifts))  // 形式主語: It is great to buy gifts.
+Watch(subject: She(), object: He(), complement: Buy(object: gifts))   // 原形不定詞: She watches him buy gifts.
 ```
 
 ## SwiftUIとの対応
@@ -97,27 +161,34 @@ See(subject: I, object: man.the().in(room.the()))   // in は man にかかる
 | `View` | `Clause`（節）と `NounPhrase`（名詞句） |
 | `init` の引数 | ないと文が壊れるもの。主語、目的語、補語 |
 | modifier | 外しても文が成り立つもの。形容詞、副詞、前置詞句、関係代名詞の節 |
+| `ModifiedContent<Text, …>` | `ModifiedNoun<Phone, Old>`、`ModifiedClause<…, Past<NoTime>>` |
 | `EnvironmentValues` | 時制、否定、疑問、数、格。内側のmodifierが勝つのも同じ |
 | `body` | 自分の部品を `body` で組み立てられる |
 
-外側の `.tense(.past)` は、関係代名詞の節にも届きます。節に自分の `.tense` があれば、そちらが勝ちます。
+外側の `.tense(Past())` は、関係代名詞の節にも届きます。節に自分の `.tense` があれば、そちらが勝ちます。
 
 ## 単語を足す
 
-名詞、形容詞、副詞は値です。動詞は、取れる形の組み合わせが1語ごとに違うので、型です。
+1語が1つの型です。その単語の文法は、準拠する protocol で決まります。
 
 ```swift
-let keyboard = CountableNoun<Thing>("keyboard")
-let engineer = CountableNoun<Person>("engineer")
-let advice = UncountableNoun("advice")
+struct Keyboard: CountableNoun, ThingNoun { static let forms = CountableForms("keyboard") }
+struct Engineer: CountableNoun, PersonNoun { static let forms = CountableForms("engineer") }
+struct Advice: UncountableNoun { static let word = Word("advice") }
+struct Heavy: AttributiveAdjective { static let form = AdjectiveForm("heavy", .size) }
+struct Loudly: MannerAdverb { static let text = "loudly" }
 
-enum DrinkVerb: IntransitiveVerb, TransitiveVerb { static let forms = VerbForms("drink", past: "drank") }
-typealias Drink<S: Saturation> = VerbClause<DrinkVerb, S>
+enum DrinkVerb: IntransitiveVerb, TransitiveVerb {
+  static let forms = VerbForms("drink", past: "drank", pastParticiple: "drunk")
+}
+typealias Drink<P: SentencePattern, S: Saturation> = VerbClause<DrinkVerb, P, S>
 ```
 
-最初から入っている単語は [Vocabulary](Sources/SentenceKit/Vocabulary) に、1語1行でまとめています。
+最初から入っている単語は [Vocabulary](Sources/SentenceKit/Vocabulary) に、品詞ごとにまとめています。
 
-`phone` などはグローバルな定数です。同じ名前の変数を作ると隠れるので、そのときは `SentenceKit.phone` と書きます。
+`Table` など、SwiftUIと同じ名前の型があります。両方を `import` したファイルでは、`SentenceKit.Table()` と書きます。
+
+単語は型なので、実行中に届いた文字列から単語を作ることはできません。
 
 ## アプリで使う
 
@@ -134,7 +205,11 @@ sentence.node(containing: token)?.role       // .determiner
 
 ## まだできないこと
 
-- 未来、進行形、完了形、助動詞、受け身、命令文、比較、接続詞、所有の 's
+- 進行形、受け身、命令文、比較、所有の 's
+- want to や enjoy -ing のように、動詞の目的語になる不定詞と動名詞の区別
+- `She can go tomorrow.` のように、助動詞と一緒に使う時の語
+- `something good` のように、後ろに置く形容詞
+- 従属接続詞（because, when, if）
 - When / Where / Why / How の疑問文、whose、on which の形
 - `picked the phone up` の語順
 - 英文からこのコードを作る、逆方向の変換

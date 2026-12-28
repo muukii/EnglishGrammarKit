@@ -11,7 +11,7 @@ struct Linearizer {
     var tokens: [Int] = []
     /// Where the node belongs among its siblings.
     var position = Int.max
-    /// The noun that a relative pronoun stands for.
+    /// The noun that a relative pronoun stands for, or the real subject that a formal "it" stands for.
     var antecedent: Node?
 
     init(_ role: Role) { self.role = role }
@@ -23,15 +23,24 @@ struct Linearizer {
     var sound: InitialSound = .consonant
     var isIndefiniteArticle = false
     var joinsPrevious = false
+    var hasComma = false
   }
 
   private var pieces: [Piece] = []
 
-  static func render(_ clause: _ResolvedClause) -> Rendering {
+  static func render(_ parts: _ResolvedParts) -> Rendering {
     var linearizer = Linearizer()
     let root = Node(.root)
-    linearizer.speak(clause, as: root, front: nil)
-    return linearizer.finish(root: root, isQuestion: clause.mood != .declarative)
+    linearizer.speak(parts.first, as: root, front: nil)
+    for (conjunction, clause) in parts.others {
+      linearizer.pieces[linearizer.pieces.count - 1].hasComma = true
+      let verb = Node(.coordinateClause)
+      root.children.append(verb)
+      linearizer.speak(conjunction, .conjunction, under: verb)
+      linearizer.speak(clause, as: verb, front: nil)
+    }
+    let last = parts.others.last?.clause ?? parts.first
+    return linearizer.finish(root: root, isQuestion: last.mood != .declarative)
   }
 
   // MARK: - Words
@@ -66,7 +75,13 @@ struct Linearizer {
   // MARK: - Clauses
 
   /// - Parameter front: The relative pronoun at the front of the clause. It is handed to whatever has the gap.
-  private mutating func speak(_ clause: _ResolvedClause, as verb: Node, front: Node?) {
+  private mutating func speak(
+    _ clause: _ResolvedClause,
+    as verb: Node,
+    form: VerbGroup.Form = .finite,
+    front: Node?
+  ) {
+    let arguments = clause.arguments
     var front = front
     if case .question(let word) = clause.mood {
       let node = Node(.object)
@@ -78,44 +93,50 @@ struct Linearizer {
       switch clause.mood {
       case .declarative: false
       case .yesNoQuestion: true
-      case .question: !clause.subject.isGap  // "Who left?" keeps its order.
+      case .question: !arguments.subject.isGap  // "Who left?" keeps its order.
       }
+    let group = VerbGroup(clause, form, isInverted: isInverted)
+    let subjectRole: Role = arguments.subject.isFormalSubject ? .formalSubject : .subject
 
-    if isInverted {
-      speakOperator(of: clause, isInverted: true, as: verb)
-      speak(clause.subject, .subject, under: verb, front: front)
-    } else {
-      speak(clause.subject, .subject, under: verb, front: front)
-      speakOperator(of: clause, isInverted: false, as: verb)
+    if !isInverted { speak(arguments.subject, subjectRole, under: verb, front: front) }
+    switch group.operator {
+    case nil: break
+    case .auxiliary(let word): speak(word, .auxiliary, under: verb)
+    case .contractedHave(let word): speak(word, .auxiliary, under: verb, joinsPrevious: true)
+    case .main(let word): speak(word, as: verb)
     }
+    if let negation = group.joinedNegation {
+      speak(negation, .negation, under: verb, joinsPrevious: true)
+    }
+    if isInverted { speak(arguments.subject, subjectRole, under: verb, front: front) }
 
-    if clause.polarity != .affirmative, !contractsNegation(clause) {
+    if clause.polarity != .affirmative, group.joinedNegation == nil {
       speak("not", .negation, under: verb)
     }
+    if form == .toInfinitive { speak("to", .infinitiveMarker, under: verb) }
 
+    for case .focus(let adverb) in clause.adjuncts { speak(adverb, .focus, under: verb) }
     for case .frequency(let adverb) in clause.adjuncts { speak(adverb, .frequency, under: verb) }
     for case .mannerBeforeVerb(let adverb) in clause.adjuncts { speak(adverb, .manner, under: verb) }
 
-    if !clause.verb.isBe {
-      let needsDo = isInverted || clause.polarity != .affirmative
-      speak(needsDo ? clause.verb.base : clause.finiteVerb, as: verb)
-    }
+    if let have = group.have { speak(have, .auxiliary, under: verb) }
+    if let main = group.main { speak(main, as: verb) }
 
     // "picked up the phone", but "picked it up"
-    let particleFollowsObject = clause.object?.isPronoun ?? false
+    let particleFollowsObject = arguments.object?.isPronoun ?? false
     if let particle = clause.verb.particle, !particleFollowsObject { speak(particle, as: verb) }
-    if let object = clause.indirectObject { speak(object, .indirectObject, under: verb, front: front) }
-    if let object = clause.object { speak(object, .object, under: verb, front: front) }
+    if let object = arguments.indirectObject { speak(object, .indirectObject, under: verb, front: front) }
+    if let object = arguments.object { speak(object, .object, under: verb, front: front) }
     if let particle = clause.verb.particle, particleFollowsObject { speak(particle, as: verb) }
 
-    let complementRole: Role = clause.object == nil ? .complement : .objectComplement
-    switch clause.complement {
+    let complementRole: Role = arguments.object == nil ? .complement : .objectComplement
+    switch arguments.complement {
     case nil: break
     case .adjective(let adjective): speak(adjective.word.text, complementRole, under: verb)
     case .phrase(let phrase): speak(phrase, complementRole, under: verb, front: front)
-    case .place(let phrase): speak(phrase, .place, under: verb, front: front)
+    case .bareInfinitive(let clause): speak(clause, complementRole, .bareInfinitive, under: verb)
     }
-    if let phrase = clause.prepositionalObject {
+    if let phrase = arguments.phrase {
       speak(phrase, .prepositionalPhrase, under: verb, front: front)
     }
 
@@ -128,30 +149,40 @@ struct Linearizer {
       }
     }
     for case .mannerAtEnd(let adverb) in clause.adjuncts { speak(adverb, .manner, under: verb) }
-    if let time = clause.tense.time { speak(time, .time, under: verb) }
+    if let time = clause.tense.time, clause.modal == nil { speak(time, .time, under: verb) }
+
+    let formalSubject = verb.children.first { $0.role == .formalSubject }
+    if let clause = arguments.realSubject {
+      formalSubject?.antecedent = speak(clause, .realSubject, .toInfinitive, under: verb)
+    }
+    for case .purpose(let clause) in clause.adjuncts { speak(clause, .purpose, .toInfinitive, under: verb) }
   }
 
-  /// The word that moves in questions and carries "n't": a form of "be", or "do" where English needs it.
-  private mutating func speakOperator(of clause: _ResolvedClause, isInverted: Bool, as verb: Node) {
-    if clause.verb.isBe {
-      speak(clause.finiteVerb, as: verb)
-    } else if isInverted || clause.polarity != .affirmative {
-      speak(VerbForms.do.finite(clause.tense.base, clause.subject.agreement), .auxiliary, under: verb)
-    }
-    if contractsNegation(clause) {
-      speak("n't", .negation, under: verb, joinsPrevious: true)
-    }
-  }
-
-  private func contractsNegation(_ clause: _ResolvedClause) -> Bool {
-    // There is no contracted "am not".
-    clause.polarity == .negative(.contracted) && clause.finiteVerb != "am"
+  /// Speaks a clause without a subject: an infinitive or a gerund.
+  @discardableResult
+  private mutating func speak(
+    _ clause: _ResolvedClause,
+    _ role: Role,
+    _ form: VerbGroup.Form,
+    under parent: Node
+  ) -> Node {
+    let node = Node(role)
+    parent.children.append(node)
+    speak(clause, as: node, form: form, front: nil)
+    return node
   }
 
   // MARK: - Noun phrases
 
   private mutating func speak(_ phrase: _ResolvedNounPhrase, _ role: Role, under parent: Node, front: Node?) {
-    guard case .word(let word) = phrase.head else {
+    let word: Word
+    switch phrase.head {
+    case .word(let head): word = head
+    case .unspoken: return
+    case .gerund(let clause):
+      speak(clause, role, .gerund, under: parent)
+      return
+    case .gap:
       // The word was already spoken at the front, or isn't spoken at all. Only its place in the tree is left.
       guard let front else { preconditionFailure("A gap outside of a relative clause or a question.") }
       front.role = role
@@ -204,7 +235,7 @@ struct Linearizer {
   ) {
     let preposition = Node(role)
     parent.children.append(preposition)
-    speak(phrase.preposition.rawValue, as: preposition)
+    speak(phrase.preposition, as: preposition)
     speak(phrase.object, .prepositionObject, under: preposition, front: front)
   }
 
@@ -237,6 +268,7 @@ struct Linearizer {
       tokens.append(
         Token(id: index, text: piece.text, range: start..<text.count, nodeID: ids[ObjectIdentifier(piece.node)]!)
       )
+      if piece.hasComma { text += "," }
     }
     text += isQuestion ? "?" : "."
 

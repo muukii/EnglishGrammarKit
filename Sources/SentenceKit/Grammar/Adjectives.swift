@@ -1,13 +1,14 @@
-/// 形容詞や前置詞句、関係代名詞の節で説明できる形。代名詞と人の名前にはできません。
+/// 前置詞句や関係代名詞の節で、後ろから説明できる形。人称代名詞と人の名前にはできません。
 ///
-/// - 正: `the old phone` / `the phone on the table`
-/// - 誤: `old she` / `Mu that left`
+/// - 正: `the phone on the table` / `someone that she likes`
+/// - 誤: `Mu that left`
 public protocol DescribableForm: NounForm {}
 
 extension NeedsDeterminer: DescribableForm {}
 extension BarePlural: DescribableForm {}
 extension Uncountable: DescribableForm {}
 extension Determined: DescribableForm {}
+extension Indefinite: DescribableForm {}
 
 @available(*, unavailable, message: "代名詞に形容詞や関係代名詞の節は付きません")
 extension Pronominal: DescribableForm {}
@@ -15,35 +16,77 @@ extension Pronominal: DescribableForm {}
 @available(*, unavailable, message: "人の名前に形容詞や関係代名詞の節は付けません")
 extension ProperName: DescribableForm {}
 
-/// 形容詞を置ける場所。
-///
-/// 名詞の前に置くのを限定用法、補語にするのを叙述用法と呼びます。
-public protocol AdjectivePosition: Sendable {}
+@available(*, unavailable, message: "動名詞に形容詞や関係代名詞の節は付きません。様子は副詞で説明します")
+extension GerundForm: DescribableForm {}
 
-/// 限定用法でも叙述用法でも使える形容詞。ほとんどの形容詞がこれです。
+/// 名詞の前に形容詞を置ける形。
 ///
-/// - 正: `a busy man` / `He is busy.`
-public enum AnyPosition: AdjectivePosition {}
+/// - 正: `the old phone`
+/// - 誤: `old she` / `old someone`
+public protocol TakesAdjective: NounForm {}
 
-/// 叙述用法だけの形容詞: asleep, awake, afraid
+extension NeedsDeterminer: TakesAdjective {}
+extension BarePlural: TakesAdjective {}
+extension Uncountable: TakesAdjective {}
+extension Determined: TakesAdjective {}
+
+@available(*, unavailable, message: "代名詞に形容詞や関係代名詞の節は付きません")
+extension Pronominal: TakesAdjective {}
+
+@available(*, unavailable, message: "人の名前に形容詞や関係代名詞の節は付けません")
+extension ProperName: TakesAdjective {}
+
+@available(*, unavailable, message: "someone / something の前に形容詞は置けません。後ろに置きます: something good")
+extension Indefinite: TakesAdjective {}
+
+@available(*, unavailable, message: "動名詞に形容詞や関係代名詞の節は付きません。様子は副詞で説明します")
+extension GerundForm: TakesAdjective {}
+
+// MARK: - 形容詞
+
+/// 形容詞。補語になれます。名詞の前にも置けるものは ``AttributiveAdjective`` です。
 ///
-/// - 正: `The child is asleep.`
-/// - 誤: `the asleep child`
-public enum PredicateOnly: AdjectivePosition {}
-
-/// 形容詞。`Position` で、置ける場所が決まります。
+/// 単語は1語が1つの型です。
 ///
 /// ```swift
-/// extension Adjective<AnyPosition> { static var heavy: Self { Self("heavy", .size) } }
-/// extension Adjective<PredicateOnly> { static var alone: Self { Self("alone", .opinion) } }
+/// struct Heavy: AttributiveAdjective { static let form = AdjectiveForm("heavy", .size) }
+/// struct Alone: Adjective { static let form = AdjectiveForm("alone", .opinion) }
 /// ```
-public struct Adjective<Position: AdjectivePosition>: Sendable, Hashable {
-  let lexeme: AdjectiveLexeme
+///
+/// - 正: `He is busy.` / `The child is asleep.`
+/// - 誤: `He is busily.`
+public protocol Adjective: Complement {
+  static var form: AdjectiveForm { get }
+}
 
-  public init(_ text: String, _ category: AdjectiveCategory, sound: InitialSound? = nil) {
-    lexeme = AdjectiveLexeme(word: Word(text, sound: sound), category: category)
+extension Adjective {
+  public func _resolveComplement(in environment: _GrammarEnvironment) -> _ResolvedComplement {
+    .adjective(Self.form)
   }
 }
+
+/// 名詞の前にも置ける形容詞（限定用法）。ほとんどの形容詞がこれです。
+///
+/// 補語にだけ使う（叙述用法だけの）asleep / awake / afraid は、準拠していません。
+///
+/// - 正: `a busy man` / `He is busy.`
+/// - 誤: `the asleep child`
+public protocol AttributiveAdjective: Adjective, NounModifier {}
+
+extension AttributiveAdjective {
+  public func _attach(to phrase: inout _ResolvedNounPhrase, in environment: _GrammarEnvironment) {
+    phrase.adjectives.append(Self.form)
+  }
+}
+
+/// 「〜することは…だ」と、行為の評価に使える形容詞: good, great, stressful
+///
+/// 形式主語の it と一緒に使えます。人の気持ちや状態を表す形容詞は使えません。
+/// 日本語の「〜できてうれしい」につられて間違えやすい所です。
+///
+/// - 正: `It is great to see you.` / `I am happy to see you.`
+/// - 誤: `It is happy to see you.`
+public protocol DescribesAction: Adjective {}
 
 /// 形容詞の種類。いくつも並べるときの順番です。
 ///
@@ -62,29 +105,20 @@ public enum AdjectiveCategory: Int, Sendable, Hashable {
   case color
 }
 
-struct AdjectiveLexeme: Sendable, Hashable {
-  let word: Word
-  let category: AdjectiveCategory
-}
-
-extension NounPhrase where Form: DescribableForm {
+extension NounPhrase where Form: TakesAdjective {
   /// 名詞の前に形容詞を置きます（限定用法）。
-  public func adjective(_ adjective: Adjective<AnyPosition>) -> some NounPhrase<Form, Number, Referent> {
-    attaching(Form.self) { phrase, _ in phrase.adjectives.append(adjective.lexeme) }
-  }
+  public func adjective<A: AttributiveAdjective>(_ adjective: A) -> ModifiedNoun<Self, A> { modified(adjective) }
 
-  @available(*, unavailable, message: "asleep / awake / afraid は名詞の前に置けません。be などの補語にします")
-  public func adjective(_ adjective: Adjective<PredicateOnly>) -> some NounPhrase<Form, Number, Referent> { self }
-
-  public func good() -> some NounPhrase<Form, Number, Referent> { adjective(.good) }
-  public func beautiful() -> some NounPhrase<Form, Number, Referent> { adjective(.beautiful) }
-  public func interesting() -> some NounPhrase<Form, Number, Referent> { adjective(.interesting) }
-  public func big() -> some NounPhrase<Form, Number, Referent> { adjective(.big) }
-  public func small() -> some NounPhrase<Form, Number, Referent> { adjective(.small) }
-  public func old() -> some NounPhrase<Form, Number, Referent> { adjective(.old) }
-  public func new() -> some NounPhrase<Form, Number, Referent> { adjective(.new) }
-  public func young() -> some NounPhrase<Form, Number, Referent> { adjective(.young) }
-  public func red() -> some NounPhrase<Form, Number, Referent> { adjective(.red) }
-  public func blue() -> some NounPhrase<Form, Number, Referent> { adjective(.blue) }
-  public func black() -> some NounPhrase<Form, Number, Referent> { adjective(.black) }
+  public func good() -> ModifiedNoun<Self, Good> { modified(Good()) }
+  public func great() -> ModifiedNoun<Self, Great> { modified(Great()) }
+  public func beautiful() -> ModifiedNoun<Self, Beautiful> { modified(Beautiful()) }
+  public func interesting() -> ModifiedNoun<Self, Interesting> { modified(Interesting()) }
+  public func big() -> ModifiedNoun<Self, Big> { modified(Big()) }
+  public func small() -> ModifiedNoun<Self, Small> { modified(Small()) }
+  public func old() -> ModifiedNoun<Self, Old> { modified(Old()) }
+  public func new() -> ModifiedNoun<Self, New> { modified(New()) }
+  public func young() -> ModifiedNoun<Self, Young> { modified(Young()) }
+  public func red() -> ModifiedNoun<Self, Red> { modified(Red()) }
+  public func blue() -> ModifiedNoun<Self, Blue> { modified(Blue()) }
+  public func black() -> ModifiedNoun<Self, Black> { modified(Black()) }
 }

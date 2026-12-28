@@ -17,6 +17,8 @@
 /// | ``Determined`` | the phone | ○ | × | × | ○ |
 /// | ``Pronominal`` | she | ○ | × | × | × |
 /// | ``ProperName`` | Mu | ○ | × | × | × |
+/// | ``Indefinite`` | someone | ○ | × | × | × |
+/// | ``GerundForm`` | buying gifts | ○ | × | × | × |
 public protocol NounForm: Sendable {}
 
 /// 可算名詞の単数で、限定詞がまだない形: phone
@@ -55,6 +57,20 @@ public enum Pronominal: NounForm {}
 /// - 誤: `My Mu left.`
 public enum ProperName: NounForm {}
 
+/// 不定代名詞の形: someone, something
+///
+/// 関係代名詞の節や前置詞句は付きます。
+///
+/// - 正: `someone that she likes`
+/// - 誤: `the someone` / `old someone`
+public enum Indefinite: NounForm {}
+
+/// 動名詞の形: buying gifts
+///
+/// - 正: `Buying gifts is stressful.`
+/// - 誤: `The buying gifts is stressful.`
+public enum GerundForm: NounForm {}
+
 // MARK: - 主語や目的語になれるか
 
 /// 主語・目的語・補語になれる形。
@@ -70,6 +86,8 @@ extension Uncountable: ArgumentForm {}
 extension Determined: ArgumentForm {}
 extension Pronominal: ArgumentForm {}
 extension ProperName: ArgumentForm {}
+extension Indefinite: ArgumentForm {}
+extension GerundForm: ArgumentForm {}
 
 @available(*, unavailable, message: "可算名詞の単数には a / the / my などが必要です")
 extension NeedsDeterminer: ArgumentForm {}
@@ -87,6 +105,8 @@ extension BarePlural: DirectObjectForm {}
 extension Uncountable: DirectObjectForm {}
 extension Determined: DirectObjectForm {}
 extension ProperName: DirectObjectForm {}
+extension Indefinite: DirectObjectForm {}
+extension GerundForm: DirectObjectForm {}
 
 @available(*, unavailable, message: "可算名詞の単数には a / the / my などが必要です")
 extension NeedsDeterminer: DirectObjectForm {}
