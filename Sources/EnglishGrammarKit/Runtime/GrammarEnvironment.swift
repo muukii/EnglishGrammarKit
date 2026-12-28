@@ -1,6 +1,5 @@
 /// Values that flow down the structure while it is being resolved, like SwiftUI's `EnvironmentValues`.
 ///
-/// As in SwiftUI, the modifier closest to the content wins.
 public struct _GrammarEnvironment: Sendable {
 
   var tense = _Tense.present
@@ -9,7 +8,7 @@ public struct _GrammarEnvironment: Sendable {
   /// Not `nil` in the perfect: "have bought".
   var perfect: _HaveStyle?
   var polarity: _Polarity = .affirmative
-  var mood: Mood = .declarative
+  var mood: _Mood = .declarative
 
   var isPlural = false
   var grammaticalCase: _GrammaticalCase = .subjective
@@ -28,7 +27,7 @@ public struct _GrammarEnvironment: Sendable {
   }
 
   /// The environment for a question. What is asked for counts as one: "who is", "what is".
-  func question(_ mood: Mood) -> Self {
+  func question(_ mood: _Mood) -> Self {
     var copy = self
     copy.mood = mood
     copy.antecedent = .thirdSingular
@@ -63,7 +62,7 @@ public enum _Polarity: Sendable, Hashable {
   case negative(_NegationStyle)
 }
 
-enum Mood: Sendable, Hashable {
+public enum _Mood: Sendable, Hashable {
   case declarative
   case yesNoQuestion
   case question(word: String)

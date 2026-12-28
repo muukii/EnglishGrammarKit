@@ -18,6 +18,7 @@
 /// | ``Pronominal`` | she | ○ | × | × | × |
 /// | ``ProperName`` | Emma | ○ | × | × | × |
 /// | ``Indefinite`` | someone | ○ | × | × | × |
+/// | ``Described`` | the phone that he left | ○ | × | × | × |
 public protocol NounForm: Sendable {}
 
 /// 可算名詞の単数で、限定詞がまだない形: phone
@@ -64,6 +65,13 @@ public enum ProperName: NounForm {}
 /// - 誤: `the someone` / `old someone`
 public enum Indefinite: NounForm {}
 
+/// 関係代名詞の節か to 不定詞で説明した形: the phone that he left, a book to read
+///
+/// 説明されている名詞句は、もう出来上がっています。限定詞も形容詞も、節より先に付けます。
+///
+/// - 正: `the old phone that he left`
+public enum Described: NounForm {}
+
 // MARK: - 直接目的語になれるか
 
 /// 第4文型の直接目的語になれる形。
@@ -80,6 +88,7 @@ extension Uncountable: DirectObjectForm {}
 extension Determined: DirectObjectForm {}
 extension ProperName: DirectObjectForm {}
 extension Indefinite: DirectObjectForm {}
+extension Described: DirectObjectForm {}
 
 @available(*, unavailable, message: "直接目的語が代名詞のときは、give it to him の形にします")
 extension Pronominal: DirectObjectForm {}
@@ -104,16 +113,26 @@ public enum Plural: GrammaticalNumber {}
 // MARK: - 人か物か
 
 /// 名詞が指すのが人か物か。関係代名詞の who と which を分けます。
-public protocol ReferentKind: Sendable {}
+public protocol ReferentKind: Sendable {
+  /// What a singular complement of this kind asks of its subject, and what a plural one asks.
+  associatedtype _One: Sendable
+  associatedtype _Many: Sendable
+}
 
 /// 人。関係代名詞は who か that です。
 ///
 /// - 正: `the man who left`
 /// - 誤: `the man which left`
-public enum Person: ReferentKind {}
+public enum Person: ReferentKind {
+  public typealias _One = _OnePerson
+  public typealias _Many = _ManyPeople
+}
 
 /// 物や動物、場所など、人以外。関係代名詞は which か that です。
 ///
 /// - 正: `the phone which he left`
 /// - 誤: `the phone who he left`
-public enum Thing: ReferentKind {}
+public enum Thing: ReferentKind {
+  public typealias _One = _AnySubject
+  public typealias _Many = _AnySubject
+}

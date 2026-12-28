@@ -13,10 +13,13 @@ public protocol Determiner: Word {
 /// 限定詞が付いて、名詞句になったもの: **the** phone
 ///
 /// phone は語、the phone は句です。限定詞が、語を句に変えます。
+///
+/// 形容詞や前置詞句は、いつ付けても限定詞の内側に入ります: the [old phone]
 public struct DeterminedNoun<Content: NounHeaded, D: Determiner>: _PrimitiveNounPhrase {
   public typealias Form = Determined
   public typealias Number = Content.Number
   public typealias Referent = Content.Referent
+  public typealias _SubjectDemand = Content._SubjectDemand
 
   let content: Content
 
@@ -30,6 +33,7 @@ public struct DeterminedNoun<Content: NounHeaded, D: Determiner>: _PrimitiveNoun
 /// 複数形: phone**s**
 ///
 /// 複数形は、限定詞がなくても名詞句です。the や my を付けることもできます。
+/// 語の形なので、いつ付けても名詞のすぐ外側に入ります: the [old [phone-s]]
 public struct PluralNoun<Content: NounHeaded>: _PrimitiveNounPhrase {
   public typealias Form = BarePlural
   public typealias Number = Plural
@@ -44,6 +48,13 @@ public struct PluralNoun<Content: NounHeaded>: _PrimitiveNounPhrase {
   }
 }
 
+extension DeterminedNoun {
+  /// Puts a modifier inside the determiner.
+  func inserting<M: Adjectival>(_ modifier: M) -> DeterminedNoun<ModifiedNoun<Content, M>, D> {
+    DeterminedNoun<ModifiedNoun<Content, M>, D>(content: content.modified(modifier))
+  }
+}
+
 // MARK: - 形ごとの制限
 
 /// 限定詞を付けられる形。1つの名詞に付くのは1つだけです。
@@ -51,6 +62,9 @@ public struct PluralNoun<Content: NounHeaded>: _PrimitiveNounPhrase {
 /// - 正: `the phone` / `my phone`
 /// - 誤: `the my phone` / `the she` / `the Emma`
 public protocol UndeterminedForm: NounForm {}
+
+@available(*, unavailable, message: "限定詞は、that の節や to 不定詞より先に付けます: Phone().the().that { … }")
+extension Described: UndeterminedForm {}
 
 extension NeedsDeterminer: UndeterminedForm {}
 extension BarePlural: UndeterminedForm {}
@@ -74,6 +88,9 @@ extension Indefinite: UndeterminedForm {}
 /// - 誤: `a phones` / `a water` / `every phones`
 public protocol SingularCountForm: NounForm {}
 
+@available(*, unavailable, message: "限定詞は、that の節や to 不定詞より先に付けます: Phone().the().that { … }")
+extension Described: SingularCountForm {}
+
 extension NeedsDeterminer: SingularCountForm {}
 
 @available(*, unavailable, message: "a / every は単数に付きます。複数形には付きません")
@@ -91,6 +108,9 @@ extension Determined: SingularCountForm {}
 /// - 誤: `many phone` / `many water`
 public protocol PluralCountForm: NounForm {}
 
+@available(*, unavailable, message: "限定詞は、that の節や to 不定詞より先に付けます: Phone().the().that { … }")
+extension Described: PluralCountForm {}
+
 extension BarePlural: PluralCountForm {}
 
 @available(*, unavailable, message: "many の後ろは複数形です。先に .plural() を付けます")
@@ -107,6 +127,9 @@ extension Uncountable: PluralCountForm {}
 /// - 誤: `much phones`
 public protocol MassForm: NounForm {}
 
+@available(*, unavailable, message: "限定詞は、that の節や to 不定詞より先に付けます: Phone().the().that { … }")
+extension Described: MassForm {}
+
 extension Uncountable: MassForm {}
 
 @available(*, unavailable, message: "可算名詞には much ではなく many を使います")
@@ -120,6 +143,9 @@ extension BarePlural: MassForm {}
 /// - 正: `Phone().plural().the()` → the phones
 /// - 誤: `Water().plural()`
 public protocol PluralizableForm: NounForm {}
+
+@available(*, unavailable, message: "複数形にするのは、that の節や to 不定詞より先です: Phone().plural().that { … }")
+extension Described: PluralizableForm {}
 
 extension NeedsDeterminer: PluralizableForm {}
 
@@ -158,6 +184,11 @@ extension NounHeaded {
 extension NounHeaded where Form: PluralizableForm {
   /// 複数形にします: phones, children
   public func plural() -> PluralNoun<Self> { PluralNoun(content: self) }
+}
+
+extension _BareSingular {
+  /// 複数形にします。形容詞のあとで付けても、名詞のすぐ外側に入ります。
+  public func plural() -> _Plural { _plural() }
 }
 
 extension NounHeaded where Form: SingularCountForm {

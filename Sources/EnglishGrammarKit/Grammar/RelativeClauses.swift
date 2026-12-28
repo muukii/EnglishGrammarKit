@@ -23,8 +23,7 @@ extension Person: TakesWhich {}
 public protocol AllowsOmittedPronoun: Incomplete {}
 extension MissingObject: AllowsOmittedPronoun {}
 extension MissingComplement: AllowsOmittedPronoun {}
-extension MissingPrepositionObject: AllowsOmittedPronoun where Base: HasSubject {}
-extension Finite: AllowsOmittedPronoun where Base: AllowsOmittedPronoun {}
+extension MissingPrepositionObject: AllowsOmittedPronoun where Base == Complete {}
 @available(*, unavailable, message: "主格の関係代名詞は省略できません: the man who left")
 extension MissingSubject: AllowsOmittedPronoun {}
 
@@ -51,15 +50,24 @@ public enum OmittedPronoun: RelativePronoun {
 ///
 /// - 正: `the phone that he left`
 /// - 誤: `the phone that he left it`
-public struct RelativeClause<Pronoun: RelativePronoun, Content: Clause>: _PrimitiveVerbHeaded, Clause, Adjectival {
-  public typealias Aspect = Content.Aspect
-  public typealias Polarity = Content.Polarity
+public struct RelativeClause<Pronoun: RelativePronoun, Content: Clause>: Clause, Adjectival {
   public typealias Head = Content.Head
   public typealias Saturation = Subordinate
+  public typealias Finiteness = Content.Finiteness
+  public typealias Polarity = Content.Polarity
+  public typealias Aspect = Content.Aspect
+  public typealias Subject = Content.Subject
+  public typealias Predicate = Content.Predicate
 
   let content: Content
 
-  public func _resolve(in environment: _GrammarEnvironment) -> _ResolvedClause { content._resolve(in: environment) }
+  public var body: Self { self }
+
+  public var _structure: SubjectPredicate<Finiteness, Subject, Predicate, Polarity, Aspect, Subordinate> {
+    let structure = content._structure
+    return SubjectPredicate(
+      finiteness: structure.finiteness, subject: structure.subject, predicate: structure.predicate)
+  }
 
   public func _attach(to phrase: inout _ResolvedNounPhrase, in environment: _GrammarEnvironment) {
     let inner = environment.relativeClause(antecedent: phrase.agreement)
@@ -74,32 +82,32 @@ extension NounPhrase where Form: DescribableForm {
 
   /// that で説明します。人にも物にも使えます。
   ///
-  /// - 正: `Phone().the().that { Leave(subject: He(), object: $0) }` → the phone that he left
-  /// - 誤: `Phone().the().that { _ in Leave(subject: He(), object: It()) }` → the phone that he left it
-  public func that<C: Clause>(_ clause: (Gap<Self>) -> C) -> ModifiedNoun<Self, RelativeClause<RelativeThat, C>>
+  /// - 正: `Phone().the().that { He().predicate(Leave(object: $0)) }` → the phone that he left
+  /// - 誤: `Phone().the().that { _ in He().predicate(Leave(object: It())) }` → the phone that he left it
+  public func that<C: Clause>(_ clause: (Gap<Self>) -> C) -> DescribedNoun<Self, RelativeClause<RelativeThat, C>>
   where C.Saturation: Incomplete, C.Saturation.Missing == Self {
-    modified(RelativeClause(content: clause(Gap())))
+    described(RelativeClause(content: clause(Gap())))
   }
 
   /// 関係代名詞を省略します: the phone he left
   public func that<C: Clause>(
     _: OmittedPronoun,
     _ clause: (Gap<Self>) -> C
-  ) -> ModifiedNoun<Self, RelativeClause<OmittedPronoun, C>>
+  ) -> DescribedNoun<Self, RelativeClause<OmittedPronoun, C>>
   where C.Saturation: AllowsOmittedPronoun, C.Saturation.Missing == Self {
-    modified(RelativeClause(content: clause(Gap())))
+    described(RelativeClause(content: clause(Gap())))
   }
 
   /// who で説明します: the man who left
-  public func who<C: Clause>(_ clause: (Gap<Self>) -> C) -> ModifiedNoun<Self, RelativeClause<RelativeWho, C>>
+  public func who<C: Clause>(_ clause: (Gap<Self>) -> C) -> DescribedNoun<Self, RelativeClause<RelativeWho, C>>
   where Referent: TakesWho, C.Saturation: Incomplete, C.Saturation.Missing == Self {
-    modified(RelativeClause(content: clause(Gap())))
+    described(RelativeClause(content: clause(Gap())))
   }
 
   /// which で説明します: the phone which he left
-  public func which<C: Clause>(_ clause: (Gap<Self>) -> C) -> ModifiedNoun<Self, RelativeClause<RelativeWhich, C>>
+  public func which<C: Clause>(_ clause: (Gap<Self>) -> C) -> DescribedNoun<Self, RelativeClause<RelativeWhich, C>>
   where Referent: TakesWhich, C.Saturation: Incomplete, C.Saturation.Missing == Self {
-    modified(RelativeClause(content: clause(Gap())))
+    described(RelativeClause(content: clause(Gap())))
   }
 }
 

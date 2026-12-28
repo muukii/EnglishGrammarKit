@@ -1,5 +1,42 @@
 // 時制。副詞のように足すものではなく、動詞の形の性質です。
 
+/// 時制か助動詞の場所に入っているもの。1つの節に1つだけです。
+///
+/// 1つの節で時制を持てるのは、動詞のまとまりの先頭の1語だけです。だから、時制か助動詞のどちらかを、1回だけ付けられます。
+///
+/// | 型 | 例 |
+/// |---|---|
+/// | ``UnstatedTense`` | まだ書いていない |
+/// | ``Present`` / ``Past`` | She goes. / She went. |
+/// | ``Modal`` | She can go. |
+/// | ``Question`` | Did she go? |
+/// | ``Nonfinite`` | to go / going |
+///
+/// - 正: `She went.` / `She can go.`
+/// - 誤: `She can went.` / `She will can go.`
+public protocol Finiteness: Sendable {
+  func _decide(_ environment: inout _GrammarEnvironment)
+  func _finish(_ clause: inout _ResolvedClause, in environment: _GrammarEnvironment)
+}
+
+extension Finiteness {
+  public func _decide(_ environment: inout _GrammarEnvironment) {}
+  public func _finish(_ clause: inout _ResolvedClause, in environment: _GrammarEnvironment) {}
+}
+
+/// 時制も助動詞も、まだ書いていないこと。
+///
+/// 文なら現在形になります。関係代名詞の節や不定詞の中では、外側の文の時制が届きます。
+public struct UnstatedTense: Finiteness {}
+
+/// 時制を持たないこと。to 不定詞や動名詞になる、動詞句です: to go, going
+///
+/// - 誤: `to went`
+public struct Nonfinite: Finiteness {}
+
+/// もう決まっている時制か助動詞。2つめは付けられません。
+public protocol DecidedFiniteness: Finiteness {}
+
 /// 時制。``Present`` か ``Past`` です。動詞の形を変えます。
 ///
 /// 時制は、文に足す部品ではなく、動詞の性質です。だから ``Constituent`` でも ``Adverbial`` でもありません。
@@ -9,10 +46,18 @@
 ///
 /// - 正: `.tense(Past(Yesterday()))` → She went yesterday.
 /// - 誤: `.tense(Present(Yesterday()))` → She goes yesterday.
-public protocol Tense: Sendable {
+public protocol Tense: DecidedFiniteness {
   associatedtype Time: TimeExpression
   var _time: Time { get }
   static var _tense: _Tense { get }
+}
+
+extension Tense {
+  public func _decide(_ environment: inout _GrammarEnvironment) { environment.tense = Self._tense }
+
+  public func _finish(_ clause: inout _ResolvedClause, in environment: _GrammarEnvironment) {
+    _time._attach(to: &clause, in: environment)
+  }
 }
 
 /// 現在形。主語が三人称単数なら、動詞に s が付きます。何も付けない節も現在形です。
@@ -37,64 +82,45 @@ public struct Past<Time: PastTime>: Tense {
   public init() where Time == NoTime { _time = NoTime() }
 }
 
-/// 時制が決まった形: She **left**.
-///
-/// ```swift
-/// Leave(subject: She()).tense(Past())
-/// // TensedVerb<VerbFrame<LeaveVerb, SV<She>, Complete>, Past<NoTime>>
-/// ```
-public struct TensedVerb<Content: VerbHeaded, T: Tense>: _PrimitiveVerbHeaded {
-  public typealias Aspect = Content.Aspect
-  public typealias Polarity = Content.Polarity
-  public typealias Head = Content.Head
-  public typealias Saturation = Finite<Content.Saturation>
-
-  let content: Content
-  let tense: T
-
-  public func _resolve(in environment: _GrammarEnvironment) -> _ResolvedClause {
-    var environment = environment
-    environment.tense = T._tense
-    var clause = content._resolve(in: environment)
-    tense._time._attach(to: &clause, in: environment)
-    return clause
+extension VerbHeaded where Finiteness == UnstatedTense {
+  /// 時制を決めます。
+  ///
+  /// 時制は節全体にかかります。どこで付けても、型では先頭に入ります。
+  /// SwiftUIのEnvironmentのように、中にある関係代名詞の節にも届きます。
+  /// 節に自分の `tense` があれば、そちらが勝ちます。
+  ///
+  /// ```swift
+  /// She().predicate(Leave()).tense(Past())
+  /// // SubjectPredicate<Past<NoTime>, She, …>
+  /// ```
+  public func tense<T: Tense>(
+    _ tense: T
+  ) -> SubjectPredicate<T, Subject, Predicate, Polarity, Aspect, Saturation> {
+    let structure = _structure
+    return SubjectPredicate(finiteness: tense, subject: structure.subject, predicate: structure.predicate)
   }
 }
 
-extension TensedVerb: Clause where Content.Saturation: HasSubject {}
-extension TensedVerb: Sentence where Content.Saturation: Independent {}
+extension VerbHeaded {
+  /// 疑問文にしたあとで、時制を決めます。
+  public func tense<T: Tense, Kind: QuestionKind>(
+    _ tense: T
+  ) -> SubjectPredicate<Question<Kind, T>, Subject, Predicate, Polarity, Aspect, Saturation>
+  where Finiteness == Question<Kind, UnstatedTense> {
+    let structure = _structure
+    return SubjectPredicate(
+      finiteness: Question(base: tense), subject: structure.subject, predicate: structure.predicate)
+  }
+}
 
-@available(*, unavailable, message: "to 不定詞、動名詞、原形不定詞に時制は付きません。時制は外側の文に付けます")
-extension TensedVerb: VerbPhrase, Phrase where Content.Saturation: Nonfinite {}
+extension VerbHeaded where Finiteness: DecidedFiniteness {
+  @available(*, unavailable, message: "時制か助動詞が、もう決まっています。助動詞の後ろは原形です。時制は1つの節に1回だけ付けます")
+  public func tense<T: Tense>(_ tense: T) -> Self { self }
+}
 
-/// 時制を決められる状態。主語があって、時制も助動詞もまだない節です。
-///
-/// - 正: `She went home.`
-/// - 誤: `She can went home.` / `to went home`
-public protocol TakesTense: Saturation {}
-
-extension Complete: TakesTense {}
-extension Question: TakesTense where Base: TakesTense {}
-extension MissingSubject: TakesTense {}
-extension MissingObject: TakesTense {}
-extension MissingComplement: TakesTense {}
-extension MissingPrepositionObject: TakesTense where Base: TakesTense {}
-
-@available(*, unavailable, message: "時制か助動詞が、もう決まっています。助動詞の後ろは原形です。時制は1つの節に1回だけ付けます")
-extension Finite: TakesTense {}
-
-@available(*, unavailable, message: "to 不定詞、動名詞、原形不定詞に時制は付きません。時制は外側の文に付けます")
-extension Subjectless: TakesTense {}
-
-@available(*, unavailable, message: "to 不定詞、動名詞、原形不定詞に時制は付きません。時制は外側の文に付けます")
-extension SubjectlessPerfect: TakesTense {}
-
-extension VerbHeaded where Saturation: TakesTense {
-  /// 時制を決めます。
-  ///
-  /// SwiftUIのEnvironmentのように、中にある関係代名詞の節にも届きます。
-  /// 節に自分の `tense` があれば、そちらが勝ちます。
-  public func tense<T: Tense>(_ tense: T) -> TensedVerb<Self, T> { TensedVerb(content: self, tense: tense) }
+extension VerbHeaded where Finiteness == Nonfinite {
+  @available(*, unavailable, message: "to 不定詞、動名詞、原形不定詞に時制は付きません。時制は、主語のある節に付けます")
+  public func tense<T: Tense>(_ tense: T) -> Self { self }
 }
 
 // MARK: - 時を表す語句

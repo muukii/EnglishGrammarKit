@@ -4,7 +4,7 @@
 
 ## Overview
 
-動詞には、名前が2つあります。`BuyVerb` は動詞そのもので、どの文型を取れるかを表します。`Buy` は文を書くときに使う名前で、`Buy(subject: She(), object: Gift().a())` のように書きます。前置詞の `OnPreposition` と `On` も同じ関係です。
+動詞には、名前が2つあります。`BuyVerb` は動詞の型で、どの文型を取れるかを表します。`Buy` は文を書くときに使う名前で、`She().predicate(Buy(object: Gift().a()))` のように書きます。前置詞の `OnPreposition` と `On` も同じ関係です。
 
 ここにない単語は、自分で足せます。書き方は <doc:Words> にあります。
 

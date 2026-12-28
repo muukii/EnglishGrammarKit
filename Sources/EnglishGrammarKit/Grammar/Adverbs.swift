@@ -96,31 +96,56 @@ public enum SentenceEnd: Sendable { case end }
 
 extension VerbHeaded {
   /// 様子を表す副詞を、動詞の前に置きます。
+  public func manner<A: MannerAdverb>(_ adverb: A) -> Modified<A> { modified(adverb) }
+
+  public func manner<A: MannerAdverb>(_ adverb: A, at _: BeforeVerb) -> Modified<A> {
+    modified(adverb)
+  }
+
+  /// 様子を表す副詞を、文の終わりに置きます。
+  public func manner<A: MannerAdverb>(_ adverb: A, at _: SentenceEnd) -> Modified<AtEnd<A>> {
+    modified(AtEnd())
+  }
+
+  /// hard や well を付けます。動詞と目的語の後ろに入ります。
+  public func manner<A: FinalMannerAdverb>(_ adverb: A) -> Modified<A> { modified(adverb) }
+
+  /// 頻度を表す副詞を付けます。
+  public func frequency<A: FrequencyAdverb>(_ adverb: A) -> Modified<A> { modified(adverb) }
+
+  /// 焦点を当てる副詞を付けます: also
+  public func focus<A: FocusAdverb>(_ adverb: A) -> Modified<A> { modified(adverb) }
+
+  /// 場所を表す副詞を付けます。
+  public func place<A: PlaceAdverb>(_ adverb: A) -> Modified<A> { modified(adverb) }
+}
+
+extension VerbHeaded where Head: TakesDirectionAdverb {
+  /// 行き先を表す副詞を付けます: went home
+  public func place<A: DirectionAdverb>(_ adverb: A) -> Modified<A> { modified(adverb) }
+}
+
+// The same on a verb phrase, where the type can stay short.
+extension _VerbPhraseCore {
   public func manner<A: MannerAdverb>(_ adverb: A) -> ModifiedVerb<Self, A> { modified(adverb) }
 
   public func manner<A: MannerAdverb>(_ adverb: A, at _: BeforeVerb) -> ModifiedVerb<Self, A> {
     modified(adverb)
   }
 
-  /// 様子を表す副詞を、文の終わりに置きます。
   public func manner<A: MannerAdverb>(_ adverb: A, at _: SentenceEnd) -> ModifiedVerb<Self, AtEnd<A>> {
     modified(AtEnd())
   }
 
-  /// hard や well を付けます。動詞と目的語の後ろに入ります。
   public func manner<A: FinalMannerAdverb>(_ adverb: A) -> ModifiedVerb<Self, A> { modified(adverb) }
 
-  /// 頻度を表す副詞を付けます。
   public func frequency<A: FrequencyAdverb>(_ adverb: A) -> ModifiedVerb<Self, A> { modified(adverb) }
 
-  /// 焦点を当てる副詞を付けます: also
   public func focus<A: FocusAdverb>(_ adverb: A) -> ModifiedVerb<Self, A> { modified(adverb) }
 
-  /// 場所を表す副詞を付けます。
   public func place<A: PlaceAdverb>(_ adverb: A) -> ModifiedVerb<Self, A> { modified(adverb) }
 }
 
-extension VerbHeaded where Head: TakesDirectionAdverb {
-  /// 行き先を表す副詞を付けます: went home
+extension _VerbPhraseCore where Head: TakesDirectionAdverb {
   public func place<A: DirectionAdverb>(_ adverb: A) -> ModifiedVerb<Self, A> { modified(adverb) }
 }

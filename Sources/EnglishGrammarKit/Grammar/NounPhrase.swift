@@ -18,17 +18,25 @@
 /// ```swift
 /// Phone()                 // Phone
 /// Phone().the()           // DeterminedNoun<Phone, The>
-/// Phone().the().old()     // ModifiedNoun<DeterminedNoun<Phone, The>, Old>
+/// Phone().the().old()     // DeterminedNoun<ModifiedNoun<Phone, Old>, The>
+/// Phone().old().the()     // DeterminedNoun<ModifiedNoun<Phone, Old>, The>
 /// Phone().plural()        // PluralNoun<Phone>
 /// ```
 ///
+/// 書く順は自由ですが、型は文法のまとまりの順になります。内側から、複数形、形容詞や前置詞句、限定詞、
+/// 関係代名詞の節や to 不定詞です: `[[the [old phone]] that he left]`
+///
 /// old phone のような途中の形を、N′（エヌバー）と呼ぶ文法書もあります。
-public protocol NounHeaded<Form, Number, Referent>: Constituent, Antecedent {
+public protocol NounHeaded<Form, Number, Referent>: Constituent, Antecedent, _DemandsSubject {
   associatedtype Form: NounForm
 
   /// Implemented by the building blocks of this library.
   func _resolve(in environment: _GrammarEnvironment) -> _ResolvedNounPhrase
 }
+
+// Between people, a complement agrees with its subject in number: "They are teachers."
+extension NounHeaded where Number == Singular { public typealias _SubjectDemand = Referent._One }
+extension NounHeaded where Number == Plural { public typealias _SubjectDemand = Referent._Many }
 
 // MARK: - 名詞句
 
@@ -76,7 +84,16 @@ extension _PrimitiveNounPhrase {
 /// A singular countable noun that is still waiting for its determiner: "phone", "old phone".
 ///
 /// The unavailable overloads for this protocol explain what is missing.
-public protocol _BareSingular: NounHeaded where Form == NeedsDeterminer {}
+public protocol _BareSingular: NounHeaded where Form == NeedsDeterminer {
+  /// The plural goes on the noun itself, inside everything that is already around it.
+  associatedtype _Plural: NounPhrase = PluralNoun<Self>
+  where _Plural.Form == BarePlural, _Plural.Number == Plural, _Plural.Referent == Referent
+  func _plural() -> _Plural
+}
+
+extension _BareSingular where _Plural == PluralNoun<Self> {
+  public func _plural() -> _Plural { PluralNoun(content: self) }
+}
 
 // MARK: - 名詞
 
@@ -187,7 +204,7 @@ public protocol Pronoun: Word, _PrimitiveNounPhrase {}
 ///
 /// 主格と目的格は、置く場所から自動で決まります。`She()` を目的語に渡せば her になります。
 ///
-/// - 正: `She likes him.` ← `Like(subject: She(), object: He())`
+/// - 正: `She likes him.` ← `She().predicate(Like(object: He()))`
 /// - 誤: `Old she left.`
 public protocol PersonalPronoun: Pronoun where Form == Pronominal {
   static var forms: PronounForms { get }
@@ -236,9 +253,16 @@ public protocol RefersToPerson: NounHeaded where Referent == Person {}
 
 // MARK: - 名詞にかかるものが付いた形
 
-/// 形容詞の働きをするものが付いた形: the **old** phone
+/// 形容詞か前置詞句が付いた形: **old** phone, phone **on the table**
 ///
-/// 名詞句に付ければ名詞句のまま、名詞に付ければまだ名詞句ではありません。
+/// 限定詞は、この外側に付きます。a を先に書いても、型は a [old phone] の順です。
+///
+/// ```swift
+/// Phone().a().old()  // DeterminedNoun<ModifiedNoun<Phone, Old>, IndefiniteArticle>
+/// Phone().old().a()  // DeterminedNoun<ModifiedNoun<Phone, Old>, IndefiniteArticle>
+/// ```
+///
+/// いくつも付けたときは、書いた順に外側へ重なります。
 ///
 /// - 正: `She bought an old phone.`
 /// - 誤: `She bought old phone.`
@@ -246,6 +270,7 @@ public struct ModifiedNoun<Content: NounHeaded, Modifier: Adjectival>: NounHeade
   public typealias Form = Content.Form
   public typealias Number = Content.Number
   public typealias Referent = Content.Referent
+  public typealias _SubjectDemand = Content._SubjectDemand
 
   let content: Content
   let modifier: Modifier
@@ -258,13 +283,45 @@ public struct ModifiedNoun<Content: NounHeaded, Modifier: Adjectival>: NounHeade
 }
 
 extension ModifiedNoun: _PrimitiveNounPhrase, NounPhrase, Phrase, PrepositionObject, Nominal, Complement,
-  _Argument, _ComplementPosition
+  SubjectPosition, _Argument, _ComplementPosition
 where Content: NounPhrase {}
 
-extension ModifiedNoun: _BareSingular where Content: _BareSingular {}
+extension ModifiedNoun: _BareSingular where Content: _BareSingular {
+  public typealias _Plural = ModifiedNoun<Content._Plural, Modifier>
+  public func _plural() -> _Plural { ModifiedNoun<Content._Plural, Modifier>(content: content._plural(), modifier: modifier) }
+}
 
 extension NounHeaded {
   func modified<M: Adjectival>(_ modifier: M) -> ModifiedNoun<Self, M> {
     ModifiedNoun(content: self, modifier: modifier)
+  }
+}
+
+/// 名詞句を、関係代名詞の節か to 不定詞で、後ろから説明した形: the phone **that he left**, a book **to read**
+///
+/// 節の中の空いた場所（``Gap``）は、説明されている名詞句（先行詞）の型を覚えています。
+/// だから、形容詞や限定詞は、節より先に付けます。
+///
+/// - 正: `Phone().the().old().that { He().predicate(Leave(object: $0)) }`
+/// - 誤: `Phone().the().that { He().predicate(Leave(object: $0)) }.old()`
+public struct DescribedNoun<Content: NounPhrase, Modifier: Adjectival>: _PrimitiveNounPhrase {
+  public typealias Form = Described
+  public typealias Number = Content.Number
+  public typealias Referent = Content.Referent
+  public typealias _SubjectDemand = Content._SubjectDemand
+
+  let content: Content
+  let modifier: Modifier
+
+  public func _resolve(in environment: _GrammarEnvironment) -> _ResolvedNounPhrase {
+    var phrase = content._resolve(in: environment)
+    modifier._attach(to: &phrase, in: environment)
+    return phrase
+  }
+}
+
+extension NounPhrase {
+  func described<M: Adjectival>(_ modifier: M) -> DescribedNoun<Self, M> {
+    DescribedNoun(content: self, modifier: modifier)
   }
 }

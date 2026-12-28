@@ -2,18 +2,22 @@
 //
 // 動詞は、取れる形の数だけ protocol に準拠します。eat は自動詞でも他動詞でもあるので、両方です。
 //
-//     enum EatVerb: IntransitiveVerb, TransitiveVerb { … }
+//     struct EatVerb: IntransitiveVerb, TransitiveVerb { … }
 //
 // 日本の学校文法に合わせて5文型で分けています。be + 場所と put + 場所は、7文型で分ける文法書の
 // SVA と SVOA にあたります。
 
 /// 動詞。どの protocol に準拠しているかが、その動詞の使い方です。
 ///
+/// 動詞は関数のように呼びます。目的語などを渡すと、動詞句になります。
+///
 /// ```swift
-/// enum DrinkVerb: IntransitiveVerb, TransitiveVerb {
+/// struct DrinkVerb: IntransitiveVerb, TransitiveVerb {
 ///   static let forms = VerbForms("drink", past: "drank")
 /// }
-/// typealias Drink<P: SentencePattern, S: Saturation> = VerbFrame<DrinkVerb, P, S>
+/// let Drink = DrinkVerb()
+///
+/// Drink(object: Coffee())  // drink coffee
 /// ```
 public protocol Verb: Word {
   /// 動詞の活用。

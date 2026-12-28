@@ -6,7 +6,7 @@ extension VerbHeaded where Saturation: Independent {
 }
 
 extension VerbHeaded where Saturation == Subjectless {
-  @available(*, unavailable, message: "主語がないので、文になりません。subject: を書くか、動名詞や to 不定詞としてほかの文の中で使います")
+  @available(*, unavailable, message: "主語がないので、文になりません。She().predicate(…) のように主語に続けるか、動名詞や to 不定詞としてほかの文の中で使います")
   public func render() -> Rendering { fatalError() }
 }
 

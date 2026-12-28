@@ -1,32 +1,36 @@
-// 動詞の枠。どの init が使えるかは、動詞の分類（VerbClasses.swift）で決まります。
+// 動詞の枠。動詞は、目的語などを受け取って動詞句になります。
 //
-// 文型ごとに、そろった形、主語が空いた形、目的語が空いた形、主語のない形があります。
+//     Buy(object: Gift().a())                  動詞句
+//     Buy(subject: She(), object: Gift().a())  主語も一緒に渡すと、節
+//
+// どの引数を取れるかは、動詞の分類（VerbClasses.swift）で決まります。
+// 文型ごとに、主語のある形、目的語が空いた形、主語のない形があります。
 
-/// 動詞の枠に、必要な主語・目的語・補語が入ったもの。
+/// 動詞の枠に、必要な目的語や補語が入った動詞句。
 ///
 /// - `Head`: 動詞
 /// - `Pattern`: 文型と、そこに入っているもの（``SentencePattern``）
 /// - `Saturation`: 必要なものがそろっているか（``EnglishGrammarKit/Saturation``）
 ///
-/// 枠の形は動詞が決めます。準拠している protocol で、使える `init` が決まります。
+/// 枠の形は動詞が決めます。準拠している protocol で、使える引数が決まります。
 ///
 /// | 文型 | 型 | 動詞 | 引数 |
 /// |---|---|---|---|
-/// | 第1文型 SV | ``SV`` | ``IntransitiveVerb`` | `subject:` |
-/// | 第2文型 SVC | ``SVC`` | ``LinkingVerb`` | `subject:complement:` |
-/// | 第3文型 SVO | ``SVO`` | ``TransitiveVerb`` | `subject:object:` |
-/// | 第4文型 SVOO | ``SVOO`` | ``DitransitiveVerb`` | `subject:indirectObject:directObject:` |
-/// | 第4文型を第3文型に | ``SVOA`` | ``GiveTypeVerb`` | `subject:object:to:` |
-/// | 第5文型 SVOC | ``SVOC`` | ``ComplexTransitiveVerb`` | `subject:object:complement:` |
-/// | 第5文型で C が原形 | ``SVOC`` | ``TakesBareInfinitive`` | `subject:object:complement:` |
-/// | 形式主語 | ``FormalSVC`` | ``TakesFormalSubject`` | `subject: FormalIt(), complement:to:` |
-/// | 前置詞で相手を取る | ``SVA`` | ``PrepositionalVerb`` | `subject:to:` / `for:` / `at:` |
-/// | 場所も必要 | ``SVOA`` | ``PlacementVerb`` | `subject:object:place:` |
+/// | 第1文型 SV | ``SV`` | ``IntransitiveVerb`` | なし |
+/// | 第2文型 SVC | ``SVC`` | ``LinkingVerb`` | `complement:` |
+/// | 第3文型 SVO | ``SVO`` | ``TransitiveVerb`` | `object:` |
+/// | 第4文型 SVOO | ``SVOO`` | ``DitransitiveVerb`` | `indirectObject:directObject:` |
+/// | 第4文型を第3文型に | ``SVOA`` | ``GiveTypeVerb`` | `object:to:` |
+/// | 第5文型 SVOC | ``SVOC`` | ``ComplexTransitiveVerb`` | `object:complement:` |
+/// | 第5文型で C が原形 | ``SVOC`` | ``TakesBareInfinitive`` | `object:complement:` |
+/// | 形式主語 | ``FormalSVC`` | ``TakesFormalSubject`` | `complement:to:` |
+/// | 前置詞で相手を取る | ``SVA`` | ``PrepositionalVerb`` | `to:` / `for:` / `at:` |
+/// | 場所も必要 | ``SVOA`` | ``PlacementVerb`` | `object:place:` |
 ///
-/// 主語を渡せば節（``Clause``）、`subject:` を書かなければ動詞句（``VerbPhrase``）です。
-public struct VerbFrame<Head: Verb, Pattern: SentencePattern, Saturation: EnglishGrammarKit.Saturation>: _PrimitiveVerbHeaded {
-  public typealias Aspect = SimpleAspect
-  public typealias Polarity = Affirmative
+/// 主語は `.predicate` の前に書くか、`subject:` で先頭に渡します。どちらでも同じ型の節（``SubjectPredicate``）になります。
+public struct VerbFrame<Head: Verb, Pattern: SentencePattern, Saturation: LacksSubject>: _VerbPhraseCore {
+  public typealias _SubjectDemand = Pattern._SubjectDemand
+
   let pattern: Pattern
 
   init(_ pattern: Pattern) { self.pattern = pattern }
@@ -36,12 +40,8 @@ public struct VerbFrame<Head: Verb, Pattern: SentencePattern, Saturation: Englis
   }
 }
 
-extension VerbFrame: Clause where Saturation: HasSubject {}
-extension VerbFrame: VerbPhrase, Phrase where Saturation: Nonfinite {}
-extension VerbFrame: Sentence where Saturation: Independent {}
-
 @available(*, unavailable, message: "動詞句のままでは、主語や目的語になれません。Gerund(…) か ToInfinitive(…) にします")
-extension VerbFrame: Nominal, _Argument where Saturation == Subjectless {
+extension VerbFrame: Nominal, SubjectPosition, _Argument where Saturation == Subjectless {
   public typealias Number = Singular
   public typealias Referent = Thing
 
@@ -50,526 +50,484 @@ extension VerbFrame: Nominal, _Argument where Saturation == Subjectless {
   ) -> _ResolvedNounPhrase { fatalError() }
 }
 
+extension Verb {
+  func phrase<P: SentencePattern, State: LacksSubject>(_ pattern: P) -> VerbFrame<Self, P, State> { VerbFrame(pattern) }
+
+  func clause<S: SubjectPosition, P: SentencePattern, PhraseState: LacksSubject, State: Saturation>(
+    _ subject: S, _ pattern: P
+  ) -> VerbClause<S, Self, P, PhraseState, State> {
+    SubjectPredicate(finiteness: UnstatedTense(), subject: subject, predicate: VerbFrame(pattern))
+  }
+}
+
 // MARK: - 第1文型 SV
 
-extension VerbFrame where Head: IntransitiveVerb {
-  /// She sleeps.
-  public init<S: Nominal>(subject: S)
-  where
-    Pattern == SV<S>, Saturation == Complete
-  { self.init(SV(subject: subject)) }
-  /// the man who sleeps
-  public init<A: Antecedent>(subject: Gap<A>)
-  where
-    Pattern == SV<Gap<A>>, Saturation == MissingSubject<A>
-  { self.init(SV(subject: subject)) }
-  /// to sleep / sleeping
-  public init()
-  where
-    Pattern == SV<Unspoken>, Saturation == Subjectless
-  { self.init(SV(subject: Unspoken())) }
+extension IntransitiveVerb {
+  /// She sleeps. / the man who `▢ sleeps`
+  public func callAsFunction<S: SubjectPosition>(subject: S)
+    -> VerbClause<S, Self, SV, Subjectless, S.ClauseState>
+  { clause(subject, SV()) }
+
+  /// sleep
+  public func callAsFunction()
+    -> VerbFrame<Self, SV, Subjectless>
+  { phrase(SV()) }
 }
 
 // MARK: - 第2文型 SVC
 
-extension VerbFrame where Head: LinkingVerb {
-  /// She looks happy.
-  public init<S: Nominal, C: Adjective>(subject: S, complement: C)
-  where
-    Pattern == SVC<S, C>, Saturation == Complete
-  { self.init(SVC(subject: subject, complement: complement)) }
-  /// the man who looks happy
-  public init<A: Antecedent, C: Adjective>(subject: Gap<A>, complement: C)
-  where
-    Pattern == SVC<Gap<A>, C>, Saturation == MissingSubject<A>
-  { self.init(SVC(subject: subject, complement: complement)) }
-  /// to be happy / being happy
-  public init<C: Adjective>(complement: C)
-  where
-    Pattern == SVC<Unspoken, C>, Saturation == Subjectless
-  { self.init(SVC(subject: Unspoken(), complement: complement)) }
+extension LinkingVerb {
+  /// She looks happy. / the man who `▢ looks happy`
+  public func callAsFunction<S: SubjectPosition, C: Adjective>(subject: S, complement: C)
+    -> VerbClause<S, Self, SVC<C>, Subjectless, S.ClauseState>
+  { clause(subject, SVC(complement: complement)) }
+
+  /// look happy
+  public func callAsFunction<C: Adjective>(complement: C)
+    -> VerbFrame<Self, SVC<C>, Subjectless>
+  { phrase(SVC(complement: complement)) }
 }
 
 // 人どうしをつなぐときは、数をそろえます: They are teachers.
 // 物をまとめて言うときは、そろわないこともあります: They are a team.
-extension VerbFrame where Head: NominalLinkingVerb {
+
+extension NominalLinkingVerb {
   /// They are teachers. 人が人であると言うときは、単数・複数をそろえます。
-  public init<S: Nominal, C: NounPhrase>(subject: S, complement: C)
-  where
-    S.Referent == Person, C.Referent == Person, S.Number == C.Number,
-    Pattern == SVC<S, C>, Saturation == Complete
-  { self.init(SVC(subject: subject, complement: complement)) }
+  public func callAsFunction<S: Nominal, C: NounPhrase>(subject: S, complement: C)
+    -> VerbClause<S, Self, SVC<C>, Subjectless, Complete>
+  where S.Referent == Person, C.Referent == Person, S.Number == C.Number { clause(subject, SVC(complement: complement)) }
+
   /// They are a team. 補語が物なら、数はそろわなくてもかまいません。
-  public init<S: Nominal, C: NounPhrase>(subject: S, complement: C)
-  where
-    C.Referent == Thing,
-    Pattern == SVC<S, C>, Saturation == Complete
-  { self.init(SVC(subject: subject, complement: complement)) }
+  public func callAsFunction<S: Nominal, C: NounPhrase>(subject: S, complement: C)
+    -> VerbClause<S, Self, SVC<C>, Subjectless, Complete>
+  where C.Referent == Thing { clause(subject, SVC(complement: complement)) }
+
   /// The problem is my friends. 主語が物なら、数はそろわなくてもかまいません。
-  public init<S: Nominal, C: NounPhrase>(subject: S, complement: C)
-  where
-    S.Referent == Thing, C.Referent == Person,
-    Pattern == SVC<S, C>, Saturation == Complete
-  { self.init(SVC(subject: subject, complement: complement)) }
+  public func callAsFunction<S: Nominal, C: NounPhrase>(subject: S, complement: C)
+    -> VerbClause<S, Self, SVC<C>, Subjectless, Complete>
+  where S.Referent == Thing, C.Referent == Person { clause(subject, SVC(complement: complement)) }
+
   @available(*, unavailable, message: "主語の人が複数なら、補語も複数形にします: They are teachers.")
-  public init<S: Nominal, C: NounPhrase>(subject: S, complement: C)
-  where
-    S.Referent == Person, C.Referent == Person, S.Number == Plural, C.Number == Singular,
-    Pattern == SVC<S, C>, Saturation == Complete
-  { fatalError() }
+  public func callAsFunction<S: Nominal, C: NounPhrase>(subject: S, complement: C)
+    -> VerbClause<S, Self, SVC<C>, Subjectless, Complete>
+  where S.Referent == Person, C.Referent == Person, S.Number == Plural, C.Number == Singular { fatalError() }
+
   @available(*, unavailable, message: "主語の人が単数なら、補語も単数にします: She is a teacher.")
-  public init<S: Nominal, C: NounPhrase>(subject: S, complement: C)
-  where
-    S.Referent == Person, C.Referent == Person, S.Number == Singular, C.Number == Plural,
-    Pattern == SVC<S, C>, Saturation == Complete
-  { fatalError() }
-  /// the men who are teachers
-  public init<A: Antecedent, C: NounPhrase>(subject: Gap<A>, complement: C)
-  where
-    A.Number == C.Number, C.Referent == Person,
-    Pattern == SVC<Gap<A>, C>, Saturation == MissingSubject<A>
-  { self.init(SVC(subject: subject, complement: complement)) }
-  /// the men who are a team
-  public init<A: Antecedent, C: NounPhrase>(subject: Gap<A>, complement: C)
-  where
-    C.Referent == Thing,
-    Pattern == SVC<Gap<A>, C>, Saturation == MissingSubject<A>
-  { self.init(SVC(subject: subject, complement: complement)) }
-  /// What is it?
-  public init<S: Nominal, A: Antecedent>(subject: S, complement: Gap<A>)
-  where
-    Pattern == SVC<S, Gap<A>>, Saturation == MissingComplement<A>
-  { self.init(SVC(subject: subject, complement: complement)) }
-  /// to be a teacher / being a teacher
-  public init<C: NounPhrase>(complement: C)
-  where
-    Pattern == SVC<Unspoken, C>, Saturation == Subjectless
-  { self.init(SVC(subject: Unspoken(), complement: complement)) }
+  public func callAsFunction<S: Nominal, C: NounPhrase>(subject: S, complement: C)
+    -> VerbClause<S, Self, SVC<C>, Subjectless, Complete>
+  where S.Referent == Person, C.Referent == Person, S.Number == Singular, C.Number == Plural { fatalError() }
+
+  /// the men who `▢ are teachers`
+  public func callAsFunction<A: Antecedent, C: NounPhrase>(subject: Gap<A>, complement: C)
+    -> VerbClause<Gap<A>, Self, SVC<C>, Subjectless, MissingSubject<A>>
+  where A.Number == C.Number, C.Referent == Person { clause(subject, SVC(complement: complement)) }
+
+  /// the men who `▢ are a team`
+  public func callAsFunction<A: Antecedent, C: NounPhrase>(subject: Gap<A>, complement: C)
+    -> VerbClause<Gap<A>, Self, SVC<C>, Subjectless, MissingSubject<A>>
+  where C.Referent == Thing { clause(subject, SVC(complement: complement)) }
+
+  /// what `it is ▢`
+  public func callAsFunction<S: Nominal, A: Antecedent>(subject: S, complement: Gap<A>)
+    -> VerbClause<S, Self, SVC<Gap<A>>, SubjectlessMissingComplement<A>, MissingComplement<A>>
+  { clause(subject, SVC(complement: complement)) }
+
+  /// be a teacher。主語の人と数が合うかは、主語を付けるときに確かめます。
+  public func callAsFunction<C: NounPhrase>(complement: C)
+    -> VerbFrame<Self, SVC<C>, Subjectless>
+  { phrase(SVC(complement: complement)) }
+
+  /// what it `is ▢`
+  public func callAsFunction<A: Antecedent>(complement: Gap<A>)
+    -> VerbFrame<Self, SVC<Gap<A>>, SubjectlessMissingComplement<A>>
+  { phrase(SVC(complement: complement)) }
 }
 
-extension VerbFrame where Head == BeVerb {
+extension BeVerb {
   /// The problem is to buy a gift. 名詞の働きをする準動詞も、補語になります。
-  public init<S: Nominal, C: VerbalPhrase & Nominal & Complement>(subject: S, complement: C)
-  where
-    Pattern == SVC<S, C>, Saturation == Complete
-  { self.init(SVC(subject: subject, complement: complement)) }
-  /// the problem that is to buy a gift
-  public init<A: Antecedent, C: VerbalPhrase & Nominal & Complement>(subject: Gap<A>, complement: C)
-  where
-    Pattern == SVC<Gap<A>, C>, Saturation == MissingSubject<A>
-  { self.init(SVC(subject: subject, complement: complement)) }
+  public func callAsFunction<S: SubjectPosition, C: VerbalPhrase & Nominal & Complement>(subject: S, complement: C)
+    -> VerbClause<S, Self, SVC<C>, Subjectless, S.ClauseState>
+  { clause(subject, SVC(complement: complement)) }
+
+  /// be to buy a gift
+  public func callAsFunction<C: VerbalPhrase & Nominal & Complement>(complement: C)
+    -> VerbFrame<Self, SVC<C>, Subjectless>
+  { phrase(SVC(complement: complement)) }
+
+  /// The phone is on the table. 場所も be の補語のように使えます（SVA）。
+  public func callAsFunction<S: SubjectPosition, P: PlacePhrase>(subject: S, complement: P)
+    -> VerbClause<S, Self, SVA<Place<P>>, Subjectless, S.ClauseState>
+  { clause(subject, SVA(phrase: Place(phrase: complement))) }
+
+  /// be on the table
+  public func callAsFunction<P: PlacePhrase>(complement: P)
+    -> VerbFrame<Self, SVA<Place<P>>, Subjectless>
+  { phrase(SVA(phrase: Place(phrase: complement))) }
 }
 
-extension VerbFrame where Head == BeVerb {
-  /// The phone is on the table. 場所も be の補語のように使えます（SVA）。
-  public init<S: Nominal, P: PlacePhrase>(subject: S, complement: P)
-  where
-    Pattern == SVA<S, Place<P>>, Saturation == Complete
-  { self.init(SVA(subject: subject, phrase: Place(phrase: complement))) }
-  /// the phone that is on the table
-  public init<A: Antecedent, P: PlacePhrase>(subject: Gap<A>, complement: P)
-  where
-    Pattern == SVA<Gap<A>, Place<P>>, Saturation == MissingSubject<A>
-  { self.init(SVA(subject: subject, phrase: Place(phrase: complement))) }
-  /// to be on the table
-  public init<P: PlacePhrase>(complement: P)
-  where
-    Pattern == SVA<Unspoken, Place<P>>, Saturation == Subjectless
-  { self.init(SVA(subject: Unspoken(), phrase: Place(phrase: complement))) }
+// MARK: - 第2文型 SVC で、主語が形式主語
+
+extension TakesFormalSubject {
+  /// It is great to watch movies. 本当の主語を後ろに回して、形式主語の it を前に置きます。
+  public func callAsFunction<A: DescribesAction, C: VerbPhrase>(subject: FormalIt, complement: A, to realSubject: C)
+    -> VerbClause<FormalIt, Self, FormalSVC<A, C>, NeedsFormalSubject, Complete>
+  where C.Saturation == Subjectless { clause(subject, FormalSVC(complement: complement, realSubject: ToInfinitive(realSubject))) }
+
+  /// be great to watch movies。主語にできるのは ``FormalIt`` だけです。
+  public func callAsFunction<A: DescribesAction, C: VerbPhrase>(complement: A, to realSubject: C)
+    -> VerbFrame<Self, FormalSVC<A, C>, NeedsFormalSubject>
+  where C.Saturation == Subjectless { phrase(FormalSVC(complement: complement, realSubject: ToInfinitive(realSubject))) }
+
+  @available(*, unavailable, message: "「〜することは…だ」の主語は、形式主語の FormalIt() です: It is great to …")
+  public func callAsFunction<S: NounPhrase, A: Adjective, C: VerbPhrase>(subject: S, complement: A, to realSubject: C)
+    -> VerbClause<S, Self, FormalSVC<A, C>, NeedsFormalSubject, Complete>
+  { fatalError() }
 }
 
 // MARK: - 第3文型 SVO
 
-extension VerbFrame where Head: TransitiveVerb {
-  /// She likes music.
-  public init<S: Nominal, O: NounPhrase>(subject: S, object: O)
-  where
-    Pattern == SVO<S, O>, Saturation == Complete
-  { self.init(SVO(subject: subject, object: object)) }
-  /// the man who likes music
-  public init<A: Antecedent, O: NounPhrase>(subject: Gap<A>, object: O)
-  where
-    Pattern == SVO<Gap<A>, O>, Saturation == MissingSubject<A>
-  { self.init(SVO(subject: subject, object: object)) }
-  /// the music that she likes
-  public init<S: Nominal, A: Antecedent>(subject: S, object: Gap<A>)
-  where
-    Pattern == SVO<S, Gap<A>>, Saturation == MissingObject<A>
-  { self.init(SVO(subject: subject, object: object)) }
-  /// to like music / liking music
-  public init<O: NounPhrase>(object: O)
-  where
-    Pattern == SVO<Unspoken, O>, Saturation == Subjectless
-  { self.init(SVO(subject: Unspoken(), object: object)) }
-  /// a book to read
-  public init<A: Antecedent>(object: Gap<A>)
-  where
-    Pattern == SVO<Unspoken, Gap<A>>, Saturation == SubjectlessMissingObject<A>
-  { self.init(SVO(subject: Unspoken(), object: object)) }
+extension TransitiveVerb {
+  /// She likes music. / the man who `▢ likes music`
+  public func callAsFunction<S: SubjectPosition, O: NounPhrase>(subject: S, object: O)
+    -> VerbClause<S, Self, SVO<O>, Subjectless, S.ClauseState>
+  { clause(subject, SVO(object: object)) }
+
+  /// the music that `she likes ▢`
+  public func callAsFunction<S: Nominal, A: Antecedent>(subject: S, object: Gap<A>)
+    -> VerbClause<S, Self, SVO<Gap<A>>, SubjectlessMissingObject<A>, MissingObject<A>>
+  { clause(subject, SVO(object: object)) }
+
+  /// like music
+  public func callAsFunction<O: NounPhrase>(object: O)
+    -> VerbFrame<Self, SVO<O>, Subjectless>
+  { phrase(SVO(object: object)) }
+
+  /// a book to `read ▢`
+  public func callAsFunction<A: Antecedent>(object: Gap<A>)
+    -> VerbFrame<Self, SVO<Gap<A>>, SubjectlessMissingObject<A>>
+  { phrase(SVO(object: object)) }
+
   @available(*, unavailable, message: "空いた場所は、1つの節に1つだけです")
-  public init<A: Antecedent, B: Antecedent>(subject: Gap<A>, object: Gap<B>)
-  where
-    Pattern == SVO<Gap<A>, Gap<B>>, Saturation == MissingSubject<A>
+  public func callAsFunction<A: Antecedent, B: Antecedent>(subject: Gap<A>, object: Gap<B>)
+    -> VerbClause<Gap<A>, Self, SVO<Gap<B>>, SubjectlessMissingObject<B>, MissingSubject<A>>
   { fatalError() }
 }
 
 // MARK: - 第3文型 SVO で、O が動名詞や to 不定詞
 
-extension VerbFrame where Head: TakesGerund {
-  /// She enjoys buying gifts.
-  public init<S: Nominal, C: VerbPhrase>(subject: S, object: Gerund<C>)
-  where
-    Pattern == SVO<S, Gerund<C>>, Saturation == Complete
-  { self.init(SVO(subject: subject, object: object)) }
-  /// the man who enjoys buying gifts
-  public init<A: Antecedent, C: VerbPhrase>(subject: Gap<A>, object: Gerund<C>)
-  where
-    Pattern == SVO<Gap<A>, Gerund<C>>, Saturation == MissingSubject<A>
-  { self.init(SVO(subject: subject, object: object)) }
-  /// to enjoy buying gifts
-  public init<C: VerbPhrase>(object: Gerund<C>)
-  where
-    Pattern == SVO<Unspoken, Gerund<C>>, Saturation == Subjectless
-  { self.init(SVO(subject: Unspoken(), object: object)) }
+extension TakesGerund {
+  /// She enjoys buying gifts. / the man who `▢ enjoys buying gifts`
+  public func callAsFunction<S: SubjectPosition, C: VerbPhrase>(subject: S, object: Gerund<C>)
+    -> VerbClause<S, Self, SVO<Gerund<C>>, Subjectless, S.ClauseState>
+  { clause(subject, SVO(object: object)) }
+
+  /// enjoy buying gifts
+  public func callAsFunction<C: VerbPhrase>(object: Gerund<C>)
+    -> VerbFrame<Self, SVO<Gerund<C>>, Subjectless>
+  { phrase(SVO(object: object)) }
 }
 
-extension VerbFrame where Head: TakesToInfinitive {
-  /// She wants to buy a gift.
-  public init<S: Nominal, C: VerbPhrase>(subject: S, object: ToInfinitive<C>)
-  where
-    Pattern == SVO<S, ToInfinitive<C>>, Saturation == Complete
-  { self.init(SVO(subject: subject, object: object)) }
-  /// the man who wants to buy a gift
-  public init<A: Antecedent, C: VerbPhrase>(subject: Gap<A>, object: ToInfinitive<C>)
-  where
-    Pattern == SVO<Gap<A>, ToInfinitive<C>>, Saturation == MissingSubject<A>
-  { self.init(SVO(subject: subject, object: object)) }
-  /// wanting to buy a gift
-  public init<C: VerbPhrase>(object: ToInfinitive<C>)
-  where
-    Pattern == SVO<Unspoken, ToInfinitive<C>>, Saturation == Subjectless
-  { self.init(SVO(subject: Unspoken(), object: object)) }
+extension TakesToInfinitive {
+  /// She wants to buy a gift. / the man who `▢ wants to buy a gift`
+  public func callAsFunction<S: SubjectPosition, C: VerbPhrase>(subject: S, object: ToInfinitive<C>)
+    -> VerbClause<S, Self, SVO<ToInfinitive<C>>, Subjectless, S.ClauseState>
+  { clause(subject, SVO(object: object)) }
+
+  /// want to buy a gift
+  public func callAsFunction<C: VerbPhrase>(object: ToInfinitive<C>)
+    -> VerbFrame<Self, SVO<ToInfinitive<C>>, Subjectless>
+  { phrase(SVO(object: object)) }
 }
 
-extension VerbFrame where Head: TransitiveVerb {
+extension TransitiveVerb {
   @available(*, unavailable, message: "この動詞は、動名詞を目的語に取りません。取れるのは enjoy や like などです")
-  public init<S: Nominal, C: VerbPhrase>(subject: S, object: Gerund<C>)
-  where Pattern == SVO<S, Gerund<C>>, Saturation == Complete { fatalError() }
+  public func callAsFunction<S: SubjectPosition, C: VerbPhrase>(subject: S, object: Gerund<C>)
+    -> VerbClause<S, Self, SVO<Gerund<C>>, Subjectless, S.ClauseState>
+  { fatalError() }
+
+  @available(*, unavailable, message: "この動詞は、動名詞を目的語に取りません。取れるのは enjoy や like などです")
+  public func callAsFunction<C: VerbPhrase>(object: Gerund<C>)
+    -> VerbFrame<Self, SVO<Gerund<C>>, Subjectless>
+  { fatalError() }
 
   @available(*, unavailable, message: "この動詞は、to 不定詞を目的語に取りません。取れるのは want や like などです")
-  public init<S: Nominal, C: VerbPhrase>(subject: S, object: ToInfinitive<C>)
-  where Pattern == SVO<S, ToInfinitive<C>>, Saturation == Complete { fatalError() }
+  public func callAsFunction<S: SubjectPosition, C: VerbPhrase>(subject: S, object: ToInfinitive<C>)
+    -> VerbClause<S, Self, SVO<ToInfinitive<C>>, Subjectless, S.ClauseState>
+  { fatalError() }
+
+  @available(*, unavailable, message: "この動詞は、to 不定詞を目的語に取りません。取れるのは want や like などです")
+  public func callAsFunction<C: VerbPhrase>(object: ToInfinitive<C>)
+    -> VerbFrame<Self, SVO<ToInfinitive<C>>, Subjectless>
+  { fatalError() }
 }
 
 // MARK: - 第4文型 SVOO
 
-extension VerbFrame where Head: DitransitiveVerb {
-  /// She gave him a book.
-  public init<S: Nominal, I: NounPhrase, D: NounPhrase>(subject: S, indirectObject: I, directObject: D)
-  where
-    D.Form: DirectObjectForm,
-    Pattern == SVOO<S, I, D>, Saturation == Complete
-  { self.init(SVOO(subject: subject, indirectObject: indirectObject, directObject: directObject)) }
-  /// the man who gave him a book
-  public init<A: Antecedent, I: NounPhrase, D: NounPhrase>(subject: Gap<A>, indirectObject: I, directObject: D)
-  where
-    D.Form: DirectObjectForm,
-    Pattern == SVOO<Gap<A>, I, D>, Saturation == MissingSubject<A>
-  { self.init(SVOO(subject: subject, indirectObject: indirectObject, directObject: directObject)) }
-  /// the book that she gave him
-  public init<S: Nominal, I: NounPhrase, A: Antecedent>(subject: S, indirectObject: I, directObject: Gap<A>)
-  where
-    Pattern == SVOO<S, I, Gap<A>>, Saturation == MissingObject<A>
-  { self.init(SVOO(subject: subject, indirectObject: indirectObject, directObject: directObject)) }
-  /// to give him a book / giving him a book
-  public init<I: NounPhrase, D: NounPhrase>(indirectObject: I, directObject: D)
-  where
-    D.Form: DirectObjectForm,
-    Pattern == SVOO<Unspoken, I, D>, Saturation == Subjectless
-  { self.init(SVOO(subject: Unspoken(), indirectObject: indirectObject, directObject: directObject)) }
-  /// a book to give him
-  public init<I: NounPhrase, A: Antecedent>(indirectObject: I, directObject: Gap<A>)
-  where
-    Pattern == SVOO<Unspoken, I, Gap<A>>, Saturation == SubjectlessMissingObject<A>
-  { self.init(SVOO(subject: Unspoken(), indirectObject: indirectObject, directObject: directObject)) }
+extension DitransitiveVerb {
+  /// She gave him a book. / the man who `▢ gave him a book`
+  public func callAsFunction<S: SubjectPosition, I: NounPhrase, D: NounPhrase>(subject: S, indirectObject: I, directObject: D)
+    -> VerbClause<S, Self, SVOO<I, D>, Subjectless, S.ClauseState>
+  where D.Form: DirectObjectForm { clause(subject, SVOO(indirectObject: indirectObject, directObject: directObject)) }
+
+  /// the book that `she gave him ▢`
+  public func callAsFunction<S: Nominal, I: NounPhrase, A: Antecedent>(subject: S, indirectObject: I, directObject: Gap<A>)
+    -> VerbClause<S, Self, SVOO<I, Gap<A>>, SubjectlessMissingObject<A>, MissingObject<A>>
+  { clause(subject, SVOO(indirectObject: indirectObject, directObject: directObject)) }
+
+  /// give him a book
+  public func callAsFunction<I: NounPhrase, D: NounPhrase>(indirectObject: I, directObject: D)
+    -> VerbFrame<Self, SVOO<I, D>, Subjectless>
+  where D.Form: DirectObjectForm { phrase(SVOO(indirectObject: indirectObject, directObject: directObject)) }
+
+  /// a book to `give him ▢`
+  public func callAsFunction<I: NounPhrase, A: Antecedent>(indirectObject: I, directObject: Gap<A>)
+    -> VerbFrame<Self, SVOO<I, Gap<A>>, SubjectlessMissingObject<A>>
+  { phrase(SVOO(indirectObject: indirectObject, directObject: directObject)) }
 }
 
 // MARK: - 第4文型を第3文型に書き換えた形
 
-extension VerbFrame where Head: GiveTypeVerb {
-  /// She gave a book to him.
-  public init<S: Nominal, O: NounPhrase, R: NounPhrase>(subject: S, object: O, to recipient: R)
-  where
-    Pattern == SVOA<S, O, To<R>>, Saturation == Complete
-  { self.init(SVOA(subject: subject, object: object, phrase: To(recipient))) }
-  /// the man who gave a book to him
-  public init<A: Antecedent, O: NounPhrase, R: NounPhrase>(subject: Gap<A>, object: O, to recipient: R)
-  where
-    Pattern == SVOA<Gap<A>, O, To<R>>, Saturation == MissingSubject<A>
-  { self.init(SVOA(subject: subject, object: object, phrase: To(recipient))) }
-  /// the book that she gave to him
-  public init<S: Nominal, A: Antecedent, R: NounPhrase>(subject: S, object: Gap<A>, to recipient: R)
-  where
-    Pattern == SVOA<S, Gap<A>, To<R>>, Saturation == MissingObject<A>
-  { self.init(SVOA(subject: subject, object: object, phrase: To(recipient))) }
-  /// the man that she gave a book to
-  public init<S: Nominal, O: NounPhrase, A: Antecedent>(subject: S, object: O, to recipient: Gap<A>)
-  where
-    Pattern == SVOA<S, O, To<Gap<A>>>, Saturation == MissingObject<A>
-  { self.init(SVOA(subject: subject, object: object, phrase: To(gap: recipient))) }
-  /// to give a book to him / giving a book to him
-  public init<O: NounPhrase, R: NounPhrase>(object: O, to recipient: R)
-  where
-    Pattern == SVOA<Unspoken, O, To<R>>, Saturation == Subjectless
-  { self.init(SVOA(subject: Unspoken(), object: object, phrase: To(recipient))) }
+extension GiveTypeVerb {
+  /// She gave a book to him. / the man who `▢ gave a book to him`
+  public func callAsFunction<S: SubjectPosition, O: NounPhrase, R: NounPhrase>(subject: S, object: O, to recipient: R)
+    -> VerbClause<S, Self, SVOA<O, To<R>>, Subjectless, S.ClauseState>
+  { clause(subject, SVOA(object: object, phrase: To(recipient))) }
+
+  /// the book that `she gave ▢ to him`
+  public func callAsFunction<S: Nominal, A: Antecedent, R: NounPhrase>(subject: S, object: Gap<A>, to recipient: R)
+    -> VerbClause<S, Self, SVOA<Gap<A>, To<R>>, SubjectlessMissingObject<A>, MissingObject<A>>
+  { clause(subject, SVOA(object: object, phrase: To(recipient))) }
+
+  /// the man that `she gave a book to ▢`
+  public func callAsFunction<S: Nominal, O: NounPhrase, A: Antecedent>(subject: S, object: O, to recipient: Gap<A>)
+    -> VerbClause<S, Self, SVOA<O, To<Gap<A>>>, SubjectlessMissingObject<A>, MissingObject<A>>
+  { clause(subject, SVOA(object: object, phrase: To(gap: recipient))) }
+
+  /// give a book to him
+  public func callAsFunction<O: NounPhrase, R: NounPhrase>(object: O, to recipient: R)
+    -> VerbFrame<Self, SVOA<O, To<R>>, Subjectless>
+  { phrase(SVOA(object: object, phrase: To(recipient))) }
+
+  /// a book to `give ▢ to him`
+  public func callAsFunction<A: Antecedent, R: NounPhrase>(object: Gap<A>, to recipient: R)
+    -> VerbFrame<Self, SVOA<Gap<A>, To<R>>, SubjectlessMissingObject<A>>
+  { phrase(SVOA(object: object, phrase: To(recipient))) }
+
+  /// a friend to `give a book to ▢`
+  public func callAsFunction<O: NounPhrase, A: Antecedent>(object: O, to recipient: Gap<A>)
+    -> VerbFrame<Self, SVOA<O, To<Gap<A>>>, SubjectlessMissingObject<A>>
+  { phrase(SVOA(object: object, phrase: To(gap: recipient))) }
 }
 
 // MARK: - 第5文型 SVOC
 
-extension VerbFrame where Head: ComplexTransitiveVerb {
-  /// She made him happy.
-  public init<S: Nominal, O: NounPhrase, C: Adjective>(subject: S, object: O, complement: C)
-  where
-    Pattern == SVOC<S, O, C>, Saturation == Complete
-  { self.init(SVOC(subject: subject, object: object, complement: complement)) }
-  /// the woman who made him happy
-  public init<A: Antecedent, O: NounPhrase, C: Adjective>(subject: Gap<A>, object: O, complement: C)
-  where
-    Pattern == SVOC<Gap<A>, O, C>, Saturation == MissingSubject<A>
-  { self.init(SVOC(subject: subject, object: object, complement: complement)) }
-  /// the man that she made happy
-  public init<S: Nominal, A: Antecedent, C: Adjective>(subject: S, object: Gap<A>, complement: C)
-  where
-    Pattern == SVOC<S, Gap<A>, C>, Saturation == MissingObject<A>
-  { self.init(SVOC(subject: subject, object: object, complement: complement)) }
-  /// to make him happy / making him happy
-  public init<O: NounPhrase, C: Adjective>(object: O, complement: C)
-  where
-    Pattern == SVOC<Unspoken, O, C>, Saturation == Subjectless
-  { self.init(SVOC(subject: Unspoken(), object: object, complement: complement)) }
+extension ComplexTransitiveVerb {
+  /// She made him happy. / the woman who `▢ made him happy`
+  public func callAsFunction<S: SubjectPosition, O: NounPhrase, C: Adjective>(subject: S, object: O, complement: C)
+    -> VerbClause<S, Self, SVOC<O, C>, Subjectless, S.ClauseState>
+  { clause(subject, SVOC(object: object, complement: complement)) }
+
+  /// the man that `she made ▢ happy`
+  public func callAsFunction<S: Nominal, A: Antecedent, C: Adjective>(subject: S, object: Gap<A>, complement: C)
+    -> VerbClause<S, Self, SVOC<Gap<A>, C>, SubjectlessMissingObject<A>, MissingObject<A>>
+  { clause(subject, SVOC(object: object, complement: complement)) }
+
+  /// make him happy
+  public func callAsFunction<O: NounPhrase, C: Adjective>(object: O, complement: C)
+    -> VerbFrame<Self, SVOC<O, C>, Subjectless>
+  { phrase(SVOC(object: object, complement: complement)) }
+
+  /// a man to `make ▢ happy`
+  public func callAsFunction<A: Antecedent, C: Adjective>(object: Gap<A>, complement: C)
+    -> VerbFrame<Self, SVOC<Gap<A>, C>, SubjectlessMissingObject<A>>
+  { phrase(SVOC(object: object, complement: complement)) }
+
   /// She made him a teacher. 補語が人なら、目的語と数をそろえます。
-  public init<S: Nominal, O: NounPhrase, C: NounPhrase>(subject: S, object: O, complement: C)
-  where
-    C.Referent == Person, O.Number == C.Number,
-    Pattern == SVOC<S, O, C>, Saturation == Complete
-  { self.init(SVOC(subject: subject, object: object, complement: complement)) }
-  /// the woman who made him a teacher
-  public init<A: Antecedent, O: NounPhrase, C: NounPhrase>(subject: Gap<A>, object: O, complement: C)
-  where
-    C.Referent == Person, O.Number == C.Number,
-    Pattern == SVOC<Gap<A>, O, C>, Saturation == MissingSubject<A>
-  { self.init(SVOC(subject: subject, object: object, complement: complement)) }
-  /// the man that she made a teacher
-  public init<S: Nominal, A: Antecedent, C: NounPhrase>(subject: S, object: Gap<A>, complement: C)
-  where
-    C.Referent == Person, A.Number == C.Number,
-    Pattern == SVOC<S, Gap<A>, C>, Saturation == MissingObject<A>
-  { self.init(SVOC(subject: subject, object: object, complement: complement)) }
-  /// to make him a teacher
-  public init<O: NounPhrase, C: NounPhrase>(object: O, complement: C)
-  where
-    C.Referent == Person, O.Number == C.Number,
-    Pattern == SVOC<Unspoken, O, C>, Saturation == Subjectless
-  { self.init(SVOC(subject: Unspoken(), object: object, complement: complement)) }
+  public func callAsFunction<S: SubjectPosition, O: NounPhrase, C: NounPhrase>(subject: S, object: O, complement: C)
+    -> VerbClause<S, Self, SVOC<O, C>, Subjectless, S.ClauseState>
+  where C.Referent == Person, O.Number == C.Number { clause(subject, SVOC(object: object, complement: complement)) }
+
+  /// the man that `she made ▢ a teacher`
+  public func callAsFunction<S: Nominal, A: Antecedent, C: NounPhrase>(subject: S, object: Gap<A>, complement: C)
+    -> VerbClause<S, Self, SVOC<Gap<A>, C>, SubjectlessMissingObject<A>, MissingObject<A>>
+  where C.Referent == Person, A.Number == C.Number { clause(subject, SVOC(object: object, complement: complement)) }
+
+  /// make him a teacher
+  public func callAsFunction<O: NounPhrase, C: NounPhrase>(object: O, complement: C)
+    -> VerbFrame<Self, SVOC<O, C>, Subjectless>
+  where C.Referent == Person, O.Number == C.Number { phrase(SVOC(object: object, complement: complement)) }
+
+  /// a man to `make ▢ a teacher`
+  public func callAsFunction<A: Antecedent, C: NounPhrase>(object: Gap<A>, complement: C)
+    -> VerbFrame<Self, SVOC<Gap<A>, C>, SubjectlessMissingObject<A>>
+  where C.Referent == Person, A.Number == C.Number { phrase(SVOC(object: object, complement: complement)) }
+
   /// She made them a team.
-  public init<S: Nominal, O: NounPhrase, C: NounPhrase>(subject: S, object: O, complement: C)
-  where
-    C.Referent == Thing,
-    Pattern == SVOC<S, O, C>, Saturation == Complete
-  { self.init(SVOC(subject: subject, object: object, complement: complement)) }
-  /// the woman who made them a team
-  public init<A: Antecedent, O: NounPhrase, C: NounPhrase>(subject: Gap<A>, object: O, complement: C)
-  where
-    C.Referent == Thing,
-    Pattern == SVOC<Gap<A>, O, C>, Saturation == MissingSubject<A>
-  { self.init(SVOC(subject: subject, object: object, complement: complement)) }
-  /// the men that she made a team
-  public init<S: Nominal, A: Antecedent, C: NounPhrase>(subject: S, object: Gap<A>, complement: C)
-  where
-    C.Referent == Thing,
-    Pattern == SVOC<S, Gap<A>, C>, Saturation == MissingObject<A>
-  { self.init(SVOC(subject: subject, object: object, complement: complement)) }
-  /// to make them a team
-  public init<O: NounPhrase, C: NounPhrase>(object: O, complement: C)
-  where
-    C.Referent == Thing,
-    Pattern == SVOC<Unspoken, O, C>, Saturation == Subjectless
-  { self.init(SVOC(subject: Unspoken(), object: object, complement: complement)) }
+  public func callAsFunction<S: SubjectPosition, O: NounPhrase, C: NounPhrase>(subject: S, object: O, complement: C)
+    -> VerbClause<S, Self, SVOC<O, C>, Subjectless, S.ClauseState>
+  where C.Referent == Thing { clause(subject, SVOC(object: object, complement: complement)) }
+
+  /// the men that `she made ▢ a team`
+  public func callAsFunction<S: Nominal, A: Antecedent, C: NounPhrase>(subject: S, object: Gap<A>, complement: C)
+    -> VerbClause<S, Self, SVOC<Gap<A>, C>, SubjectlessMissingObject<A>, MissingObject<A>>
+  where C.Referent == Thing { clause(subject, SVOC(object: object, complement: complement)) }
+
+  /// make them a team
+  public func callAsFunction<O: NounPhrase, C: NounPhrase>(object: O, complement: C)
+    -> VerbFrame<Self, SVOC<O, C>, Subjectless>
+  where C.Referent == Thing { phrase(SVOC(object: object, complement: complement)) }
+
+  /// men to `make ▢ a team`
+  public func callAsFunction<A: Antecedent, C: NounPhrase>(object: Gap<A>, complement: C)
+    -> VerbFrame<Self, SVOC<Gap<A>, C>, SubjectlessMissingObject<A>>
+  where C.Referent == Thing { phrase(SVOC(object: object, complement: complement)) }
 }
 
 // 目的語が動名詞のとき
-extension VerbFrame where Head: ComplexTransitiveVerb {
+extension ComplexTransitiveVerb {
   /// She made buying gifts stressful.
-  public init<S: Nominal, O: VerbPhrase, C: Adjective>(subject: S, object: Gerund<O>, complement: C)
-  where
-    Pattern == SVOC<S, Gerund<O>, C>, Saturation == Complete
-  { self.init(SVOC(subject: subject, object: object, complement: complement)) }
-  /// the man who made buying gifts stressful
-  public init<A: Antecedent, O: VerbPhrase, C: Adjective>(subject: Gap<A>, object: Gerund<O>, complement: C)
-  where
-    Pattern == SVOC<Gap<A>, Gerund<O>, C>, Saturation == MissingSubject<A>
-  { self.init(SVOC(subject: subject, object: object, complement: complement)) }
-  /// to make buying gifts stressful
-  public init<O: VerbPhrase, C: Adjective>(object: Gerund<O>, complement: C)
-  where
-    Pattern == SVOC<Unspoken, Gerund<O>, C>, Saturation == Subjectless
-  { self.init(SVOC(subject: Unspoken(), object: object, complement: complement)) }
+  public func callAsFunction<S: SubjectPosition, O: VerbPhrase, C: Adjective>(subject: S, object: Gerund<O>, complement: C)
+    -> VerbClause<S, Self, SVOC<Gerund<O>, C>, Subjectless, S.ClauseState>
+  { clause(subject, SVOC(object: object, complement: complement)) }
+
+  /// make buying gifts stressful
+  public func callAsFunction<O: VerbPhrase, C: Adjective>(object: Gerund<O>, complement: C)
+    -> VerbFrame<Self, SVOC<Gerund<O>, C>, Subjectless>
+  { phrase(SVOC(object: object, complement: complement)) }
+
   /// She called buying gifts a problem.
-  public init<S: Nominal, O: VerbPhrase, C: NounPhrase>(subject: S, object: Gerund<O>, complement: C)
-  where
-    C.Referent == Thing,
-    Pattern == SVOC<S, Gerund<O>, C>, Saturation == Complete
-  { self.init(SVOC(subject: subject, object: object, complement: complement)) }
-  /// the man who called buying gifts a problem
-  public init<A: Antecedent, O: VerbPhrase, C: NounPhrase>(subject: Gap<A>, object: Gerund<O>, complement: C)
-  where
-    C.Referent == Thing,
-    Pattern == SVOC<Gap<A>, Gerund<O>, C>, Saturation == MissingSubject<A>
-  { self.init(SVOC(subject: subject, object: object, complement: complement)) }
-  /// to call buying gifts a problem
-  public init<O: VerbPhrase, C: NounPhrase>(object: Gerund<O>, complement: C)
-  where
-    C.Referent == Thing,
-    Pattern == SVOC<Unspoken, Gerund<O>, C>, Saturation == Subjectless
-  { self.init(SVOC(subject: Unspoken(), object: object, complement: complement)) }
+  public func callAsFunction<S: SubjectPosition, O: VerbPhrase, C: NounPhrase>(subject: S, object: Gerund<O>, complement: C)
+    -> VerbClause<S, Self, SVOC<Gerund<O>, C>, Subjectless, S.ClauseState>
+  where C.Referent == Thing { clause(subject, SVOC(object: object, complement: complement)) }
+
+  /// call buying gifts a problem
+  public func callAsFunction<O: VerbPhrase, C: NounPhrase>(object: Gerund<O>, complement: C)
+    -> VerbFrame<Self, SVOC<Gerund<O>, C>, Subjectless>
+  where C.Referent == Thing { phrase(SVOC(object: object, complement: complement)) }
 }
 
 // MARK: - 第5文型 SVOC で、C が動詞の原形
 
-extension VerbFrame where Head: TakesBareInfinitive {
-  /// She watched him open the box.
-  public init<S: Nominal, O: NounPhrase, C: VerbPhrase>(subject: S, object: O, complement: C)
-  where
-    C.Saturation: PlainForm,
-    Pattern == SVOC<S, O, BareInfinitive<C>>, Saturation == Complete
-  { self.init(SVOC(subject: subject, object: object, complement: BareInfinitive(content: complement))) }
-  /// the woman who watched him open the box
-  public init<A: Antecedent, O: NounPhrase, C: VerbPhrase>(subject: Gap<A>, object: O, complement: C)
-  where
-    C.Saturation: PlainForm,
-    Pattern == SVOC<Gap<A>, O, BareInfinitive<C>>, Saturation == MissingSubject<A>
-  { self.init(SVOC(subject: subject, object: object, complement: BareInfinitive(content: complement))) }
-  /// the man that she watched open the box
-  public init<S: Nominal, A: Antecedent, C: VerbPhrase>(subject: S, object: Gap<A>, complement: C)
-  where
-    C.Saturation: PlainForm,
-    Pattern == SVOC<S, Gap<A>, BareInfinitive<C>>, Saturation == MissingObject<A>
-  { self.init(SVOC(subject: subject, object: object, complement: BareInfinitive(content: complement))) }
-  /// to watch him open the box / watching him open the box
-  public init<O: NounPhrase, C: VerbPhrase>(object: O, complement: C)
-  where
-    C.Saturation: PlainForm,
-    Pattern == SVOC<Unspoken, O, BareInfinitive<C>>, Saturation == Subjectless
-  { self.init(SVOC(subject: Unspoken(), object: object, complement: BareInfinitive(content: complement))) }
+extension TakesBareInfinitive {
+  /// She watched him open the box. / the woman who `▢ watched him open the box`
+  public func callAsFunction<S: SubjectPosition, O: NounPhrase, C: VerbPhrase>(subject: S, object: O, complement: C)
+    -> VerbClause<S, Self, SVOC<O, BareInfinitive<C>>, Subjectless, S.ClauseState>
+  where C.Saturation == Subjectless, C.Aspect == SimpleAspect { clause(subject, SVOC(object: object, complement: BareInfinitive(content: complement))) }
+
+  /// the man that `she watched ▢ open the box`
+  public func callAsFunction<S: Nominal, A: Antecedent, C: VerbPhrase>(subject: S, object: Gap<A>, complement: C)
+    -> VerbClause<S, Self, SVOC<Gap<A>, BareInfinitive<C>>, SubjectlessMissingObject<A>, MissingObject<A>>
+  where C.Saturation == Subjectless, C.Aspect == SimpleAspect { clause(subject, SVOC(object: object, complement: BareInfinitive(content: complement))) }
+
+  /// watch him open the box
+  public func callAsFunction<O: NounPhrase, C: VerbPhrase>(object: O, complement: C)
+    -> VerbFrame<Self, SVOC<O, BareInfinitive<C>>, Subjectless>
+  where C.Saturation == Subjectless, C.Aspect == SimpleAspect { phrase(SVOC(object: object, complement: BareInfinitive(content: complement))) }
+
+  /// someone to `watch ▢ open the box`
+  public func callAsFunction<A: Antecedent, C: VerbPhrase>(object: Gap<A>, complement: C)
+    -> VerbFrame<Self, SVOC<Gap<A>, BareInfinitive<C>>, SubjectlessMissingObject<A>>
+  where C.Saturation == Subjectless, C.Aspect == SimpleAspect { phrase(SVOC(object: object, complement: BareInfinitive(content: complement))) }
+
+  @available(*, unavailable, message: "知覚動詞や使役動詞の補語は、完了形にしません: watch him open it")
+  public func callAsFunction<S: SubjectPosition, O: _Argument, C: VerbPhrase>(subject: S, object: O, complement: C)
+    -> VerbClause<S, Self, SVOC<O, BareInfinitive<C>>, Subjectless, S.ClauseState>
+  where C.Saturation == Subjectless, C.Aspect: _IsPerfect { fatalError() }
+
+  @available(*, unavailable, message: "知覚動詞や使役動詞の補語は、完了形にしません: watch him open it")
+  public func callAsFunction<O: _Argument, C: VerbPhrase>(object: O, complement: C)
+    -> VerbFrame<Self, SVOC<O, BareInfinitive<C>>, Subjectless>
+  where C.Saturation == Subjectless, C.Aspect: _IsPerfect { fatalError() }
 }
 
 // MARK: - 決まった前置詞で相手を取る
 
-extension VerbFrame where Head: TakesObjectWithTo {
-  /// She listens to music.
-  public init<S: Nominal, O: PrepositionObject>(subject: S, to object: O)
-  where
-    Pattern == SVA<S, To<O>>, Saturation == Complete
-  { self.init(SVA(subject: subject, phrase: To(object))) }
-  /// the man who listens to music
-  public init<A: Antecedent, O: PrepositionObject>(subject: Gap<A>, to object: O)
-  where
-    Pattern == SVA<Gap<A>, To<O>>, Saturation == MissingSubject<A>
-  { self.init(SVA(subject: subject, phrase: To(object))) }
-  /// the music that she listens to
-  public init<S: Nominal, A: Antecedent>(subject: S, to object: Gap<A>)
-  where
-    Pattern == SVA<S, To<Gap<A>>>, Saturation == MissingObject<A>
-  { self.init(SVA(subject: subject, phrase: To(gap: object))) }
-  /// to listen to music
-  public init<O: PrepositionObject>(to object: O)
-  where
-    Pattern == SVA<Unspoken, To<O>>, Saturation == Subjectless
-  { self.init(SVA(subject: Unspoken(), phrase: To(object))) }
-  /// music to listen to
-  public init<A: Antecedent>(to object: Gap<A>)
-  where
-    Pattern == SVA<Unspoken, To<Gap<A>>>, Saturation == SubjectlessMissingObject<A>
-  { self.init(SVA(subject: Unspoken(), phrase: To(gap: object))) }
+extension TakesObjectWithTo {
+  /// She listens to music. / the man who `▢ listens to music`
+  public func callAsFunction<S: SubjectPosition, O: PrepositionObject>(subject: S, to object: O)
+    -> VerbClause<S, Self, SVA<To<O>>, Subjectless, S.ClauseState>
+  { clause(subject, SVA(phrase: To(object))) }
+
+  /// the music that `she listens to ▢`
+  public func callAsFunction<S: Nominal, A: Antecedent>(subject: S, to object: Gap<A>)
+    -> VerbClause<S, Self, SVA<To<Gap<A>>>, SubjectlessMissingObject<A>, MissingObject<A>>
+  { clause(subject, SVA(phrase: To(gap: object))) }
+
+  /// listen to music
+  public func callAsFunction<O: PrepositionObject>(to object: O)
+    -> VerbFrame<Self, SVA<To<O>>, Subjectless>
+  { phrase(SVA(phrase: To(object))) }
+
+  /// music to `listen to ▢`
+  public func callAsFunction<A: Antecedent>(to object: Gap<A>)
+    -> VerbFrame<Self, SVA<To<Gap<A>>>, SubjectlessMissingObject<A>>
+  { phrase(SVA(phrase: To(gap: object))) }
 }
 
-extension VerbFrame where Head: TakesObjectWithFor {
-  /// She waited for him.
-  public init<S: Nominal, O: PrepositionObject>(subject: S, for object: O)
-  where
-    Pattern == SVA<S, For<O>>, Saturation == Complete
-  { self.init(SVA(subject: subject, phrase: For(object))) }
-  /// the man who waited for her
-  public init<A: Antecedent, O: PrepositionObject>(subject: Gap<A>, for object: O)
-  where
-    Pattern == SVA<Gap<A>, For<O>>, Saturation == MissingSubject<A>
-  { self.init(SVA(subject: subject, phrase: For(object))) }
-  /// the man that she waited for
-  public init<S: Nominal, A: Antecedent>(subject: S, for object: Gap<A>)
-  where
-    Pattern == SVA<S, For<Gap<A>>>, Saturation == MissingObject<A>
-  { self.init(SVA(subject: subject, phrase: For(gap: object))) }
-  /// to wait for him
-  public init<O: PrepositionObject>(for object: O)
-  where
-    Pattern == SVA<Unspoken, For<O>>, Saturation == Subjectless
-  { self.init(SVA(subject: Unspoken(), phrase: For(object))) }
-  /// a friend to wait for
-  public init<A: Antecedent>(for object: Gap<A>)
-  where
-    Pattern == SVA<Unspoken, For<Gap<A>>>, Saturation == SubjectlessMissingObject<A>
-  { self.init(SVA(subject: Unspoken(), phrase: For(gap: object))) }
+extension TakesObjectWithFor {
+  /// She waited for him. / the man who `▢ waited for her`
+  public func callAsFunction<S: SubjectPosition, O: PrepositionObject>(subject: S, for object: O)
+    -> VerbClause<S, Self, SVA<For<O>>, Subjectless, S.ClauseState>
+  { clause(subject, SVA(phrase: For(object))) }
+
+  /// the man that `she waited for ▢`
+  public func callAsFunction<S: Nominal, A: Antecedent>(subject: S, for object: Gap<A>)
+    -> VerbClause<S, Self, SVA<For<Gap<A>>>, SubjectlessMissingObject<A>, MissingObject<A>>
+  { clause(subject, SVA(phrase: For(gap: object))) }
+
+  /// wait for him
+  public func callAsFunction<O: PrepositionObject>(for object: O)
+    -> VerbFrame<Self, SVA<For<O>>, Subjectless>
+  { phrase(SVA(phrase: For(object))) }
+
+  /// a friend to `wait for ▢`
+  public func callAsFunction<A: Antecedent>(for object: Gap<A>)
+    -> VerbFrame<Self, SVA<For<Gap<A>>>, SubjectlessMissingObject<A>>
+  { phrase(SVA(phrase: For(gap: object))) }
 }
 
-extension VerbFrame where Head: TakesObjectWithAt {
-  /// She looked at him.
-  public init<S: Nominal, O: PrepositionObject>(subject: S, at object: O)
-  where
-    Pattern == SVA<S, At<O>>, Saturation == Complete
-  { self.init(SVA(subject: subject, phrase: At(object))) }
-  /// the man who looked at her
-  public init<A: Antecedent, O: PrepositionObject>(subject: Gap<A>, at object: O)
-  where
-    Pattern == SVA<Gap<A>, At<O>>, Saturation == MissingSubject<A>
-  { self.init(SVA(subject: subject, phrase: At(object))) }
-  /// the man that she looked at
-  public init<S: Nominal, A: Antecedent>(subject: S, at object: Gap<A>)
-  where
-    Pattern == SVA<S, At<Gap<A>>>, Saturation == MissingObject<A>
-  { self.init(SVA(subject: subject, phrase: At(gap: object))) }
-  /// to look at him
-  public init<O: PrepositionObject>(at object: O)
-  where
-    Pattern == SVA<Unspoken, At<O>>, Saturation == Subjectless
-  { self.init(SVA(subject: Unspoken(), phrase: At(object))) }
-  /// a phone to look at
-  public init<A: Antecedent>(at object: Gap<A>)
-  where
-    Pattern == SVA<Unspoken, At<Gap<A>>>, Saturation == SubjectlessMissingObject<A>
-  { self.init(SVA(subject: Unspoken(), phrase: At(gap: object))) }
+extension TakesObjectWithAt {
+  /// She looked at him. / the man who `▢ looked at her`
+  public func callAsFunction<S: SubjectPosition, O: PrepositionObject>(subject: S, at object: O)
+    -> VerbClause<S, Self, SVA<At<O>>, Subjectless, S.ClauseState>
+  { clause(subject, SVA(phrase: At(object))) }
+
+  /// the man that `she looked at ▢`
+  public func callAsFunction<S: Nominal, A: Antecedent>(subject: S, at object: Gap<A>)
+    -> VerbClause<S, Self, SVA<At<Gap<A>>>, SubjectlessMissingObject<A>, MissingObject<A>>
+  { clause(subject, SVA(phrase: At(gap: object))) }
+
+  /// look at him
+  public func callAsFunction<O: PrepositionObject>(at object: O)
+    -> VerbFrame<Self, SVA<At<O>>, Subjectless>
+  { phrase(SVA(phrase: At(object))) }
+
+  /// a phone to `look at ▢`
+  public func callAsFunction<A: Antecedent>(at object: Gap<A>)
+    -> VerbFrame<Self, SVA<At<Gap<A>>>, SubjectlessMissingObject<A>>
+  { phrase(SVA(phrase: At(gap: object))) }
 }
 
 // MARK: - 場所も必要
 
-extension VerbFrame where Head: PlacementVerb {
-  /// She put the phone on the table.
-  public init<S: Nominal, O: NounPhrase, P: PlacePhrase>(subject: S, object: O, place: P)
-  where
-    Pattern == SVOA<S, O, Place<P>>, Saturation == Complete
-  { self.init(SVOA(subject: subject, object: object, phrase: Place(phrase: place))) }
-  /// the man who put the phone on the table
-  public init<A: Antecedent, O: NounPhrase, P: PlacePhrase>(subject: Gap<A>, object: O, place: P)
-  where
-    Pattern == SVOA<Gap<A>, O, Place<P>>, Saturation == MissingSubject<A>
-  { self.init(SVOA(subject: subject, object: object, phrase: Place(phrase: place))) }
-  /// the phone that she put on the table
-  public init<S: Nominal, A: Antecedent, P: PlacePhrase>(subject: S, object: Gap<A>, place: P)
-  where
-    Pattern == SVOA<S, Gap<A>, Place<P>>, Saturation == MissingObject<A>
-  { self.init(SVOA(subject: subject, object: object, phrase: Place(phrase: place))) }
-  /// to put the phone on the table
-  public init<O: NounPhrase, P: PlacePhrase>(object: O, place: P)
-  where
-    Pattern == SVOA<Unspoken, O, Place<P>>, Saturation == Subjectless
-  { self.init(SVOA(subject: Unspoken(), object: object, phrase: Place(phrase: place))) }
+extension PlacementVerb {
+  /// She put the phone on the table. / the man who `▢ put the phone on the table`
+  public func callAsFunction<S: SubjectPosition, O: NounPhrase, P: PlacePhrase>(subject: S, object: O, place: P)
+    -> VerbClause<S, Self, SVOA<O, Place<P>>, Subjectless, S.ClauseState>
+  { clause(subject, SVOA(object: object, phrase: Place(phrase: place))) }
+
+  /// the phone that `she put ▢ on the table`
+  public func callAsFunction<S: Nominal, A: Antecedent, P: PlacePhrase>(subject: S, object: Gap<A>, place: P)
+    -> VerbClause<S, Self, SVOA<Gap<A>, Place<P>>, SubjectlessMissingObject<A>, MissingObject<A>>
+  { clause(subject, SVOA(object: object, phrase: Place(phrase: place))) }
+
+  /// put the phone on the table
+  public func callAsFunction<O: NounPhrase, P: PlacePhrase>(object: O, place: P)
+    -> VerbFrame<Self, SVOA<O, Place<P>>, Subjectless>
+  { phrase(SVOA(object: object, phrase: Place(phrase: place))) }
+
+  /// a phone to `put ▢ on the table`
+  public func callAsFunction<A: Antecedent, P: PlacePhrase>(object: Gap<A>, place: P)
+    -> VerbFrame<Self, SVOA<Gap<A>, Place<P>>, SubjectlessMissingObject<A>>
+  { phrase(SVOA(object: object, phrase: Place(phrase: place))) }
 }

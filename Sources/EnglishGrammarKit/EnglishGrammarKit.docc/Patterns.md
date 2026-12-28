@@ -4,7 +4,7 @@
 
 ## Overview
 
-動詞の分類がprotocolで、文型が型です。動詞が準拠しているprotocolに応じて、``VerbFrame`` の `init` が使えるようになります。
+動詞の分類がprotocolで、文型が型です。動詞が準拠しているprotocolに応じて、渡せる引数が決まります。引数を渡すと、``VerbFrame`` ができます。
 
 | 文型 | 型 | 動詞 | 例 |
 |---|---|---|---|
@@ -20,18 +20,18 @@
 自動詞は目的語を取りません。他動詞は目的語が必要です。
 
 ```swift
-Sleep(subject: She())
+She().predicate(Sleep())
 // → She sleeps.
 
-Like(subject: She(), object: Music())
+She().predicate(Like(object: Music()))
 // → She likes music.
 ```
 
 ```swift
-Sleep(subject: She(), object: Room().the())
+She().predicate(Sleep(object: Room().the()))
 // error: sleep は自動詞です。目的語は取れません
 
-Like(subject: She())
+She().predicate(Like())
 // error: like は他動詞です。何が好きなのか、目的語が必要です
 ```
 
@@ -40,18 +40,18 @@ Like(subject: She())
 be や look は、主語と補語をつなぎます。名詞も補語にできるのは ``NominalLinkingVerb`` だけです。
 
 ```swift
-Look(subject: She(), complement: Happy())
+She().predicate(Look(complement: Happy()))
 // → She looks happy.
 
-Become(subject: She(), complement: Teacher().a())
+She().predicate(Become(complement: Teacher().a()))
 // → She becomes a teacher.
 ```
 
 ```swift
-Look(subject: She(), complement: Teacher().a())
+She().predicate(Look(complement: Teacher().a()))
 // error: look の後ろに名詞を続けるときは、ふつう look like a teacher とします
 
-Be(subject: She(), complement: Teacher().plural())
+She().predicate(Be(complement: Teacher().plural()))
 // error: 主語の人が単数なら、補語も単数にします
 ```
 
@@ -60,21 +60,21 @@ Be(subject: She(), complement: Teacher().plural())
 第4文型は、第3文型に書き換えられます。受け手の前置詞は、give 型なら to、buy 型なら for です。
 
 ```swift
-Give(subject: She(), indirectObject: He(), directObject: Book().a())
+She().predicate(Give(indirectObject: He(), directObject: Book().a()))
 // → She gives him a book.
 
-Give(subject: She(), object: It(), to: He())
+She().predicate(Give(object: It(), to: He()))
 // → She gives it to him.
 
-Buy(subject: She(), object: It()).for(He())
+She().predicate(Buy(object: It())).for(He())
 // → She buys it for him.
 ```
 
 ```swift
-Give(subject: She(), indirectObject: He(), directObject: It())
+She().predicate(Give(indirectObject: He(), directObject: It()))
 // error: 直接目的語が代名詞のときは、give it to him の形にします
 
-Buy(subject: She(), object: It()).to(He())
+She().predicate(Buy(object: It())).to(He())
 // error: buy の受け手は to ではなく for で表します
 ```
 
@@ -83,10 +83,10 @@ Buy(subject: She(), object: It()).to(He())
 第5文型の補語は、目的語を説明します。see や make では、動詞の原形も補語になります。
 
 ```swift
-Call(subject: She(), object: It(), complement: Problem().a())
+She().predicate(Call(object: It(), complement: Problem().a()))
 // → She calls it a problem.
 
-Watch(subject: She(), object: He(), complement: Open(object: Box().the()))
+She().predicate(Watch(object: He(), complement: Open(object: Box().the())))
 // → She watches him open the box.
 ```
 
@@ -95,21 +95,21 @@ Watch(subject: She(), object: He(), complement: Open(object: Box().the()))
 「〜を聞く」は listen to です。日本語の「を」につられると、前置詞を忘れます。
 
 ```swift
-Listen(subject: She(), to: Music())
+She().predicate(Listen(to: Music()))
 // → She listens to music.
 
-Wait(subject: She(), for: He())
+She().predicate(Wait(for: He()))
 // → She waits for him.
 ```
 
 ```swift
-Listen(subject: She(), object: Music())
+She().predicate(Listen(object: Music()))
 // error: listen は自動詞です。「〜を聞く」は listen to … で、to: に書きます
 
-Arrive(subject: She()).to(City().the())
+She().predicate(Arrive()).to(City().the())
 // error: arrive には to ではなく at か in を使います
 
-Discuss(subject: She(), object: It()).about(Movie().the())
+She().predicate(Discuss(object: It())).about(Movie().the())
 // error: discuss は他動詞です。about は要りません
 ```
 
@@ -118,12 +118,12 @@ Discuss(subject: She(), object: It()).about(Movie().the())
 put は、どこに置くかまで言わないと文になりません。
 
 ```swift
-Put(subject: She(), object: It(), place: On(Table().the()))
+She().predicate(Put(object: It(), place: On(Table().the())))
 // → She puts it on the table.
 ```
 
 ```swift
-Put(subject: She(), object: It())
+She().predicate(Put(object: It()))
 // error: put には場所も必要です
 ```
 

@@ -7,7 +7,7 @@ private struct Emma: ProperNoun, RefersToPerson { static let spelling = Spelling
 
   /// All 29 verbs, in the forms that change their spelling.
   @Test func everyVerb() {
-    func forms<C: Clause>(_ clause: C) -> [String] where C.Saturation == Complete, C.Polarity == Affirmative {
+    func forms(_ clause: some PlainClause<some Verb>) -> [String] {
       [
         clause.render().text,
         clause.tense(Past()).render().text,

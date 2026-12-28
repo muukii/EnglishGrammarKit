@@ -11,16 +11,17 @@
 ```swift
 import EnglishGrammarKit
 
-let sentence = PickUp(
-  subject: She(),
-  object: Phone()
-    .the()
-    .old()
-    .that { phone in
-      Leave(subject: He(), object: phone)
-        .tense(Past())
-        .on(Table().the())
-    }
+let sentence = She().predicate(
+  PickUp(
+    object: Phone()
+      .the()
+      .old()
+      .that { phone in
+        He().predicate(Leave(object: phone))
+          .tense(Past())
+          .on(Table().the())
+      }
+  )
 )
 .tense(Past())
 .manner(Quickly())
@@ -73,26 +74,26 @@ struct ToInfinitive<…>: VerbalPhrase, Nominal, Adjectival, Adverbial, Compleme
 struct Gerund<…>:       VerbalPhrase, Nominal, Complement                          // 動名詞は名詞の働き
 struct RelativeClause<…>: Clause, Adjectival                                       // 節で、名詞にかかる
 
-enum EatVerb: IntransitiveVerb, TransitiveVerb   // 自動詞でも他動詞でもある
-enum GiveVerb: GiveTypeVerb                      // 目的語を2つ取れて、to で書き換えられる
+struct EatVerb: IntransitiveVerb, TransitiveVerb   // 自動詞でも他動詞でもある
+struct GiveVerb: GiveTypeVerb                      // 目的語を2つ取れて、to で書き換えられる
 ```
 
 `Phone()` は語で、`Phone().the()` は句です。主語や目的語になれるのは句だけなので、冠詞を忘れるとコンパイルできません。間違えると、理由がエラーに出ます。
 
 ```swift
-Buy(subject: She(), object: Phone())
+She().predicate(Buy(object: Phone()))
 // error: 可算名詞の単数には a / the / my などが必要です
 
-Buy(subject: She(), object: It()).modal(Can()).tense(Past())
+She().predicate(Buy(object: It())).modal(Can()).tense(Past())
 // error: 助動詞の後ろは原形です
 
-Be(subject: FormalIt(), complement: Happy(), to: See(object: You()))
+FormalIt().predicate(Be(complement: Happy(), to: See(object: You())))
 // error: happy は人の気持ちです。it is ではなく I am happy to … とします
 
-Listen(subject: She(), object: Music())
+She().predicate(Listen(object: Music()))
 // error: listen は自動詞です。「〜を聞く」は listen to … で、to: に書きます
 
-PickUp(subject: She(), object: Phone().the().that { _ in Leave(subject: He(), object: It()) })
+She().predicate(PickUp(object: Phone().the().that { _ in He().predicate(Leave(object: It())) }))
 // error: 節に空いた場所がありません。the phone that he left it のように、二重に書いていませんか
 ```
 
@@ -101,36 +102,54 @@ PickUp(subject: She(), object: Phone().the().that { _ in Leave(subject: He(), ob
 単語も、限定詞も、時制も、1つずつが型です。文を書くと、書いたことがすべて型に残ります。
 
 ```swift
-let sentence = Like(subject: She(), object: Phone().the().old()).tense(Past())
+let sentence = She().predicate(Like(object: Phone().the().old())).tense(Past())
 
 print(type(of: sentence))
-// TensedVerb<
-//   VerbFrame<LikeVerb, SVO<She, ModifiedNoun<DeterminedNoun<Phone, The>, Old>>, Complete>,
-//   Past<NoTime>
+// SubjectPredicate<
+//   Past<NoTime>,        ← 時制
+//   She,                 ← 主語
+//   VerbFrame<LikeVerb, SVO<DeterminedNoun<ModifiedNoun<Phone, Old>, The>>, Subjectless>,  ← 述語
+//   Affirmative,         ← 肯定
+//   SimpleAspect,        ← 完了形ではない
+//   Complete             ← 足りないものがない
 // >
 print(MemoryLayout.size(ofValue: sentence))  // 0
 ```
 
-値は0バイトです。型のほかには、何も持っていません。`SVO` は文型、`Complete` は「足りないものがない」という意味です。
+値は0バイトです。型のほかには、何も持っていません。
+
+### 書く順とtypeの順
+
+書く順は書きやすさのため、typeの順は文法のまとまりのためにあります。同じ文は、どの順に書いても同じ型になります。
+
+```swift
+var sentence = She().predicate(Buy(object: Phone().a().old())).tense(Past())
+sentence = Buy(subject: She(), object: Phone().old().a()).tense(Past())   // 同じ型なので、代入できる
+```
+
+主語は述語の前、時制は節の先頭、限定詞は形容詞の外側に入ります。形容詞どうし、副詞や前置詞句どうしだけは、書いた順が型に残ります。
+
+自分の節を `body` で組み立てるときは、`some PlainClause<BuyVerb>` と書きます。まだ何も付いていない節という意味で、外から時制、否定、完了形を付けられます。
 
 次の文も書けて、これも0バイトです。
 
 ```swift
-Be(subject: Gerund(Buy(object: Gift().plural())), complement: Stressful())
+Gerund(Buy(object: Gift().plural())).predicate(Be(complement: Stressful()))
   .modal(Can())
   .but(
-    Be(
-      subject: FormalIt(),
-      complement: Great(),
-      to: Watch(
-        object: Someone(),
-        complement: Open(
-          object: Gift().a().that(.omitted) { gift in
-            Buy(subject: You(), indirectObject: TheySingular(), directObject: gift).perfect(.contracted)
-          }
+    FormalIt().predicate(
+      Be(
+        complement: Great(),
+        to: Watch(
+          object: Someone(),
+          complement: Open(
+            object: Gift().a().that(.omitted) { gift in
+              You().predicate(Buy(indirectObject: TheySingular(), directObject: gift)).perfect(.contracted)
+            }
+          )
         )
+        .purpose(See(object: Reaction().their()))
       )
-      .purpose(See(object: Reaction().their()))
     )
     .modal(Can())
     .focus(Also())
@@ -143,43 +162,43 @@ Be(subject: Gerund(Buy(object: Gift().plural())), complement: Stressful())
 ## 5文型
 
 ```swift
-Sleep(subject: She())                                                 // SV    She sleeps.
-Look(subject: She(), complement: Happy())                             // SVC   She looks happy.
-Like(subject: She(), object: Music())                                 // SVO   She likes music.
-Give(subject: She(), indirectObject: He(), directObject: Book().a())  // SVOO  She gives him a book.
-Make(subject: She(), object: He(), complement: Happy())               // SVOC  She makes him happy.
+She().predicate(Sleep())                                                // SV    She sleeps.
+She().predicate(Look(complement: Happy()))                              // SVC   She looks happy.
+She().predicate(Like(object: Music()))                                  // SVO   She likes music.
+She().predicate(Give(indirectObject: He(), directObject: Book().a()))   // SVOO  She gives him a book.
+She().predicate(Make(object: He(), complement: Happy()))                // SVOC  She makes him happy.
 ```
 
 同じ英文でも、構造が違えば木が変わります。
 
 ```swift
-Make(subject: She(), indirectObject: He(), directObject: Teacher().a())  // 彼に先生を作る
-Make(subject: She(), object: He(), complement: Teacher().a())            // 彼を先生にする
+She().predicate(Make(indirectObject: He(), directObject: Teacher().a()))  // 彼に先生を作る
+She().predicate(Make(object: He(), complement: Teacher().a()))            // 彼を先生にする
 // どちらも She makes him a teacher.
 
-See(subject: I(), object: Man().the()).in(Room().the())   // in は see にかかる
-See(subject: I(), object: Man().the().in(Room().the()))   // in は man にかかる
+I().predicate(See(object: Man().the())).in(Room().the())   // in は see にかかる
+I().predicate(See(object: Man().the().in(Room().the())))   // in は man にかかる
 // どちらも I see the man in the room.
 ```
 
 ## 動詞句と準動詞
 
-`subject:` を書かなければ、動詞句になります。それだけでは文になりませんが、準動詞にすると、ほかの文の部品になります。
+動詞に目的語などを渡すと、動詞句になります。それだけでは文になりませんが、主語に続けると節に、準動詞にすると、ほかの文の部品になります。
 
 ```swift
-Be(subject: Gerund(Buy(object: Gift().plural())), complement: Stressful())
+Gerund(Buy(object: Gift().plural())).predicate(Be(complement: Stressful()))
 // → Buying gifts is stressful.
 
-Want(subject: She(), object: ToInfinitive(Buy(object: Gift().plural())))
+She().predicate(Want(object: ToInfinitive(Buy(object: Gift().plural()))))
 // → She wants to buy gifts.
 
-Want(subject: She(), object: Book().a().to { Read(object: $0) })
+She().predicate(Want(object: Book().a().to { Read(object: $0) }))
 // → She wants a book to read.
 
-Go(subject: She()).purpose(Buy(object: Gift().plural()))
+She().predicate(Go()).purpose(Buy(object: Gift().plural()))
 // → She goes to buy gifts.
 
-Watch(subject: She(), object: He(), complement: Buy(object: Gift().plural()))
+She().predicate(Watch(object: He(), complement: Buy(object: Gift().plural())))
 // → She watches him buy gifts.
 ```
 
@@ -188,9 +207,9 @@ Watch(subject: She(), object: He(), complement: Buy(object: Gift().plural()))
 | SwiftUI | EnglishGrammarKit |
 |---|---|
 | `View` | `Clause`（節）と `NounPhrase`（名詞句） |
-| `init` の引数 | ないと文が壊れるもの。主語、目的語、補語 |
+| `init` の引数 | ないと文が壊れるもの。目的語、補語 |
 | modifier | 外しても文が成り立つもの。形容詞、副詞、前置詞句、関係代名詞の節 |
-| `ModifiedContent<Text, …>` | `ModifiedNoun<Phone, Old>`、`ModifiedVerb<…, Quickly>` |
+| `ModifiedContent<Text, …>` | `ModifiedNoun<Phone, Old>`、`ModifiedVerb<…, Quickly>`。ただし、書いた順ではなく文法のまとまりの順に入る |
 | `EnvironmentValues` | 時制、否定、疑問、数、格。中にある関係代名詞の節にも、時制が届く |
 | `body` | 自分の部品を `body` で組み立てられる |
 
@@ -207,10 +226,10 @@ struct Advice: UncountableNoun { static let spelling = Spelling("advice") }
 struct Heavy: AttributiveAdjective { static let form = AdjectiveForm("heavy", .size) }
 struct Loudly: MannerAdverb { static let text = "loudly" }
 
-enum DrinkVerb: IntransitiveVerb, TransitiveVerb {
+struct DrinkVerb: IntransitiveVerb, TransitiveVerb {
   static let forms = VerbForms("drink", past: "drank", pastParticiple: "drunk")
 }
-typealias Drink<P: SentencePattern, S: Saturation> = VerbFrame<DrinkVerb, P, S>
+let Drink = DrinkVerb()
 ```
 
 最初から入っている単語は [Vocabulary](Sources/EnglishGrammarKit/Vocabulary) に、品詞ごとにまとめています。

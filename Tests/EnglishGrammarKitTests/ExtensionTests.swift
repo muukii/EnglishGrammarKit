@@ -10,15 +10,15 @@ private struct Emma: ProperNoun, RefersToPerson { static let spelling = Spelling
 private struct Heavy: AttributiveAdjective { static let form = AdjectiveForm("heavy", .size) }
 private struct Loudly: MannerAdverb { static let text = "loudly" }
 
-private enum DrinkVerb: IntransitiveVerb, TransitiveVerb {
+private struct DrinkVerb: IntransitiveVerb, TransitiveVerb {
   static let forms = VerbForms("drink", past: "drank", pastParticiple: "drunk")
 }
-private typealias Drink<P: SentencePattern, S: Saturation> = VerbFrame<DrinkVerb, P, S>
+private let Drink = DrinkVerb()
 
 private struct ForgottenPhone<Owner: NounPhrase>: NounPhrase {
   let owner: Owner
 
-  var body: some NounPhrase<Determined, Singular, Thing> {
+  var body: some NounPhrase<Described, Singular, Thing> {
     Phone().the().old().that { Leave(subject: owner, object: $0).tense(Past()) }
   }
 }
@@ -26,7 +26,7 @@ private struct ForgottenPhone<Owner: NounPhrase>: NounPhrase {
 private struct MorningRoutine<Drinker: NounPhrase>: Clause, Sentence {
   let drinker: Drinker
 
-  var body: some Clause<DrinkVerb, Complete> {
+  var body: some PlainClause<DrinkVerb> {
     Drink(subject: drinker, object: Coffee()).frequency(Always()).at(School())
   }
 }
@@ -53,9 +53,11 @@ private struct MorningRoutine<Drinker: NounPhrase>: Clause, Sentence {
     #expect(
       MorningRoutine(drinker: They()).tense(Past()).question().render().text
         == "Did they always drink coffee at school?")
-    // Attaching to a composed noun phrase keeps its determiner.
     #expect(
-      Like(subject: I(), object: ForgottenPhone(owner: He()).black()).render().text
-        == "I like the old black phone that he left.")
+      MorningRoutine(drinker: She()).negative().render().text == "She does not always drink coffee at school.")
+    #expect(MorningRoutine(drinker: She()).perfect().render().text == "She has always drunk coffee at school.")
+    #expect(
+      MorningRoutine(drinker: She()).modal(Can()).negative(.contracted).question().render().text
+        == "Can't she always drink coffee at school?")
   }
 }

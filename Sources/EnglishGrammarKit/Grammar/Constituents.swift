@@ -28,7 +28,7 @@ public protocol Constituent: Sendable {}
 ///
 /// ```swift
 /// struct Phone: CountableNoun, RefersToThing { … }   // 名詞
-/// enum BuyVerb: BuyTypeVerb { … }                    // 動詞
+/// struct BuyVerb: BuyTypeVerb { … }                  // 動詞
 /// struct Old: AttributiveAdjective { … }             // 形容詞
 /// ```
 public protocol Word: Constituent {}
