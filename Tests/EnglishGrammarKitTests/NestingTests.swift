@@ -236,6 +236,30 @@ private func same<T: NounPhrase>(_ nested: T, _ flat: T, _ text: String, sourceL
     #expect("\(She { Eat() }.render().text)" == "She eats.")
   }
 
+  /// Every dot that takes a closure, where the surrounding call takes `Any`, as `print` does.
+  @Test func dotsInsideOtherCalls() {
+    func text(_ values: Any...) -> String { values.map { "\($0)" }.joined() }
+    #expect(text(She { Sleep() }.on { The { Table() } }.render().text) == "She sleeps on the table.")
+    #expect(text(She { Sleep() }.in { The { Room() } }.with { He() }.render().text) == "She sleeps in the room with him.")
+    #expect(text(She { Come() }.from { School() }.tense(Past()).render().text) == "She came from school.")
+    #expect(text(She { Work() }.at { School() }.render().text) == "She works at school.")
+    #expect(text(She { Go() }.to { School() }.render().text) == "She goes to school.")
+    #expect(text(She { Buy { It() } }.for { He() }.render().text) == "She buys it for him.")
+    #expect(text(She { Talk() }.about { The { Movie() } }.render().text) == "She talks about the movie.")
+    #expect(text(She { Eat() }.negative().with { He() }.render().text) == "She does not eat with him.")
+    #expect(text(The { Phone() }.on { The { Table() } }.predicate { Be { Old() } }.render().text) == "The phone on the table is old.")
+    #expect(text(The { Man() }.who { man in man { Leave() } }.predicate { Eat() }.render().text) == "The man who leaves eats.")
+    #expect(text(What { thing in She { Talk() }.about { thing } }.render().text) == "What does she talk about?")
+    #expect(
+      text(I { See { The { Table() }.that { table in He { Leave { It() } }.on { table } } } }.render().text)
+        == "I see the table that he leaves it on.")
+    #expect(text(She { Want { A { Book() }.to { book in Read { book } } } }.render().text) == "She wants a book to read.")
+    #expect("\(She { Sleep() }.on { The { Table() } }.render().text)" == "She sleeps on the table.")
+    #expect(She { Sleep() }.on { The { Table() } }.render().text == "She sleeps on the table.")
+    #expect([She { Go() }.to { School() }.render().text] == ["She goes to school."])
+    #expect(text(type(of: The { Phone() }.on { The { Table() } })) == text(type(of: Phone().the().on(Table().the()))))
+  }
+
   @Test func modifiers() {
     let eat = She { Eat() }
     same(eat.negative().perfect(), She { Eat().perfect().negative() }, "She has not eaten.")
