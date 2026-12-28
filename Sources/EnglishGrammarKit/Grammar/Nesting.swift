@@ -1,0 +1,311 @@
+// 入れ子で書く形。中心の語が必要とする部品を、{ } の中に書きます。
+//
+//     She {
+//       PickUp {
+//         The { Phone().old() }
+//       }
+//     }
+//     .tense(Past())
+//
+// - { } の中: ないと成り立たない部品。主語には述語、動詞には目的語や補語、限定詞には名詞
+// - ドット: 外せる修飾語と、時制、否定、疑問
+//
+// 文の構造が、そのまま字下げになります。型は、引数で書いたときと同じです。
+//
+// Each kind of word has only one function that takes a closure. Its result builder picks the pattern, after the
+// parts inside are known. With one function per pattern instead, the compiler would read the inside once for each,
+// and that multiplies with every level.
+
+/// Keeps a trailing closure away from a function with a labeled argument.
+///
+/// Swift lets `Buy { … }` match `callAsFunction(object:)`, and reads the closure once more to find out that it isn't a
+/// noun. A last parameter of this type takes the closure instead, and the function is out right away.
+public typealias _NotNested = () -> Never
+
+// MARK: - 主語の中に、述語を書く
+
+/// A predicate that was checked against its subject. It makes the clause once the subject is there.
+///
+/// `Result` stands for the whole type of the clause. With its parts as separate parameters, Swift 6.0 can't type
+/// `x = She { Eat().perfect() }` when it knows the type of `x`.
+public struct _Predicated<Subject: SubjectPosition, Result>: Sendable {
+  let clause: @Sendable (Subject) -> Result
+}
+
+public typealias _PredicatedBy<S: SubjectPosition, P: VerbHeaded, State: Saturation> =
+  _Predicated<S, PredicateClause<S, P, State>>
+
+/// The polarity and aspect of a predicate that doesn't compile.
+///
+/// It isn't `Affirmative`, so a second `.negative()` outside can't take the predicate itself for the mistake.
+public enum _Undecided: Polarity, Aspect {
+  public static func _decide(_ environment: inout _GrammarEnvironment) {}
+}
+
+extension SubjectPosition {
+  /// 述語を中に書いて、節にします。`.predicate(…)` と同じ型です。
+  ///
+  /// 戻り値は ``SubjectPredicate`` です。
+  ///
+  /// - 正: `She { Buy { A { Gift() } } }` → She buys a gift.
+  /// - 誤: `Phone { Be { Old() } }` → 可算名詞の単数は、まだ主語になれない
+  public func callAsFunction<Result>(
+    @_PredicateBuilder _ predicate: () -> _Predicated<Self, Result>
+  ) -> Result { predicate().clause(self) }
+}
+
+extension _BareSingular {
+  @available(*, unavailable, message: "可算名詞の単数には a / the / my などが必要です")
+  public func callAsFunction<P: VerbHeaded>(
+    _ predicate: () -> P
+  ) -> PredicateClause<FormalIt, P, P.Saturation.WithSubject> where P.Saturation: _PredicateState { fatalError() }
+}
+
+public typealias _NotPredicated<S: SubjectPosition> =
+  _Predicated<S, SubjectPredicate<UnstatedTense, S, _NoPhrase, _Undecided, _Undecided, Complete>>
+
+private func _predicated<S, P: VerbHeaded, State>(_ phrase: P) -> _PredicatedBy<S, P, State> {
+  let predicate = phrase._structure.predicate
+  return _Predicated { SubjectPredicate(finiteness: UnstatedTense(), subject: $0, predicate: predicate) }
+}
+
+@resultBuilder
+public enum _PredicateBuilder {
+  @_disfavoredOverload
+  public static func buildBlock<S: Nominal, P: VerbHeaded>(_ phrase: P) -> _PredicatedBy<S, P, P.Saturation.WithSubject>
+  where P.Saturation: _PredicateState, P.Predicate._SubjectDemand == _AnySubject { _predicated(phrase) }
+
+  public static func buildBlock<S: Nominal, P: VerbHeaded>(_ phrase: P) -> _PredicatedBy<S, P, P.Saturation.WithSubject>
+  where S.Referent == Person, S.Number == Singular, P.Saturation: _PredicateState, P.Predicate._SubjectDemand: _FitsOnePerson { _predicated(phrase) }
+
+  public static func buildBlock<A: Antecedent, P: VerbHeaded>(_ phrase: P) -> _PredicatedBy<Gap<A>, P, MissingSubject<A>>
+  where A.Referent == Person, A.Number == Singular, P.Saturation: _GapPredicateState, P.Predicate._SubjectDemand: _FitsOnePerson { _predicated(phrase) }
+
+  public static func buildBlock<S: Nominal, P: VerbHeaded>(_ phrase: P) -> _PredicatedBy<S, P, P.Saturation.WithSubject>
+  where S.Referent == Person, S.Number == Plural, P.Saturation: _PredicateState, P.Predicate._SubjectDemand: _FitsManyPeople { _predicated(phrase) }
+
+  public static func buildBlock<A: Antecedent, P: VerbHeaded>(_ phrase: P) -> _PredicatedBy<Gap<A>, P, MissingSubject<A>>
+  where A.Referent == Person, A.Number == Plural, P.Saturation: _GapPredicateState, P.Predicate._SubjectDemand: _FitsManyPeople { _predicated(phrase) }
+
+  public static func buildBlock<S: Nominal, P: VerbHeaded>(_ phrase: P) -> _PredicatedBy<S, P, P.Saturation.WithSubject>
+  where S.Referent == Thing, P.Saturation: _PredicateState, P.Predicate._SubjectDemand: _FitsThing { _predicated(phrase) }
+
+  public static func buildBlock<A: Antecedent, P: VerbHeaded>(_ phrase: P) -> _PredicatedBy<Gap<A>, P, MissingSubject<A>>
+  where A.Referent == Thing, P.Saturation: _GapPredicateState, P.Predicate._SubjectDemand: _FitsThing { _predicated(phrase) }
+
+  public static func buildBlock<P: VerbHeaded>(_ phrase: P) -> _PredicatedBy<FormalIt, P, Complete>
+  where P.Saturation: _PredicateState, P.Predicate._SubjectDemand: _FitsFormalIt { _predicated(phrase) }
+
+  @_disfavoredOverload
+  @available(*, unavailable, message: "主語の { } の中には、述語になる動詞句を書きます: She { Sleep() }")
+  public static func buildBlock<S: SubjectPosition>() -> _NotPredicated<S> { fatalError() }
+
+  @_disfavoredOverload
+  @available(*, unavailable, message: "主語の { } の中には、述語になる動詞句を書きます: She { Sleep() }")
+  public static func buildBlock<S: SubjectPosition, X>(_ part: X) -> _NotPredicated<S> { fatalError() }
+
+  @_disfavoredOverload
+  @available(*, unavailable, message: "述語は1つだけです。and や but でつなぐのは、主語のある文どうしです")
+  public static func buildBlock<S: SubjectPosition, X, Y>(_ first: X, _ second: Y, _ rest: Any...) -> _NotPredicated<S> { fatalError() }
+}
+
+// MARK: - 動詞の中に、目的語や補語を書く
+
+/// The parts that a verb needs, arranged in a sentence pattern that the verb takes.
+public struct _Parts<V: Verb, Pattern: SentencePattern, State: LacksSubject>: Sendable {
+  let pattern: Pattern
+
+  init(_ pattern: Pattern) { self.pattern = pattern }
+}
+
+extension Verb {
+  /// 目的語や補語を中に書いて、動詞句にします。引数で書いたときと同じ型です。
+  ///
+  /// 2つ必要な動詞には、英語の語順で2つ並べます。どの文型になるかは、動詞と、中に書いたもので決まります。
+  ///
+  /// ```swift
+  /// Like { Music() }                       // SVO   like music
+  /// Give { He(); A { Book() } }            // SVOO  give him a book
+  /// Make { He(); Happy() }                 // SVOC  make him happy
+  /// Listen { To { Music() } }              // SVA   listen to music
+  /// Put { It(); On { The { Table() } } }   // SVOA  put it on the table
+  /// ```
+  public func callAsFunction<Pattern, State>(
+    @_PartsBuilder _ parts: () -> _Parts<Self, Pattern, State>
+  ) -> VerbFrame<Self, Pattern, State> { VerbFrame(parts().pattern) }
+}
+
+/// Finds the sentence pattern for the parts inside a verb. `V` is the verb.
+@resultBuilder
+public enum _PartsBuilder {
+  // MARK: 1つ
+
+  // be busy
+  public static func buildBlock<V: LinkingVerb, C: Adjective>(_ part: C) -> _Parts<V, SVC<C>, Subjectless>
+  { _Parts(SVC(complement: part)) }
+
+  // be a teacher
+  public static func buildBlock<V: NominalLinkingVerb, C: NounPhrase>(_ part: C) -> _Parts<V, SVC<C>, Subjectless>
+  { _Parts(SVC(complement: part)) }
+
+  // what it is ▢
+  public static func buildBlock<V: NominalLinkingVerb, A: Antecedent>(_ part: Gap<A>) -> _Parts<V, SVC<Gap<A>>, SubjectlessMissingComplement<A>>
+  { _Parts(SVC(complement: part)) }
+
+  // be to buy a gift
+  public static func buildBlock<C: VerbalPhrase & Nominal & Complement>(_ part: C) -> _Parts<BeVerb, SVC<C>, Subjectless>
+  { _Parts(SVC(complement: part)) }
+
+  // be on the table
+  public static func buildBlock<P: PlacePhrase>(_ part: P) -> _Parts<BeVerb, SVA<Place<P>>, Subjectless>
+  { _Parts(SVA(phrase: Place(phrase: part))) }
+
+  // like music. Disfavored, so that `Look { A { Teacher() } }` gets the message about complements.
+  @_disfavoredOverload
+  public static func buildBlock<V: TransitiveVerb, O: NounPhrase>(_ part: O) -> _Parts<V, SVO<O>, Subjectless>
+  { _Parts(SVO(object: part)) }
+
+  // a book to read ▢
+  public static func buildBlock<V: TransitiveVerb, A: Antecedent>(_ part: Gap<A>) -> _Parts<V, SVO<Gap<A>>, SubjectlessMissingObject<A>>
+  { _Parts(SVO(object: part)) }
+
+  // enjoy buying gifts
+  public static func buildBlock<V: TakesGerund, C: VerbPhrase>(_ part: Gerund<C>) -> _Parts<V, SVO<Gerund<C>>, Subjectless>
+  { _Parts(SVO(object: part)) }
+
+  // want to buy a gift
+  public static func buildBlock<V: TakesToInfinitive, C: VerbPhrase>(_ part: ToInfinitive<C>) -> _Parts<V, SVO<ToInfinitive<C>>, Subjectless>
+  { _Parts(SVO(object: part)) }
+
+  // listen to music
+  public static func buildBlock<V: TakesObjectWithTo, O: PrepositionObject>(_ part: To<O>) -> _Parts<V, SVA<To<O>>, Subjectless>
+  { _Parts(SVA(phrase: part)) }
+
+  // wait for him
+  public static func buildBlock<V: TakesObjectWithFor, O: PrepositionObject>(_ part: For<O>) -> _Parts<V, SVA<For<O>>, Subjectless>
+  { _Parts(SVA(phrase: part)) }
+
+  // look at him
+  public static func buildBlock<V: TakesObjectWithAt, O: PrepositionObject>(_ part: At<O>) -> _Parts<V, SVA<At<O>>, Subjectless>
+  { _Parts(SVA(phrase: part)) }
+
+  @available(*, unavailable, message: "可算名詞の単数には a / the / my などが必要です")
+  public static func buildBlock<V: Verb, N: _BareSingular>(_ part: N) -> _Parts<V, SV, Subjectless>
+  { fatalError() }
+
+  // MARK: 2つ
+
+  // give him a book
+  public static func buildBlock<V: DitransitiveVerb, I: NounPhrase, D: NounPhrase>(_ first: I, _ second: D) -> _Parts<V, SVOO<I, D>, Subjectless>
+  where V._TakesNounComplement == _No, D.Form: DirectObjectForm { _Parts(SVOO(indirectObject: first, directObject: second)) }
+
+  // a book to give him ▢
+  public static func buildBlock<V: DitransitiveVerb, I: NounPhrase, A: Antecedent>(_ first: I, _ second: Gap<A>) -> _Parts<V, SVOO<I, Gap<A>>, SubjectlessMissingObject<A>>
+  { _Parts(SVOO(indirectObject: first, directObject: second)) }
+
+  // call him a teacher
+  public static func buildBlock<V: ComplexTransitiveVerb, O: NounPhrase, C: NounPhrase>(_ first: O, _ second: C) -> _Parts<V, SVOC<O, C>, Subjectless>
+  where V._TakesTwoObjects == _No, C.Referent == Person, O.Number == C.Number { _Parts(SVOC(object: first, complement: second)) }
+
+  // call them a team
+  public static func buildBlock<V: ComplexTransitiveVerb, O: NounPhrase, C: NounPhrase>(_ first: O, _ second: C) -> _Parts<V, SVOC<O, C>, Subjectless>
+  where V._TakesTwoObjects == _No, C.Referent == Thing { _Parts(SVOC(object: first, complement: second)) }
+
+  @available(*, unavailable, message: "名詞が2つ並ぶと、SVOO（彼に先生を作る）か SVOC（彼を先生にする）か決まりません。indirectObject:directObject: か object:complement: で書き分けます")
+  public static func buildBlock<V: DitransitiveVerb & ComplexTransitiveVerb, O: NounPhrase, C: NounPhrase>(_ first: O, _ second: C) -> _Parts<V, SVOO<O, C>, Subjectless>
+  { fatalError() }
+
+  // the man that she made ▢ a teacher
+  public static func buildBlock<V: ComplexTransitiveVerb, A: Antecedent, C: NounPhrase>(_ first: Gap<A>, _ second: C) -> _Parts<V, SVOC<Gap<A>, C>, SubjectlessMissingObject<A>>
+  where C.Referent == Person, A.Number == C.Number { _Parts(SVOC(object: first, complement: second)) }
+
+  // the men that she made ▢ a team
+  public static func buildBlock<V: ComplexTransitiveVerb, A: Antecedent, C: NounPhrase>(_ first: Gap<A>, _ second: C) -> _Parts<V, SVOC<Gap<A>, C>, SubjectlessMissingObject<A>>
+  where C.Referent == Thing { _Parts(SVOC(object: first, complement: second)) }
+
+  // make him happy
+  public static func buildBlock<V: ComplexTransitiveVerb, O: NounPhrase, C: Adjective>(_ first: O, _ second: C) -> _Parts<V, SVOC<O, C>, Subjectless>
+  { _Parts(SVOC(object: first, complement: second)) }
+
+  // the man that she made ▢ happy
+  public static func buildBlock<V: ComplexTransitiveVerb, A: Antecedent, C: Adjective>(_ first: Gap<A>, _ second: C) -> _Parts<V, SVOC<Gap<A>, C>, SubjectlessMissingObject<A>>
+  { _Parts(SVOC(object: first, complement: second)) }
+
+  // make buying gifts stressful
+  public static func buildBlock<V: ComplexTransitiveVerb, O: VerbPhrase, C: Adjective>(_ first: Gerund<O>, _ second: C) -> _Parts<V, SVOC<Gerund<O>, C>, Subjectless>
+  { _Parts(SVOC(object: first, complement: second)) }
+
+  // call buying gifts a problem
+  public static func buildBlock<V: ComplexTransitiveVerb, O: VerbPhrase, C: NounPhrase>(_ first: Gerund<O>, _ second: C) -> _Parts<V, SVOC<Gerund<O>, C>, Subjectless>
+  where C.Referent == Thing { _Parts(SVOC(object: first, complement: second)) }
+
+  // watch him open the box
+  public static func buildBlock<V: TakesBareInfinitive, O: NounPhrase, C: VerbPhrase>(_ first: O, _ second: C) -> _Parts<V, SVOC<O, BareInfinitive<C>>, Subjectless>
+  where C.Saturation == Subjectless, C.Aspect == SimpleAspect { _Parts(SVOC(object: first, complement: BareInfinitive(content: second))) }
+
+  // the man that she watched ▢ open the box
+  public static func buildBlock<V: TakesBareInfinitive, A: Antecedent, C: VerbPhrase>(_ first: Gap<A>, _ second: C) -> _Parts<V, SVOC<Gap<A>, BareInfinitive<C>>, SubjectlessMissingObject<A>>
+  where C.Saturation == Subjectless, C.Aspect == SimpleAspect { _Parts(SVOC(object: first, complement: BareInfinitive(content: second))) }
+
+  @available(*, unavailable, message: "知覚動詞や使役動詞の補語は、完了形にしません: watch him open it")
+  public static func buildBlock<V: TakesBareInfinitive, O: _Argument, C: VerbPhrase>(_ first: O, _ second: C) -> _Parts<V, SVOC<O, BareInfinitive<C>>, Subjectless>
+  where C.Saturation == Subjectless, C.Aspect: _IsPerfect { fatalError() }
+
+  // give a book to him
+  public static func buildBlock<V: GiveTypeVerb, O: NounPhrase, R: NounPhrase>(_ first: O, _ second: To<R>) -> _Parts<V, SVOA<O, To<R>>, Subjectless>
+  { _Parts(SVOA(object: first, phrase: second)) }
+
+  // a book to give ▢ to him
+  public static func buildBlock<V: GiveTypeVerb, A: Antecedent, R: NounPhrase>(_ first: Gap<A>, _ second: To<R>) -> _Parts<V, SVOA<Gap<A>, To<R>>, SubjectlessMissingObject<A>>
+  { _Parts(SVOA(object: first, phrase: second)) }
+
+  // put it on the table
+  public static func buildBlock<V: PlacementVerb, O: NounPhrase, P: PlacePhrase>(_ first: O, _ second: P) -> _Parts<V, SVOA<O, Place<P>>, Subjectless>
+  { _Parts(SVOA(object: first, phrase: Place(phrase: second))) }
+
+  // a phone to put ▢ on the table
+  public static func buildBlock<V: PlacementVerb, A: Antecedent, P: PlacePhrase>(_ first: Gap<A>, _ second: P) -> _Parts<V, SVOA<Gap<A>, Place<P>>, SubjectlessMissingObject<A>>
+  { _Parts(SVOA(object: first, phrase: Place(phrase: second))) }
+
+  // It is great to watch movies.
+  public static func buildBlock<V: TakesFormalSubject, C: DescribesAction, R: VerbPhrase>(_ first: C, _ second: ToInfinitive<R>) -> _Parts<V, FormalSVC<C, R>, NeedsFormalSubject>
+  where R.Saturation == Subjectless { _Parts(FormalSVC(complement: first, realSubject: second)) }
+
+  @available(*, unavailable, message: "可算名詞の単数には a / the / my などが必要です")
+  public static func buildBlock<V: Verb, N: _BareSingular, X: Sendable>(_ first: N, _ second: X) -> _Parts<V, SV, Subjectless>
+  { fatalError() }
+
+  @available(*, unavailable, message: "可算名詞の単数には a / the / my などが必要です")
+  public static func buildBlock<V: Verb, X: _Argument, N: _BareSingular>(_ first: X, _ second: N) -> _Parts<V, SV, Subjectless>
+  { fatalError() }
+
+  // MARK: 動詞に合わないもの
+
+  @_disfavoredOverload
+  @available(*, unavailable, message: "{ } の中に、この動詞が必要とする目的語か補語を書きます")
+  public static func buildBlock<V: Verb>() -> _Parts<V, SV, Subjectless> { fatalError() }
+
+  @_disfavoredOverload
+  @available(*, unavailable, message: "この動詞の中に、これは置けません。目的語や補語に何を取れるかは、動詞の protocol で決まります")
+  public static func buildBlock<V: Verb, X>(_ part: X) -> _Parts<V, SV, Subjectless> { fatalError() }
+
+  @_disfavoredOverload
+  @available(*, unavailable, message: "この動詞は、第4文型 SVOO でも第5文型 SVOC でも使えません")
+  public static func buildBlock<V: Verb, O: _Argument, X: NounPhrase>(_ first: O, _ second: X) -> _Parts<V, SV, Subjectless> { fatalError() }
+
+  @_disfavoredOverload
+  @available(*, unavailable, message: "この動詞は、第5文型 SVOC では使えません")
+  public static func buildBlock<V: Verb, O: _Argument, C: Adjective>(_ first: O, _ second: C) -> _Parts<V, SV, Subjectless> { fatalError() }
+
+  @_disfavoredOverload
+  @available(*, unavailable, message: "この動詞の目的語のあとに、動詞の原形は続けられません。続けられるのは see や make などです")
+  public static func buildBlock<V: Verb, O: _Argument, C: VerbPhrase>(_ first: O, _ second: C) -> _Parts<V, SV, Subjectless> { fatalError() }
+
+  @_disfavoredOverload
+  @available(*, unavailable, message: "この動詞は、この2つの組み合わせを取りません。何を取れるかは、動詞の protocol で決まります")
+  public static func buildBlock<V: Verb, X, Y>(_ first: X, _ second: Y) -> _Parts<V, SV, Subjectless> { fatalError() }
+
+  @_disfavoredOverload
+  @available(*, unavailable, message: "動詞が必要とするものは、多くても2つです。修飾語は { } の外に、ドットで付けます")
+  public static func buildBlock<V: Verb, X, Y, Z>(_ first: X, _ second: Y, _ third: Z, _ rest: Any...) -> _Parts<V, SV, Subjectless> { fatalError() }
+}

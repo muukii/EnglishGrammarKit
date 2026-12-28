@@ -229,3 +229,51 @@ extension NounHeaded where Form: UndeterminedForm {
   public func our() -> DeterminedNoun<Self, Our> { determined(by: Our.self) }
   public func their() -> DeterminedNoun<Self, Their> { determined(by: Their.self) }
 }
+
+// MARK: - 名詞を、限定詞の中に書く形
+
+/// A determiner that goes with every kind of noun: the, my.
+public protocol _GeneralDeterminer: Determiner {}
+/// A determiner that needs a singular countable noun: a, every.
+public protocol _SingularDeterminer: Determiner {}
+
+extension _GeneralDeterminer {
+  /// 名詞に限定詞を付けます。`Phone().the()` と同じ型です。
+  ///
+  /// - 正: `The { Phone().old() }` → the old phone
+  public func callAsFunction<N: NounHeaded>(_ noun: () -> N) -> DeterminedNoun<N, Self>
+  where N.Form: UndeterminedForm { noun().determined(by: Self.self) }
+}
+
+extension _SingularDeterminer {
+  /// 可算名詞の単数に付けます。`Phone().a()` と同じ型です。
+  ///
+  /// - 正: `A { Phone().old() }` → an old phone
+  /// - 誤: `A { Water() }`
+  public func callAsFunction<N: NounHeaded>(_ noun: () -> N) -> DeterminedNoun<N, Self>
+  where N.Form: SingularCountForm { noun().determined(by: Self.self) }
+}
+
+extension Many {
+  /// - 正: `Many { Phone().plural() }` → many phones
+  public func callAsFunction<N: NounHeaded>(_ noun: () -> N) -> DeterminedNoun<N, Self>
+  where N.Form: PluralCountForm { noun().determined(by: Self.self) }
+}
+
+extension Much {
+  /// - 正: `Much { Water() }` → much water
+  public func callAsFunction<N: NounHeaded>(_ noun: () -> N) -> DeterminedNoun<N, Self>
+  where N.Form: MassForm { noun().determined(by: Self.self) }
+}
+
+extension This {
+  /// - 正: `This { Phone() }` → this phone
+  public func callAsFunction<N: NounHeaded>(_ noun: () -> N) -> DeterminedNoun<N, Self>
+  where N.Form: UndeterminedForm, N.Number: TakesThis { noun().determined(by: Self.self) }
+}
+
+extension These {
+  /// - 正: `These { Phone().plural() }` → these phones
+  public func callAsFunction<N: NounHeaded>(_ noun: () -> N) -> DeterminedNoun<N, Self>
+  where N.Form: UndeterminedForm, N.Number: TakesThese { noun().determined(by: Self.self) }
+}

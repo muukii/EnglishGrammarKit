@@ -51,7 +51,14 @@ public protocol NominalLinkingVerb: LinkingVerb {}
 ///
 /// - 正: `She likes music.`
 /// - 誤: `She likes.` → 目的語がない
-public protocol TransitiveVerb: Verb {}
+public protocol TransitiveVerb: Verb {
+  /// Whether two nouns after the verb can be two objects, and whether they can be an object and its complement.
+  associatedtype _TakesTwoObjects: Sendable = _No
+  associatedtype _TakesNounComplement: Sendable = _No
+}
+
+public enum _Yes: Sendable {}
+public enum _No: Sendable {}
 
 /// 動名詞を目的語に取れる動詞: enjoy, discuss, like
 ///
@@ -71,7 +78,7 @@ public protocol TakesToInfinitive: TransitiveVerb {}
 ///
 /// - 正: `She gave him a book.`
 /// - 誤: `She used him a book.` → use は授与動詞ではない
-public protocol DitransitiveVerb: TransitiveVerb {}
+public protocol DitransitiveVerb: TransitiveVerb where _TakesTwoObjects == _Yes {}
 
 /// 目的語と、目的語を説明する補語を取れる動詞（第5文型 SVOC）。不完全他動詞とも呼びます。
 ///
@@ -79,7 +86,7 @@ public protocol DitransitiveVerb: TransitiveVerb {}
 ///
 /// - 正: `She made him happy.`
 /// - 誤: `She used him happy.` → use は補語を取れない
-public protocol ComplexTransitiveVerb: TransitiveVerb {}
+public protocol ComplexTransitiveVerb: TransitiveVerb where _TakesNounComplement == _Yes {}
 
 /// 目的語のあとに、動詞の原形を続けられる動詞（第5文型 SVOC の一種）。
 ///

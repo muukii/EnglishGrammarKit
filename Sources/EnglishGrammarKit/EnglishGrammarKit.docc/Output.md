@@ -5,10 +5,13 @@
 ## Overview
 
 ```swift
-let sentence = She()
-  .predicate(Buy(object: Book().a().to { Read(object: $0) }))
-  .tense(Past())
-  .render()
+let sentence = She {
+  Buy {
+    A { Book() }.to { book in Read { book } }
+  }
+}
+.tense(Past())
+.render()
 print(sentence.text)
 print(sentence.tree.treeDescription)
 ```

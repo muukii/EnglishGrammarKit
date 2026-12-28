@@ -7,19 +7,19 @@ public typealias _Broken<V: Verb> = VerbClause<FormalIt, V, SV, Subjectless, Com
 
 extension Verb {
   @available(*, unavailable, message: "可算名詞の単数には a / the / my などが必要です")
-  public func callAsFunction(subject _: some _BareSingular) -> _Broken<Self> { fatalError() }
+  public func callAsFunction(subject _: some _BareSingular, _: _NotNested? = nil) -> _Broken<Self> { fatalError() }
   @available(*, unavailable, message: "可算名詞の単数には a / the / my などが必要です")
   public func callAsFunction(subject _: some _BareSingular, complement _: some Sendable) -> _Broken<Self> { fatalError() }
   @available(*, unavailable, message: "可算名詞の単数には a / the / my などが必要です")
   public func callAsFunction(subject _: some Constituent, complement _: some _BareSingular) -> _Broken<Self> { fatalError() }
   @available(*, unavailable, message: "可算名詞の単数には a / the / my などが必要です")
-  public func callAsFunction(complement _: some _BareSingular) -> VerbFrame<Self, SV, Subjectless> { fatalError() }
+  public func callAsFunction(complement _: some _BareSingular, _: _NotNested? = nil) -> VerbFrame<Self, SV, Subjectless> { fatalError() }
   @available(*, unavailable, message: "可算名詞の単数には a / the / my などが必要です")
   public func callAsFunction(subject _: some _BareSingular, object _: some Sendable) -> _Broken<Self> { fatalError() }
   @available(*, unavailable, message: "可算名詞の単数には a / the / my などが必要です")
   public func callAsFunction(subject _: some Constituent, object _: some _BareSingular) -> _Broken<Self> { fatalError() }
   @available(*, unavailable, message: "可算名詞の単数には a / the / my などが必要です")
-  public func callAsFunction(object _: some _BareSingular) -> VerbFrame<Self, SV, Subjectless> { fatalError() }
+  public func callAsFunction(object _: some _BareSingular, _: _NotNested? = nil) -> VerbFrame<Self, SV, Subjectless> { fatalError() }
   @available(*, unavailable, message: "可算名詞の単数には a / the / my などが必要です")
   public func callAsFunction(subject _: some _BareSingular, indirectObject _: some Sendable, directObject _: some Sendable) -> _Broken<Self> { fatalError() }
   @available(*, unavailable, message: "可算名詞の単数には a / the / my などが必要です")
@@ -55,19 +55,19 @@ extension Verb {
   @available(*, unavailable, message: "可算名詞の単数には a / the / my などが必要です")
   public func callAsFunction(subject _: some Constituent, to _: some _BareSingular) -> _Broken<Self> { fatalError() }
   @available(*, unavailable, message: "可算名詞の単数には a / the / my などが必要です")
-  public func callAsFunction(to _: some _BareSingular) -> VerbFrame<Self, SV, Subjectless> { fatalError() }
+  public func callAsFunction(to _: some _BareSingular, _: _NotNested? = nil) -> VerbFrame<Self, SV, Subjectless> { fatalError() }
   @available(*, unavailable, message: "可算名詞の単数には a / the / my などが必要です")
   public func callAsFunction(subject _: some _BareSingular, for _: some Sendable) -> _Broken<Self> { fatalError() }
   @available(*, unavailable, message: "可算名詞の単数には a / the / my などが必要です")
   public func callAsFunction(subject _: some Constituent, for _: some _BareSingular) -> _Broken<Self> { fatalError() }
   @available(*, unavailable, message: "可算名詞の単数には a / the / my などが必要です")
-  public func callAsFunction(for _: some _BareSingular) -> VerbFrame<Self, SV, Subjectless> { fatalError() }
+  public func callAsFunction(for _: some _BareSingular, _: _NotNested? = nil) -> VerbFrame<Self, SV, Subjectless> { fatalError() }
   @available(*, unavailable, message: "可算名詞の単数には a / the / my などが必要です")
   public func callAsFunction(subject _: some _BareSingular, at _: some Sendable) -> _Broken<Self> { fatalError() }
   @available(*, unavailable, message: "可算名詞の単数には a / the / my などが必要です")
   public func callAsFunction(subject _: some Constituent, at _: some _BareSingular) -> _Broken<Self> { fatalError() }
   @available(*, unavailable, message: "可算名詞の単数には a / the / my などが必要です")
-  public func callAsFunction(at _: some _BareSingular) -> VerbFrame<Self, SV, Subjectless> { fatalError() }
+  public func callAsFunction(at _: some _BareSingular, _: _NotNested? = nil) -> VerbFrame<Self, SV, Subjectless> { fatalError() }
   @available(*, unavailable, message: "可算名詞の単数には a / the / my などが必要です")
   public func callAsFunction(subject _: some _BareSingular, object _: some Sendable, place _: some Sendable) -> _Broken<Self> { fatalError() }
   @available(*, unavailable, message: "可算名詞の単数には a / the / my などが必要です")
@@ -114,6 +114,13 @@ extension NounHeaded where Form: TakesPrepositionalPhrase {
   public func with(_: some _BareSingular) -> Self { self }
   @available(*, unavailable, message: "可算名詞の単数には a / the / my などが必要です")
   public func about(_: some _BareSingular) -> Self { self }
+}
+
+extension PrepositionalPhrase where Object == It {
+  @available(*, unavailable, message: "可算名詞の単数には a / the / my などが必要です")
+  public init<N: _BareSingular>(_ object: () -> N) { fatalError() }
+  @available(*, unavailable, message: "前置詞の後ろが空くときは、{ } ではなく .on(table) や Listen(to: music) のように書きます")
+  public init<A: Antecedent>(_ gap: () -> Gap<A>) { fatalError() }
 }
 
 extension PrepositionalPhrase where Object: _BareSingular {

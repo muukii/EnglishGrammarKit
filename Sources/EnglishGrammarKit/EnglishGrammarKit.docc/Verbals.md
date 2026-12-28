@@ -21,7 +21,9 @@
 主語や目的語になります。
 
 ```swift
-She().predicate(Want(object: ToInfinitive(Buy(object: Gift().a()))))
+She {
+  Want { ToInfinitive { Buy { A { Gift() } } } }
+}
 // → She wants to buy a gift.
 ```
 
@@ -30,14 +32,20 @@ She().predicate(Want(object: ToInfinitive(Buy(object: Gift().a()))))
 名詞に後ろからかかります。関係代名詞の節と同じく、名詞にあたる場所が空きます。空くのは、目的語でも主語でもかまいません。
 
 ```swift
-She().predicate(Want(object: Book().a().to { Read(object: $0) }))
+She {
+  Want {
+    A { Book() }.to { book in Read { book } }
+  }
+}
 // → She wants a book to read.
 
-She().predicate(
-  Want(object: Friend().a().to {
-    $0.predicate(Help(object: She()))
-  })
-)
+She {
+  Want {
+    A { Friend() }.to { friend in
+      friend { Help { She() } }
+    }
+  }
+}
 // → She wants a friend to help her.
 ```
 
@@ -46,20 +54,25 @@ She().predicate(
 目的を表します。
 
 ```swift
-She().predicate(Come()).purpose(See(object: He())).tense(Past())
+She { Come() }.purpose(See { He() }).tense(Past())
 // → She came to see him.
 ```
 
 #### 間違えると
 
 ```swift
-She().predicate(Want(object: Book().a().to { _ in Read(object: It()) }))
+She {
+  Want {
+    A { Book() }.to { _ in Read { It() } }
+  }
+}
 // error: 空いた場所がありません
 
-She().predicate(Go()).purpose(Study().modal(Can()))
+She { Go() }.purpose(Study().modal(Can()))
 // error: to 不定詞や動名詞の中に、助動詞は置けません
 
-She().predicate(Come()).purpose(See(object: He()).tense(Past()))
+She { Come() }
+  .purpose(See { He() }.tense(Past()))
 // error: to 不定詞、動名詞、原形不定詞に時制は付きません
 ```
 
@@ -68,12 +81,14 @@ She().predicate(Come()).purpose(See(object: He()).tense(Past()))
 名詞の働きだけをします。前置詞の後ろに動詞を続けるときは、to 不定詞ではなく動名詞です（``PrepositionObject``）。
 
 ```swift
-She().predicate(Talk()).about(Gerund(Buy(object: Gift().plural())))
+She { Talk() }
+  .about(Gerund { Buy { Gift().plural() } })
 // → She talks about buying gifts.
 ```
 
 ```swift
-She().predicate(Talk()).about(ToInfinitive(Buy(object: Gift().plural())))
+She { Talk() }
+  .about(ToInfinitive { Buy { Gift().plural() } })
 // error: 前置詞の後ろに to 不定詞は置けません。動名詞にします
 ```
 
@@ -88,15 +103,21 @@ She().predicate(Talk()).about(ToInfinitive(Buy(object: Gift().plural())))
 | like | 両方 | She likes buying gifts. / She likes to buy gifts. |
 
 ```swift
-She().predicate(Enjoy(object: Gerund(Buy(object: Gift().plural()))))
+She {
+  Enjoy { Gerund { Buy { Gift().plural() } } }
+}
 // → She enjoys buying gifts.
 ```
 
 ```swift
-She().predicate(Enjoy(object: ToInfinitive(Buy(object: Gift().plural()))))
+She {
+  Enjoy {
+    ToInfinitive { Buy { Gift().plural() } }
+  }
+}
 // error: enjoy の後ろの動詞は、to 不定詞ではなく動名詞にします
 
-She().predicate(Want(object: Gerund(Buy(object: Gift().a()))))
+She { Want { Gerund { Buy { A { Gift() } } } } }
 // error: want の後ろの動詞は、動名詞ではなく to 不定詞にします
 ```
 
@@ -105,16 +126,23 @@ She().predicate(Want(object: Gerund(Buy(object: Gift().a()))))
 see や watch、make の補語になります。to は付きません。
 
 ```swift
-She().predicate(
-  Make(object: He(), complement: Open(object: Box().the()))
-).tense(Past())
+She {
+  Make {
+    He()
+    Open { The { Box() } }
+  }
+}
+.tense(Past())
 // → She made him open the box.
 ```
 
 ```swift
-She().predicate(
-  Watch(object: He(), complement: Open(object: Box().the()).perfect())
-)
+She {
+  Watch {
+    He()
+    Open { The { Box() } }.perfect()
+  }
+}
 // error: 知覚動詞や使役動詞の補語は、完了形にしません
 ```
 
@@ -123,14 +151,22 @@ She().predicate(
 長い主語は後ろに回して、前に ``FormalIt`` を置きます。`It` とは別の型です。評価を表す形容詞だけが使えます（``DescribesAction``）。
 
 ```swift
-FormalIt().predicate(
-  Be(complement: Great(), to: Watch(object: Movie().plural()))
-)
+FormalIt {
+  Be {
+    Great()
+    ToInfinitive { Watch { Movie().plural() } }
+  }
+}
 // → It is great to watch movies.
 ```
 
 ```swift
-FormalIt().predicate(Be(complement: Happy(), to: See(object: You())))
+FormalIt {
+  Be {
+    Happy()
+    ToInfinitive { See { You() } }
+  }
+}
 // error: happy は人の気持ちです
 ```
 

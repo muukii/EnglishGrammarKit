@@ -51,6 +51,9 @@ public struct ToInfinitive<Content: VerbHeaded>: VerbalPhrase, Nominal, Adjectiv
   /// 動詞句を to 不定詞にします: to buy gifts
   public init(_ content: Content) where Content: VerbPhrase, Content.Saturation == Subjectless { self.content = content }
 
+  /// 動詞句を中に書く形です: `ToInfinitive { Buy { Gift().plural() } }`
+  public init(_ content: () -> Content) where Content: VerbPhrase, Content.Saturation == Subjectless { self.content = content() }
+
   /// 名詞にかかる to 不定詞。どこか1か所が空いています。
   init(modifier content: Content) { self.content = content }
 
@@ -124,6 +127,9 @@ public struct Gerund<Content: VerbPhrase>: VerbalPhrase, PrepositionObject, Nomi
   /// 動詞句を動名詞にします: buying gifts
   public init(_ content: Content) where Content.Saturation == Subjectless { self.content = content }
 
+  /// 動詞句を中に書く形です: `Gerund { Buy { Gift().plural() } }`
+  public init(_ content: () -> Content) where Content.Saturation == Subjectless { self.content = content() }
+
   public func _resolveArgument(
     _ grammaticalCase: _GrammaticalCase, in environment: _GrammarEnvironment
   ) -> _ResolvedNounPhrase {
@@ -163,11 +169,15 @@ public typealias _NoPhrase = VerbFrame<BeVerb, SV, Subjectless>
 extension ToInfinitive where Content == _NoPhrase {
   @available(*, unavailable, message: "to 不定詞や動名詞、原形不定詞にする動詞に、主語は書きません。動詞句だけを渡します")
   public init<C: Clause>(_ clause: C) { fatalError() }
+  @available(*, unavailable, message: "to 不定詞や動名詞、原形不定詞にする動詞に、主語は書きません。動詞句だけを渡します")
+  public init<C: Clause>(_ clause: () -> C) { fatalError() }
 }
 
 extension Gerund where Content == _NoPhrase {
   @available(*, unavailable, message: "to 不定詞や動名詞、原形不定詞にする動詞に、主語は書きません。動詞句だけを渡します")
   public init<C: Clause>(_ clause: C) { fatalError() }
+  @available(*, unavailable, message: "to 不定詞や動名詞、原形不定詞にする動詞に、主語は書きません。動詞句だけを渡します")
+  public init<C: Clause>(_ clause: () -> C) { fatalError() }
 }
 
 extension VerbHeaded {

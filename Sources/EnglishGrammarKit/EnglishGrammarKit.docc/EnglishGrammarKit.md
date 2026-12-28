@@ -7,12 +7,19 @@ Swiftの型で読む、英語の文法書です。
 このパッケージでは、文法の規則がprotocolに、単語が型になっています。文法に合わない文は、コンパイルできません。コンパイルエラーは、どの規則に反したかの説明です。
 
 ```swift
-She().predicate(Buy(object: Phone().a().old()))
-// → She buys an old phone.
+She {
+  Buy {
+    A { Phone().old() }
+  }
+}
+.tense(Past())
+// → She bought an old phone.
 ```
 
+`{ }` の中は、ないと成り立たない部品です。ドットは、外せる修飾語と、時制や否定です。
+
 ```swift
-She().predicate(Buy(object: Phone().old()))
+She { Buy { Phone().old() } }
 // error: 可算名詞の単数には a / the / my などが必要です
 ```
 

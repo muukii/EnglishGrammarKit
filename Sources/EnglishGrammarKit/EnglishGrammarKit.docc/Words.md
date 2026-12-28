@@ -33,18 +33,18 @@
 可算名詞の単数は、語のままでは文に入れません。型で見ると、`Phone` は ``Noun`` に準拠していても、``NounPhrase`` には準拠していないからです。`Music` は両方に準拠しています。
 
 ```swift
-She().predicate(Like(object: Music()))
+She { Like { Music() } }
 // → She likes music.
 
-She().predicate(Like(object: Phone().plural()))
+She { Like { Phone().plural() } }
 // → She likes phones.
 ```
 
 ```swift
-She().predicate(Like(object: Phone()))
+She { Like { Phone() } }
 // error: 可算名詞の単数には a / the / my などが必要です
 
-She().predicate(Like(object: Water().plural()))
+She { Like { Water().plural() } }
 // error: 不可算名詞は複数形になりません
 ```
 
@@ -53,12 +53,12 @@ She().predicate(Like(object: Water().plural()))
 ``Pronoun`` は名詞句の代わりをする語です。だから、``Word`` であり、``NounPhrase`` でもあります。she と her のどちらになるかは、置いた場所で決まります。
 
 ```swift
-She().predicate(Like(object: He()))
+She { Like { He() } }
 // → She likes him.
 ```
 
 ```swift
-She().predicate(Like(object: He().the()))
+She { Like { The { He() } } }
 // error: 代名詞に冠詞や所有格は付きません
 ```
 
@@ -67,10 +67,10 @@ She().predicate(Like(object: He().the()))
 動詞の分類は、後ろに何が要るかの違いです。1つの動詞が、いくつもの分類に入ります。eat は自動詞でも他動詞でもあるので、両方に準拠しています。分類は <doc:Patterns> で説明します。
 
 ```swift
-She().predicate(Eat())
+She { Eat() }
 // → She eats.
 
-She().predicate(Eat(object: Apple().a()))
+She { Eat { A { Apple() } } }
 // → She eats an apple.
 ```
 
@@ -79,12 +79,14 @@ She().predicate(Eat(object: Apple().a()))
 どの形容詞も補語になれます。名詞の前にも置けるのは ``AttributiveAdjective`` だけです。asleep や afraid は、名詞の前に置けません。
 
 ```swift
-Child().the().predicate(Be(complement: Asleep()))
+The { Child() }.predicate(Be { Asleep() })
 // → The child is asleep.
 ```
 
 ```swift
-I().predicate(See(object: Child().the().adjective(Asleep())))
+I {
+  See { The { Child().adjective(Asleep()) } }
+}
 // error: asleep は名詞の前に置けません。be などの補語にします
 ```
 
@@ -93,18 +95,18 @@ I().predicate(See(object: Child().the().adjective(Asleep())))
 ``Adverb`` は動詞を説明します。様子を表す副詞は動詞の前か文の終わりに、頻度を表す副詞は一般動詞の前か be の後ろに入ります。場所はライブラリが選びます。
 
 ```swift
-She().predicate(Go()).frequency(Always())
+She { Go() }.frequency(Always())
 // → She always goes.
 
-She().predicate(Be(complement: Busy())).frequency(Always())
+She { Be { Busy() } }.frequency(Always())
 // → She is always busy.
 
-She().predicate(Work()).manner(Hard())
+She { Work() }.manner(Hard())
 // → She works hard.
 ```
 
 ```swift
-She().predicate(Work()).manner(Good())
+She { Work() }.manner(Good())
 // error: good は形容詞です。動詞を説明するのは副詞の well です
 ```
 

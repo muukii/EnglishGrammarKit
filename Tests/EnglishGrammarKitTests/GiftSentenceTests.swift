@@ -103,4 +103,39 @@ private let giftSentence =
       )
     #expect(sentence.render() == giftSentence.render())
   }
+
+  /// The same sentence, with its structure as nested closures.
+  @Test func nested() {
+    var sentence = giftSentence
+    sentence = Gerund { Buy { Gift().plural() } }
+      .predicate(Be { Stressful() })
+      .modal(Can())
+      .but(
+        FormalIt {
+          Be {
+            Great()
+            ToInfinitive {
+              Watch {
+                Someone()
+                Open {
+                  A { Gift() }.that(.omitted) { gift in
+                    You {
+                      Buy {
+                        TheySingular()
+                        gift
+                      }
+                    }
+                    .perfect(.contracted)
+                  }
+                }
+              }
+              .purpose(See { Their { Reaction() } })
+            }
+          }
+        }
+        .modal(Can())
+        .focus(Also())
+      )
+    #expect(sentence.render() == giftSentence.render())
+  }
 }
