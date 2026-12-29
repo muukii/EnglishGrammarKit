@@ -46,8 +46,9 @@ case "cases":
     case .failure(let rejection):
       let file = index % filesOfWrongCases
       let start = wrong[file].split(separator: "\n", omittingEmptySubsequences: false).count
-      wrong[file] += "let case\(index) = \(item.code)\n"
-      let end = start + item.code.split(separator: "\n").count - 1
+      // 節として書けても、文にならないもの（She { Be() }）があるので、英文にする所まで書きます。
+      wrong[file] += "let case\(index) = \(item.code)\n.render()\n"
+      let end = start + item.code.split(separator: "\n").count
       expectations[file] += "\(start)\t\(end)\t\(item.query)\t\(item.hasOtherMistakes ? "" : rejection.message ?? "")\n"
     }
   }

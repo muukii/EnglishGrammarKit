@@ -1,18 +1,12 @@
 name: Site
 
-# ブラウザで動くサイトを作って確かめる。公開はしない。
+# ブラウザで動くサイトを作って確かめる。公開は docs.yml がする。
 on:
-  push:
-    branches: [main]
-  pull_request:
+  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
-
-concurrency:
-  group: site-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   # Swift本体（下のcontainer）とSDKは、同じバージョンにする。
@@ -54,7 +48,12 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v5
         with:
-          path: _artifacts
+          name: site
+          path: _artifacts/site
+      - uses: actions/download-artifact@v5
+        with:
+          name: check
+          path: _artifacts/check
       - name: Open the site in Chrome
         run: |
           npm install --no-save --prefix Site/Scripts playwright-core@1.63.0

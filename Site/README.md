@@ -1,4 +1,4 @@
-# ブラウザで動くサイト（試作）
+# Playground: ブラウザで動くサイト
 
 部品を選ぶと、英文がどう組み立つかを見られるページです。[EnglishGrammarKit](../README.md) をWebAssemblyにして、ブラウザの中で動かします。サーバーは要りません。
 
@@ -35,7 +35,9 @@ Noun_<Water>.self as? any TakesSingularDeterminer.Type
 
 ## 見る
 
-GitHub Actionsの「Site」の実行結果から `EnglishGrammarKit.html` をダウンロードして開くと、そのまま動きます。サイトを1つのファイルにまとめたものです。
+mainに入ると、文法書と一緒に https://muukii.github.io/EnglishGrammarKit/playground/ に公開されます（`.github/workflows/docs.yml`）。
+
+プルリクエストの版は、GitHub Actionsの「Docs」の実行結果から `EnglishGrammarKit.html` をダウンロードして開くと、そのまま動きます。サイトを1つのファイルにまとめたものです。
 
 手元で作るときは、Swift本体と、同じバージョンの[Wasm用SDK](https://www.swift.org/documentation/articles/wasm-getting-started.html)が要ります。GitHub Actionsでは6.4.4を使っています。
 

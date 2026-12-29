@@ -1,6 +1,9 @@
 name: Docs
 
-# Builds the DocC book. On main, also publishes it to GitHub Pages.
+# Builds the DocC book and the playground. On main, also publishes both to GitHub Pages:
+#
+#     /EnglishGrammarKit/              the book
+#     /EnglishGrammarKit/playground/   the site in Site/
 on:
   push:
     branches: [main]
@@ -15,7 +18,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  build:
+  book:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     container: swift:6.2-noble
@@ -25,11 +28,38 @@ jobs:
         run: Scripts/build-docs.sh _site "$REPOSITORY"
         env:
           REPOSITORY: ${{ github.event.repository.name }}
+      - uses: actions/upload-artifact@v5
+        with:
+          name: book
+          path: _site
+
+  playground:
+    uses: ./.github/workflows/site.yml
+
+  # GitHub Pages takes one artifact for the whole site.
+  pages:
+    needs: [book, playground]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: book
+          path: _site
+      - uses: actions/download-artifact@v5
+        with:
+          name: site
+          path: _site/playground
+      - name: Both are there
+        run: |
+          for file in index.html documentation/englishgrammarkit/index.html playground/index.html playground/GrammarSite.wasm; do
+            test -s "_site/$file" || { echo "missing: $file"; exit 1; }
+          done
       - uses: actions/upload-pages-artifact@v5
 
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: build
+    needs: pages
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

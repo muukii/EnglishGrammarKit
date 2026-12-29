@@ -97,6 +97,11 @@ struct Composer {
 
     switch selection.frame {
     case .nothing:
+      // She { Be() } は、補語を省いた節にはなりますが、文にはなりません。
+      if verb is BeVerb {
+        let state = Self.stateWithSubject(of: Be())
+        _ = try require(state, "Independent", state as? any Independent.Type, at: .frame, otherwise: Explanation.elliptical)
+      }
       let verb = try require(
         type, "IntransitiveVerb", verb as? any IntransitiveVerb, at: .frame, otherwise: Explanation.noParts)
       return Self.alone(verb)
@@ -150,6 +155,9 @@ struct Composer {
       return Self.giveTo(verb, object)
     }
   }
+
+  /// 主語を付けたときの、節の状態。
+  private static func stateWithSubject<P: VerbPhrase>(of _: P) -> Any.Type { P.Saturation.WithSubject.self }
 
   private static func alone(_ verb: some IntransitiveVerb) -> any ReadyPredicate { verb() }
   private static func link(_ verb: some NominalLinkingVerb, _ noun: some NounPhrase) -> any ReadyPredicate { verb { noun } }

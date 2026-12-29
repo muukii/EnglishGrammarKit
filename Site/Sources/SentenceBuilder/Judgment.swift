@@ -40,12 +40,14 @@ enum Explanation {
   static let twoNouns = member("_PartsBuilder / public static func buildBlock<V: Verb, O: _Argument, X: NounPhrase>(_ first: O, _ second: X)")
   static let ambiguousNouns = member(
     "_PartsBuilder / public static func buildBlock<V: DitransitiveVerb & ComplexTransitiveVerb, O: NounPhrase, C: NounPhrase>(_ first: O, _ second: C)")
-  static let nounAndAdjective = member("_PartsBuilder / public static func buildBlock<V: Verb, O: _Argument, C: Adjective>(_ first: O, _ second: C)")
+  static let nounAndAdjective = member("_PartsBuilder / public static func buildBlock<V: Verb, O: _Argument, C: AdjectivePhrase>(_ first: O, _ second: C)")
   static let twoParts = member("_PartsBuilder / public static func buildBlock<V: Verb, X, Y>(_ first: X, _ second: Y)")
   static let modalAfterTense = member("VerbHeaded where Finiteness: DecidedFiniteness / public func modal<M: Modal>(_ modal: M)")
+  static let elliptical = member("VerbHeaded where Saturation: Elliptical / public func render()")
 
   static let all = [
     bareSingular, nounBeforeClause, part, noParts, twoNouns, ambiguousNouns, nounAndAdjective, twoParts, modalAfterTense,
+    elliptical,
   ]
 
   /// ライブラリの宣言が変わったら、`site-tool check` が見つけます。
