@@ -221,7 +221,7 @@ extension UncountableNoun {
 /// 飲み物。量で言うときは不可算名詞で、1杯ずつ数えるときは可算名詞です。
 ///
 /// - 正: `She drinks coffee.` / `He treated her to a coffee.`
-/// - 誤: 1杯分にしてから数える: `A { Coffee().serving() }`
+/// - 誤: coffee は不可算名詞。1杯分にしてから数える: `A { Coffee().serving() }`
 ///
 ///   ```swift
 ///   A {

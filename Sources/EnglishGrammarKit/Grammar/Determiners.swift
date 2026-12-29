@@ -266,7 +266,7 @@ extension _SingularDeterminer {
   ///     Phone().old()
   ///   }
   ///   ```
-  /// - 誤:
+  /// - 誤: a water
   ///
   ///   ```swift
   ///   A {

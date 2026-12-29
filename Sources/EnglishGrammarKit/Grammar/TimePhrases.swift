@@ -94,7 +94,7 @@ extension Last {
   ///     Night()
   ///   }
   ///   ```
-  /// - 誤: yesterday
+  /// - 誤: last day。「昨日」は yesterday と言う
   ///
   ///   ```swift
   ///   Last {
