@@ -34,7 +34,7 @@ internal import Playgrounds
         }
       }
     }
-    .modal(Should())
+    .modal(.should)
     .render()
 
   print(sentence.text)
@@ -49,7 +49,7 @@ internal import Playgrounds
         As { Possible() }
       }
     }
-    .modal(Should())
+    .modal(.should)
     .render()
 
   print(sentence.text)

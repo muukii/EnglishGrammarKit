@@ -47,8 +47,8 @@ public protocol _NoStatedTense: Finiteness {}
 ///
 /// 時を表す語は時制と一緒に渡します。合わない組み合わせは書けません。
 ///
-/// - 正: `.tense(Past(Yesterday()))` → She went yesterday.
-/// - 誤: `.tense(Present(Yesterday()))` → She goes yesterday.
+/// - 正: `.tense(.past(.yesterday))` → She went yesterday.
+/// - 誤: `.tense(.present(.yesterday))` → She goes yesterday.
 public protocol Tense: DecidedFiniteness {
   associatedtype Time: TimeExpression
   var _time: Time { get }
@@ -65,7 +65,7 @@ extension Tense {
 
 /// 現在形。主語が三人称単数なら、動詞に s が付きます。何も付けない節も現在形です。
 ///
-/// - 正: `She works every day.` ← `.tense(Present(Every { Day() }))`
+/// - 正: `She works every day.` ← `.tense(.present(Every { Day() }))`
 public struct Present<Time: PresentTime>: Tense {
   public static var _tense: _Tense { .present }
   public let _time: Time
@@ -76,7 +76,7 @@ public struct Present<Time: PresentTime>: Tense {
 
 /// 過去形。
 ///
-/// - 正: `She worked last night.` ← `.tense(Past(Last { Night() }))`
+/// - 正: `She worked last night.` ← `.tense(.past(Last { Night() }))`
 public struct Past<Time: PastTime>: Tense {
   public static var _tense: _Tense { .past }
   public let _time: Time
@@ -115,10 +115,10 @@ extension VerbHeaded where Finiteness == UnstatedTense {
   /// 節に自分の `tense` があれば、そちらが勝ちます。
   ///
   /// ```swift
-  /// She().predicate(Leave()).tense(Past())
+  /// She().predicate(Leave()).tense(.past)
   /// // SubjectPredicate<Past<NoTime>, She, …>
   ///
-  /// She().predicate(Leave()).tense(.past)
+  /// She().predicate(Leave()).tense(Past())
   /// // 同じ型
   /// ```
   public func tense<T: Tense>(

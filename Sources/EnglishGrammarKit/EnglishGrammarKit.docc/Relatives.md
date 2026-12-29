@@ -16,7 +16,7 @@ She {
     }
   }
 }
-.tense(Past())
+.tense(.past)
 // → She picked up the phone that he left.
 ```
 
@@ -46,7 +46,7 @@ She {
 I {
   See {
     The { Table() }.that { table in
-      He { Leave { It() } }.tense(Past()).on { table }
+      He { Leave { It() } }.tense(.past).on { table }
     }
   }
 }
@@ -61,7 +61,7 @@ I {
 I {
   See {
     The { Phone() }.that(.omitted) { phone in
-      He { Leave { phone } }.tense(Past())
+      He { Leave { phone } }.tense(.past)
     }
   }
 }
@@ -72,7 +72,7 @@ I {
 I {
   See {
     The { Man() }.that(.omitted) { man in
-      man { Leave() }.tense(Past())
+      man { Leave() }.tense(.past)
     }
   }
 }
@@ -85,7 +85,7 @@ I {
 I {
   See {
     The { Man() }.who { man in
-      man { Leave() }.tense(Past())
+      man { Leave() }.tense(.past)
     }
   }
 }
@@ -137,7 +137,7 @@ I {
     }
   }
 }
-.tense(Past())
+.tense(.past)
 // → I saw the man who bought the phone that she left.
 ```
 

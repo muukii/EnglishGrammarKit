@@ -225,7 +225,7 @@ public protocol Pronoun: Word, _PrimitiveNounPhrase {}
 ///
 /// 主格と目的格は、置く場所から自動で決まります。`She()` を目的語に渡せば her になります。
 ///
-/// - 正: `She likes him.` ← `She().predicate(Like(object: He()))`
+/// - 正: `She likes him.` ← `She().predicate(Like(object: .he))`
 /// - 誤: `Old she left.`
 public protocol PersonalPronoun: Pronoun where Form == Pronominal {
   static var forms: PronounForms { get }

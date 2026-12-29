@@ -54,7 +54,7 @@ She {
 目的を表します。
 
 ```swift
-She { Come() }.purpose(See { He() }).tense(Past())
+She { Come() }.purpose(See { He() }).tense(.past)
 // → She came to see him.
 ```
 
@@ -68,11 +68,11 @@ She {
 }
 // error: 空いた場所がありません
 
-She { Go() }.purpose(Study().modal(Can()))
+She { Go() }.purpose(Study().modal(.can))
 // error: to 不定詞や動名詞の中に、助動詞は置けません
 
 She { Come() }
-  .purpose(See { He() }.tense(Past()))
+  .purpose(See { He() }.tense(.past))
 // error: to 不定詞、動名詞、原形不定詞に時制は付きません
 ```
 
@@ -132,7 +132,7 @@ She {
     Open { The { Box() } }
   }
 }
-.tense(Past())
+.tense(.past)
 // → She made him open the box.
 ```
 
@@ -152,14 +152,14 @@ She {
 
 ```swift
 All().that(.omitted) { all in
-  He { Do { all } }.perfect().tense(Present())
+  He { Do { all } }.perfect().tense(.present)
 }
 .predicate {
   Be {
     Treat { You() }.to { A { Coffee().serving() } }
   }
 }
-.tense(Past())
+.tense(.past)
 // → All he has done was treat you to a coffee.
 ```
 
@@ -184,12 +184,12 @@ to を付けても正しい文です。
 
 ```swift
 All().that(.omitted) { all in
-  He { Do { all } }.tense(Past())
+  He { Do { all } }.tense(.past)
 }
 .predicate {
   Be { ToInfinitive { Treat { You() } } }
 }
-.tense(Past())
+.tense(.past)
 // → All he did was to treat you.
 ```
 

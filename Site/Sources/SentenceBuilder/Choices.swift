@@ -105,16 +105,16 @@ enum Choices {
     Choice("Someone", "だれか", Someone()),
     Choice(
       "All he has done", "彼がしたことのすべて",
-      All().that(.omitted) { all in He { Do { all } }.perfect().tense(Present()) }),
-    Choice("All he did", "彼がしたことのすべて", All().that(.omitted) { all in He { Do { all } }.tense(Past()) }),
-    Choice("All he likes", "彼が好きなもののすべて", All().that(.omitted) { all in He { Like { all } }.tense(Present()) }),
+      All().that(.omitted) { all in He { Do { all } }.perfect().tense(.present) }),
+    Choice("All he did", "彼がしたことのすべて", All().that(.omitted) { all in He { Do { all } }.tense(.past) }),
+    Choice("All he likes", "彼が好きなもののすべて", All().that(.omitted) { all in He { Like { all } }.tense(.present) }),
   ]
 
   /// 節の付いた主語の、`{ all in` と `}` の間に書くコード。上の値と同じものです。
   static let subjectClauses = [
-    "All he has done": ["He { Do { all } }", ".perfect().tense(Present())"],
-    "All he did": ["He { Do { all } }.tense(Past())"],
-    "All he likes": ["He { Like { all } }", ".tense(Present())"],
+    "All he has done": ["He { Do { all } }", ".perfect().tense(.present)"],
+    "All he did": ["He { Do { all } }.tense(.past)"],
+    "All he likes": ["He { Like { all } }", ".tense(.present)"],
   ]
 
   static let verbs: [Choice<any Verb>] = [
@@ -181,11 +181,13 @@ enum Choices {
   ]
   static let questions: [Choice<Bool>] = [Choice(none, "平叙文のまま", false), Choice("question", "Yes / No で聞く", true)]
 
+  // 名前は、前に共有されたURLが開けるように、型の名前のままにしています。コードには label を出します。
   static let tenses: [Choice<TenseChoice>] = [
     Choice(none, "書かないと現在", .unstated),
-    Choice("Past()", "過去", .past(nil)), Choice("Past(Yesterday())", "過去、昨日", .past(Yesterday())),
-    Choice("Present(Today())", "現在、今日", .present(Today())),
-    Choice("Present(Yesterday())", "現在、昨日", .present(Yesterday())),
+    Choice("Past()", "過去", .past(nil), label: ".past"),
+    Choice("Past(Yesterday())", "過去、昨日", .past(Yesterday()), label: ".past(.yesterday)"),
+    Choice("Present(Today())", "現在、今日", .present(Today()), label: ".present(.today)"),
+    Choice("Present(Yesterday())", "現在、昨日", .present(Yesterday()), label: ".present(.yesterday)"),
   ]
 
   static let modals: [Choice<(any Modal)?>] = [

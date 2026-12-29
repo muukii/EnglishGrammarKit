@@ -5,13 +5,13 @@
 
 // MARK: - 自動詞なのに、目的語を続けてしまう
 
-@available(*, unavailable, message: "go は自動詞です。行き先は .to { … } か .place(Home()) で書きます")
+@available(*, unavailable, message: "go は自動詞です。行き先は .to { … } か .place(.home) で書きます")
 extension GoVerb: TransitiveVerb {}
 
 @available(*, unavailable, message: "sleep は自動詞です。目的語は取れません")
 extension SleepVerb: TransitiveVerb {}
 
-@available(*, unavailable, message: "run は「走る」の意味では自動詞です。行き先は .to { … } か .place(Home()) で書きます")
+@available(*, unavailable, message: "run は「走る」の意味では自動詞です。行き先は .to { … } か .place(.home) で書きます")
 extension RunVerb: TransitiveVerb {}
 
 @available(*, unavailable, message: "arrive は自動詞です。着いた場所は .at(…) か .in(…) で書きます")
@@ -32,7 +32,7 @@ extension WaitVerb: TransitiveVerb {}
 @available(*, unavailable, message: "look は自動詞です。「〜を見る」は look at … で、at: か At { … } に書きます")
 extension LookVerb: TransitiveVerb {}
 
-@available(*, unavailable, message: "come は自動詞です。来る場所は .to { … } か .place(Home()) で書きます")
+@available(*, unavailable, message: "come は自動詞です。来る場所は .to { … } か .place(.home) で書きます")
 extension ComeVerb: TransitiveVerb {}
 
 @available(*, unavailable, message: "work は自動詞です。働く場所は .at(…) か .in(…) で書きます")
@@ -128,7 +128,7 @@ extension SeemVerb: NominalLinkingVerb {}
 
 // MARK: - 合わない時制・副詞
 
-@available(*, unavailable, message: "yesterday は過去形と一緒に使います: Past(Yesterday())")
+@available(*, unavailable, message: "yesterday は過去形と一緒に使います: .past(.yesterday)")
 extension Yesterday: PresentTime {}
 
 @available(*, unavailable, message: "home は go / come / arrive などと一緒に使います。ほかの動詞では at home とします")

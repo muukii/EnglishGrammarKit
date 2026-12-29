@@ -13,7 +13,7 @@
 | 複文 | 節の中に従属節が入る | I like the phone that he left. |
 
 ```swift
-He { Leave() }.tense(Past())
+He { Leave() }.tense(.past)
 // → He left.
 ```
 
@@ -22,13 +22,13 @@ He { Leave() }.tense(Past())
 `question()` で、Yes / No で答える疑問文になります。do が要るか、be を前に出すかは、ライブラリが決めます。
 
 ```swift
-She { Go() }.tense(Past()).question()
+She { Go() }.tense(.past).question()
 // → Did she go?
 
 She { Be { Busy() } }.question()
 // → Is she busy?
 
-She { Go() }.modal(Can()).question()
+She { Go() }.modal(.can).question()
 // → Can she go?
 ```
 
@@ -38,11 +38,11 @@ She { Go() }.modal(Can()).question()
 
 ```swift
 What { thing in She { PickUp { thing } } }
-  .tense(Past())
+  .tense(.past)
 // → What did she pick up?
 
 Who { person in person { PickUp { It() } } }
-  .tense(Past())
+  .tense(.past)
 // → Who picked it up?
 ```
 
@@ -57,7 +57,7 @@ What { _ in She { PickUp { It() } } }
 
 ```swift
 She { Be { Busy() } }
-  .but(He { Come() }.modal(Can()))
+  .but(He { Come() }.modal(.can))
 // → She is busy, but he can come.
 ```
 

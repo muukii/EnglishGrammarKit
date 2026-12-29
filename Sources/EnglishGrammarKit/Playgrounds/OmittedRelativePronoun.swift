@@ -15,7 +15,7 @@ internal import Playgrounds
         gift
       }
     }
-    .tense(Past())
+    .tense(.past)
   }
   let sentence = I { See { gift } }.render()
 
@@ -26,7 +26,7 @@ internal import Playgrounds
 // ○ 前置詞の目的語が抜けている: the table (that) he left it on
 #Playground("the table he left it on") {
   let table = The { Table() }.that(.omitted) { table in
-    He { Leave { It() } }.tense(Past()).on { table }
+    He { Leave { It() } }.tense(.past).on { table }
   }
   let sentence = I { See { table } }.render()
 
@@ -36,7 +36,7 @@ internal import Playgrounds
 
 // ○ 主語が抜けていても、that を書けば正しい: the man that left
 #Playground("the man that left") {
-  let man = The { Man() }.that { man in man { Leave() }.tense(Past()) }
+  let man = The { Man() }.that { man in man { Leave() }.tense(.past) }
   let sentence = I { See { man } }.render()
 
   print(sentence.text)
@@ -44,6 +44,6 @@ internal import Playgrounds
 
   // × 主語が抜けているのに省略している: the man left
   // コメントを外すと「主格の関係代名詞は省略できません」というエラーになります。
-  // let omitted = The { Man() }.that(.omitted) { man in man { Leave() }.tense(Past()) }
+  // let omitted = The { Man() }.that(.omitted) { man in man { Leave() }.tense(.past) }
 }
 #endif

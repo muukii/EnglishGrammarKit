@@ -7,7 +7,7 @@
 副詞は述語に足しますが、時制は節の型（``SubjectPredicate``）の先頭に入り、節全体にかかります。``Tense`` は、語でも句でもないので ``Constituent`` ではありません。
 
 ```swift
-She { Leave() }.tense(Past())
+She { Leave() }.tense(.past)
 // 型: SubjectPredicate<Past<NoTime>, She, VerbFrame<LeaveVerb, SV, Subjectless>, Affirmative, SimpleAspect, Complete>
 ```
 
@@ -16,35 +16,35 @@ She { Leave() }.tense(Past())
 動詞のまとまりは、助動詞、have、動詞の順に並びます。時制を持つのは、先頭の1語です。
 
 ```swift
-She { Buy { It() } }.tense(Past())
+She { Buy { It() } }.tense(.past)
 // → She bought it.
 
-She { Buy { It() } }.perfect().tense(Past())
+She { Buy { It() } }.perfect().tense(.past)
 // → She had bought it.
 
-She { Buy { It() } }.perfect().modal(Could())
+She { Buy { It() } }.perfect().modal(.could)
 // → She could have bought it.
 ```
 
 だから、時制か助動詞のどちらかを、1回だけ付けられます。まだ決めていない節の先頭は ``UnstatedTense`` で、付けるとそこが置き換わります。
 
 ```swift
-She { Go() }.modal(Can()).tense(Past())
+She { Go() }.modal(.can).tense(.past)
 // error: 助動詞の後ろは原形です
 
-She { Go() }.modal(Will()).modal(Can())
+She { Go() }.modal(.will).modal(.can)
 // error: 助動詞は1つの節に1つだけです
 
-She { Go() }.tense(Present()).tense(Past())
+She { Go() }.tense(.present).tense(.past)
 // error: 時制は1つの節に1回だけ付けます
 ```
 
-### ドットでも書ける
+### ドットは、型の短い書き方
 
-`Past()` の代わりに `.past`、`Can()` の代わりに `.can` と書けます。どちらで書いても、同じ型です。
+`.past` は `Past()` を、`.can` は `Can()` を短く書いたものです。型の名前で書いても、同じ型になります。
 
 ```swift
-She { Leave() }.tense(.past)
+She { Leave() }.tense(Past())
 // 型: SubjectPredicate<Past<NoTime>, She, VerbFrame<LeaveVerb, SV, Subjectless>, Affirmative, SimpleAspect, Complete>
 
 She { Leave() }.tense(.past(.yesterday))
@@ -69,48 +69,48 @@ She { Work() }.tense(.present(.yesterday))
 yesterday は過去形とだけ使います。現在完了とも使えません。
 
 ```swift
-She { Go() }.place(Home()).tense(Past(Yesterday()))
+She { Go() }.place(.home).tense(.past(.yesterday))
 // → She went home yesterday.
 
-She { Work() }.tense(Present(Every { Day() }))
+She { Work() }.tense(.present(Every { Day() }))
 // → She works every day.
 ```
 
 every day は語ではなく、限定詞と名詞からできた名詞句です。時を表す名詞（``RefersToTime``）に every、last、this が付くと、前置詞なしで副詞の働きもします。学校文法では、副詞的目的格と呼びます。
 
 ```swift
-She { Leave() }.tense(Past(Last { Night() }))
+She { Leave() }.tense(.past(Last { Night() }))
 // → She left last night.
 
-She { Leave() }.tense(Past(This { Morning() }))
+She { Leave() }.tense(.past(This { Morning() }))
 // → She left this morning.
 ```
 
 名詞句のままなので、主語にもなれます。
 
 ```swift
-Last { Night() }.predicate { Be { Great() } }.tense(Past())
+Last { Night() }.predicate { Be { Great() } }.tense(.past)
 // → Last night was great.
 ```
 
 last が付いた時は、過去形とだけ使います。the が付いた句は、そのままでは副詞の働きをしません。
 
 ```swift
-She { Work() }.tense(Present(Last { Night() }))
+She { Work() }.tense(.present(Last { Night() }))
 // error: last が付いた時は、過去形と一緒に使います
 
-She { Leave() }.tense(Past(The { Night() }))
+She { Leave() }.tense(.past(The { Night() }))
 // error: the が付いた名詞句は、そのままでは時を表す副詞の働きをしません
 
-She { Leave() }.tense(Past(Last { Day() }))
+She { Leave() }.tense(.past(Last { Day() }))
 // error: last day とは言いません
 ```
 
 ```swift
-She { Go() }.tense(Present(Yesterday()))
+She { Go() }.tense(.present(.yesterday))
 // error: yesterday は過去形と一緒に使います
 
-She { Buy { It() } }.perfect().tense(Present(Yesterday()))
+She { Buy { It() } }.perfect().tense(.present(.yesterday))
 // error: yesterday は過去形と一緒に使います
 ```
 
@@ -125,7 +125,7 @@ She { Go() }.negative(.contracted)
 She { Be { Busy() } }.negative()
 // → She is not busy.
 
-She { Go() }.modal(Can()).negative()
+She { Go() }.modal(.can).negative()
 // → She cannot go.
 ```
 
@@ -141,13 +141,13 @@ She {
     }
   }
 }
-.tense(Past())
+.tense(.past)
 // → She liked the phone that he bought.
 
 She {
   Like {
     The { Phone() }.that { phone in
-      He { Buy { phone } }.tense(Past())
+      He { Buy { phone } }.tense(.past)
     }
   }
 }

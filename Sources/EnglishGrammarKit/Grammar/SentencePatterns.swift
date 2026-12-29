@@ -5,7 +5,7 @@
 /// 文型。述語の型を見ると、どの文型に何が入っているかが分かります。
 ///
 /// ```swift
-/// Like(object: Music())
+/// Like(object: .music)
 /// // VerbFrame<LikeVerb, SVO<Music>, Subjectless>
 /// ```
 ///

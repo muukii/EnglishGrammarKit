@@ -2,7 +2,7 @@
 //
 //     Buy(object: Gift().a())                              動詞句（VerbPhrase）
 //     She().predicate(Buy(object: Gift().a()))             節（Clause）、文にもなる
-//     She().predicate(Buy(object: Gift().a())).tense(Past())
+//     She().predicate(Buy(object: Gift().a())).tense(.past)
 //
 // 書く順は自由ですが、typeは1つに決まります。主語と述語、時制、否定、完了形には、typeの中に決まった場所があります。
 
@@ -67,7 +67,7 @@ extension VerbHeaded {
 ///
 /// ```swift
 /// struct MorningRoutine: Clause, Sentence {
-///   var body: some PlainClause<EatVerb> { She().predicate(Eat()).frequency(Always()) }
+///   var body: some PlainClause<EatVerb> { She().predicate(Eat()).frequency(.always) }
 /// }
 /// ```
 public protocol Clause<Head, Saturation>: VerbHeaded where Saturation: HasSubject {}
@@ -82,7 +82,7 @@ public protocol Clause<Head, Saturation>: VerbHeaded where Saturation: HasSubjec
 ///   var body: some PlainClause<EatVerb> { She().predicate(Eat()) }
 /// }
 ///
-/// MorningRoutine().negative().tense(Past())  // She did not eat.
+/// MorningRoutine().negative().tense(.past)  // She did not eat.
 /// ```
 public protocol PlainClause<Head>: Clause
 where Saturation == Complete, Finiteness == UnstatedTense, Polarity == Affirmative, Aspect == SimpleAspect {}
@@ -92,9 +92,9 @@ where Saturation == Complete, Finiteness == UnstatedTense, Polarity == Affirmati
 /// どの順に書いても、同じ文なら同じ型になります。
 ///
 /// ```swift
-/// She().predicate(Leave()).negative().tense(Past())
-/// She().predicate(Leave()).tense(Past()).negative()
-/// Leave(subject: She()).tense(Past()).negative()
+/// She().predicate(Leave()).negative().tense(.past)
+/// She().predicate(Leave()).tense(.past).negative()
+/// Leave(subject: .she).tense(.past).negative()
 /// // SubjectPredicate<Past<NoTime>, She, VerbFrame<LeaveVerb, SV, Subjectless>, Negative<Not>, SimpleAspect, Complete>
 /// ```
 ///
@@ -180,8 +180,8 @@ extension _VerbPhraseCore {
 /// 文に付けても、中の動詞句に付きます。
 ///
 /// ```swift
-/// She().predicate(Leave().manner(Quickly()))
-/// She().predicate(Leave()).manner(Quickly())
+/// She().predicate(Leave().manner(.quickly))
+/// She().predicate(Leave()).manner(.quickly)
 /// // どちらも述語は ModifiedVerb<VerbFrame<LeaveVerb, SV, Subjectless>, Quickly>
 /// ```
 ///

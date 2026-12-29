@@ -17,7 +17,7 @@
 /// }
 /// let Drink = DrinkVerb()
 ///
-/// Drink(object: Coffee())  // drink coffee
+/// Drink(object: .coffee)  // drink coffee
 /// ```
 public protocol Verb: Word {
   /// 動詞の活用。

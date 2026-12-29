@@ -39,7 +39,7 @@ She {
     The { Phone() }
   }
 }
-.manner(Quickly())
+.manner(.quickly)
 .in { The { Room() } }
 // → She quickly picks up the phone in the room.
 ```
@@ -53,7 +53,7 @@ She {
     A { Gift() }
   }
 }
-.tense(Past())
+.tense(.past)
 // → She gave him a gift.
 ```
 
@@ -69,10 +69,10 @@ The { Phone() }.predicate { Be { Old() } }
 The { Man() }
   .who { man in man { Leave() } }
   .predicate { Buy { A { Gift() } } }
-  .tense(Past())
+  .tense(.past)
 // → The man who left bought a gift.
 
-She { Make(object: He(), complement: A { Teacher() }) }
+She { Make(object: .he, complement: A { Teacher() }) }
 // → She makes him a teacher.
 ```
 
@@ -93,13 +93,13 @@ She {
 次の3つは、書き方が違うだけで、同じ型です。1つめは入れ子、2つめは引数、3つめは動詞から書く形です。
 
 ```swift
-She { Buy { A { Phone().old() } } }.tense(Past())
+She { Buy { A { Phone().old() } } }.tense(.past)
 // → She bought an old phone.
 
-She().predicate(Buy(object: Phone().a().old())).tense(Past())
+She().predicate(Buy(object: Phone().a().old())).tense(.past)
 // → She bought an old phone.
 
-Buy(subject: She(), object: Phone().old().a()).tense(Past())
+Buy(subject: .she, object: Phone().old().a()).tense(.past)
 // → She bought an old phone.
 ```
 
@@ -130,7 +130,7 @@ Buy(subject: She(), object: Phone().old().a()).tense(Past())
 Buy { Gift().plural() }.render()
 // error: 主語がないので、文になりません
 
-Buy { Gift().plural() }.tense(Past())
+Buy { Gift().plural() }.tense(.past)
 // error: to 不定詞、動名詞、原形不定詞に時制は付きません
 
 Buy { Gift().plural() }

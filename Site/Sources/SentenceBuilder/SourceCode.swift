@@ -17,6 +17,7 @@ struct SourceCode {
 
   init(_ selection: Selection) {
     func id(_ slot: Slot) -> String { slot.choices[selection[slot]].id }
+    func slotLabel(_ slot: Slot) -> String { slot.choices[selection[slot]].label }
     func isSet(_ slot: Slot) -> Bool { selection[slot] != 0 }
     func piece(_ text: String, _ slot: Slot? = nil) -> CodePiece { CodePiece(text: text, slot: slot) }
 
@@ -25,8 +26,8 @@ struct SourceCode {
     if isSet(.number) { noun.append(piece(".plural()", .number)) }
     if isSet(.adjective) {
       let name = id(.adjective)
-      // asleep には .asleep() がないので、単語をそのまま渡します。
-      noun.append(piece(name == "Asleep" ? ".adjective(Asleep())" : ".\(name.lowercased())()", .adjective))
+      // asleep には .asleep() がないので、.adjective に渡します。
+      noun.append(piece(name == "Asleep" ? ".adjective(.asleep)" : ".\(name.lowercased())()", .adjective))
     }
     let description = Choices.descriptions[selection[.description]].value
     if description == .on { noun.append(piece(".on { The { Table() } }", .description)) }
@@ -44,7 +45,7 @@ struct SourceCode {
       let label = description == .omitted ? ".that(.omitted)" : ".that"
       return [
         (indent, opening + noun + [piece("\(label) { \(name) in", .description)]),
-        (indent + 1, [piece("He { Leave { \(name) } }.tense(Past())", .description)]),
+        (indent + 1, [piece("He { Leave { \(name) } }.tense(.past)", .description)]),
         (indent, [piece("}", .description)] + closing),
       ]
     }
@@ -90,7 +91,7 @@ struct SourceCode {
         case "Here", "Home": "place"
         default: "manner"
         }
-      add(0, [piece(".\(label)(\(id(.adverb))())", .adverb)])
+      add(0, [piece(".\(label)(.\(id(.adverb).lowercased()))", .adverb)])
     }
     if isSet(.perfect) { add(0, [piece(".perfect()", .perfect)]) }
     switch Choices.negatives[selection[.negative]].value {
@@ -99,8 +100,8 @@ struct SourceCode {
     case .contracted: add(0, [piece(".negative(.contracted)", .negative)])
     }
     if isSet(.question) { add(0, [piece(".question()", .question)]) }
-    if isSet(.tense) { add(0, [piece(".tense(\(id(.tense)))", .tense)]) }
-    if isSet(.modal) { add(0, [piece(".modal(\(id(.modal))())", .modal)]) }
+    if isSet(.tense) { add(0, [piece(".tense(\(slotLabel(.tense)))", .tense)]) }
+    if isSet(.modal) { add(0, [piece(".modal(.\(id(.modal).lowercased()))", .modal)]) }
   }
 
   private mutating func add(_ indent: Int, _ pieces: [CodePiece]) { lines.append((indent, pieces)) }

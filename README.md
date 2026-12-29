@@ -15,13 +15,13 @@ let sentence = She {
   PickUp {
     The { Phone().old() }.that { phone in
       He { Leave { phone } }
-        .tense(Past())
+        .tense(.past)
         .on { The { Table() } }
     }
   }
 }
-.tense(Past())
-.manner(Quickly())
+.tense(.past)
+.manner(.quickly)
 .render()
 
 print(sentence.text)
@@ -83,7 +83,7 @@ struct GiveVerb: GiveTypeVerb                      // 目的語を2つ取れて�
 She { Buy { Phone() } }
 // error: 可算名詞の単数には a / the / my などが必要です
 
-She { Buy { It() } }.modal(Can()).tense(Past())
+She { Buy { It() } }.modal(.can).tense(.past)
 // error: 助動詞の後ろは原形です
 
 FormalIt {
@@ -112,7 +112,7 @@ She {
 単語も、限定詞も、時制も、1つずつが型です。文を書くと、書いたことがすべて型に残ります。
 
 ```swift
-let sentence = She { Like { The { Phone().old() } } }.tense(Past())
+let sentence = She { Like { The { Phone().old() } } }.tense(.past)
 
 print(type(of: sentence))
 // SubjectPredicate<
@@ -133,9 +133,9 @@ print(MemoryLayout.size(ofValue: sentence))  // 0
 書く順は書きやすさのため、typeの順は文法のまとまりのためにあります。同じ文は、入れ子で書いても、引数で書いても、動詞から書いても、同じ型になります。
 
 ```swift
-var sentence = She { Buy { A { Phone().old() } } }.tense(Past())
-sentence = She().predicate(Buy(object: Phone().a().old())).tense(Past())   // 同じ型なので、代入できる
-sentence = Buy(subject: She(), object: Phone().old().a()).tense(Past())    // これも同じ
+var sentence = She { Buy { A { Phone().old() } } }.tense(.past)
+sentence = She().predicate(Buy(object: Phone().a().old())).tense(.past)   // 同じ型なので、代入できる
+sentence = Buy(subject: .she, object: Phone().old().a()).tense(.past)    // これも同じ
 ```
 
 主語は述語の前、時制は節の先頭、限定詞は形容詞の外側に入ります。形容詞どうし、副詞や前置詞句どうしだけは、書いた順が型に残ります。
@@ -147,7 +147,7 @@ sentence = Buy(subject: She(), object: Phone().old().a()).tense(Past())    // �
 ```swift
 Gerund { Buy { Gift().plural() } }
   .predicate { Be { Stressful() } }
-  .modal(Can())
+  .modal(.can)
   .but(
     FormalIt {
       Be {
@@ -171,8 +171,8 @@ Gerund { Buy { Gift().plural() } }
         }
       }
     }
-    .modal(Can())
-    .focus(Also())
+    .modal(.can)
+    .focus(.also)
   )
 // → Buying gifts can be stressful, but it can also be great to watch someone open a gift you've bought them to see their reaction.
 ```
@@ -208,8 +208,8 @@ She {
 make him a teacher のように、並べただけでは文型が決まらないときは、引数の名前で書き分けます。同じ英文でも、構造が違えば木が変わります。
 
 ```swift
-She { Make(indirectObject: He(), directObject: A { Teacher() }) }  // 彼に先生を作る
-She { Make(object: He(), complement: A { Teacher() }) }            // 彼を先生にする
+She { Make(indirectObject: .he, directObject: A { Teacher() }) }  // 彼に先生を作る
+She { Make(object: .he, complement: A { Teacher() }) }            // 彼を先生にする
 // どちらも She makes him a teacher.
 
 I { See { The { Man() } } }.in { The { Room() } }   // in は see にかかる
@@ -253,7 +253,7 @@ very や as は、形容詞や副詞にかかる程度の語です。as soon as 
 He { Run() }.adverb { Quickly().degree { As { He { Can() } } } }
 // → He runs as quickly as he can.
 
-She { Reply() }.adverb { Soon().degree { As { Possible() } } }.modal(Should())
+She { Reply() }.adverb { Soon().degree { As { Possible() } } }.modal(.should)
 // → She should reply as soon as possible.
 ```
 
@@ -268,11 +268,11 @@ She { Reply() }.adverb { Soon().degree { As { Possible() } } }.modal(Should())
 | `EnvironmentValues` | 時制、否定、疑問、数、格。中にある関係代名詞の節にも、時制が届く |
 | `body` | 自分の部品を `body` で組み立てられる |
 
-外側の `.tense(Past())` は、関係代名詞の節にも届きます。節に自分の `.tense` があれば、そちらが勝ちます。
+外側の `.tense(.past)` は、関係代名詞の節にも届きます。節に自分の `.tense` があれば、そちらが勝ちます。
 
-### ドットでも書ける
+### 1語なら、ドットで書ける
 
-`( )` に語を1つだけ渡す所は、`.buttonStyle(.plain)` のようにドットで書けます。型は同じです。
+`( )` に語を1つだけ渡す所は、`.buttonStyle(.plain)` のようにドットで書けます。`.past` は `Past()` を短く書いたもので、どちらでも同じ型になります。
 
 ```swift
 She { Work() }.tense(.past(.yesterday))

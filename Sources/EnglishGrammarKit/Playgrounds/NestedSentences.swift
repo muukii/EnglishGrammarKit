@@ -11,13 +11,13 @@ internal import Playgrounds
     PickUp {
       The { Phone().old() }.that { phone in
         He { Leave { phone } }
-          .tense(Past())
+          .tense(.past)
           .on { The { Table() } }
       }
     }
   }
-  .tense(Past())
-  .manner(Quickly())
+  .tense(.past)
+  .manner(.quickly)
   .render()
 
   print(sentence.text)
@@ -27,7 +27,7 @@ internal import Playgrounds
 #Playground("Buying gifts can be stressful, but …") {
   let sentence = Gerund { Buy { Gift().plural() } }
     .predicate { Be { Stressful() } }
-    .modal(Can())
+    .modal(.can)
     .but(
       FormalIt {
         Be {
@@ -51,8 +51,8 @@ internal import Playgrounds
           }
         }
       }
-      .modal(Can())
-      .focus(Also())
+      .modal(.can)
+      .focus(.also)
     )
     .render()
 

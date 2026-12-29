@@ -7,14 +7,14 @@ internal import Playgrounds
 
 #Playground("All he has done was treat you to a coffee") {
   let sentence = All().that(.omitted) { all in
-    He { Do { all } }.perfect().tense(Present())
+    He { Do { all } }.perfect().tense(.present)
   }
   .predicate {
     Be {
       Treat { You() }.to { A { Coffee().serving() } }
     }
   }
-  .tense(Past())
+  .tense(.past)
   .render()
 
   print(sentence.text)
@@ -24,12 +24,12 @@ internal import Playgrounds
 // to を付けた形。この補語は名詞の働きをするので、主語に do がなくても書けます
 #Playground("All he did was to treat you") {
   let sentence = All().that(.omitted) { all in
-    He { Do { all } }.tense(Past())
+    He { Do { all } }.tense(.past)
   }
   .predicate {
     Be { ToInfinitive { Treat { You() } } }
   }
-  .tense(Past())
+  .tense(.past)
   .render()
 
   print(sentence.text)
