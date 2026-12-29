@@ -74,6 +74,8 @@
 - ``Go``
 - ``ComeVerb``
 - ``Come``
+- ``RunVerb``
+- ``Run``
 - ``SleepVerb``
 - ``Sleep``
 - ``ArriveVerb``
@@ -177,6 +179,11 @@
 - ``Interesting``
 - ``Stressful``
 
+### 形容詞: 可能や必要を言う（as … as の基準になれる）
+
+- ``Possible``
+- ``Necessary``
+
 ### 形容詞: 名詞の前にも、補語にも置ける
 
 - ``Happy``
@@ -190,6 +197,8 @@
 - ``Red``
 - ``Blue``
 - ``Black``
+- ``Tall``
+- ``Married``
 
 ### 形容詞: 補語にだけ置ける
 
@@ -215,6 +224,10 @@
 - ``Usually``
 - ``Often``
 
+### 副詞: 時（文の終わり。時制は決まらない）
+
+- ``Soon``
+
 ### 副詞: 焦点（一般動詞の前、be や助動詞の後ろ）
 
 - ``Also``
@@ -239,6 +252,11 @@
 - ``LastNight``
 - ``LastWeek``
 - ``ThisMorning``
+
+### 程度の語
+
+- ``Very``
+- ``As``
 
 ### 限定詞
 

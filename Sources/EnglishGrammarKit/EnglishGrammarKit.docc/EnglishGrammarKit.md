@@ -78,6 +78,7 @@ to 不定詞は、形は句で、名詞的用法、形容詞的用法、副詞�
 - <doc:TenseAndAuxiliaries>
 - <doc:Relatives>
 - <doc:Verbals>
+- <doc:Degree>
 
 ### 付録
 

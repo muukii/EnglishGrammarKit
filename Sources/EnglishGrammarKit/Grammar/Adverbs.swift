@@ -8,7 +8,19 @@
 /// - 誤: `She worked quiet.`
 public protocol Adverb: Word, Adverbial {
   static var text: String { get }
+  /// Attaches the adverb with a degree word: "as quickly as he can".
+  static func _attach(_ degree: _ResolvedDegree, to clause: inout _ResolvedClause)
 }
+
+extension Adverb {
+  // With a degree word, adverbs go to the end, where there is room for a long comparison.
+  public static func _attach(_ degree: _ResolvedDegree, to clause: inout _ResolvedClause) {
+    clause.adjuncts.append(.atEnd(ResolvedAdverb(text, degree), .manner))
+  }
+}
+
+/// An adverb that `.adverb { … }` puts where its kind belongs.
+public protocol _PlacedAdverb: Adverb {}
 
 /// 様子を表す副詞。動詞の前にも、文の終わりにも置けます: quickly, carefully
 ///
@@ -25,7 +37,7 @@ extension MannerAdverb {
 /// 文の終わりに置いた、様子を表す副詞: She picked up the phone **quickly**.
 public struct AtEnd<A: MannerAdverb>: Adverbial {
   public func _attach(to clause: inout _ResolvedClause, in environment: _GrammarEnvironment) {
-    clause.adjuncts.append(.mannerAtEnd(A.text))
+    clause.adjuncts.append(.atEnd(ResolvedAdverb(A.text), .manner))
   }
 }
 
@@ -33,11 +45,17 @@ public struct AtEnd<A: MannerAdverb>: Adverbial {
 ///
 /// - 正: `She worked hard.`
 /// - 誤: `She hard worked.`
-public protocol FinalMannerAdverb: Adverb {}
+public protocol FinalMannerAdverb: _PlacedAdverb {}
 
 extension FinalMannerAdverb {
   public func _attach(to clause: inout _ResolvedClause, in environment: _GrammarEnvironment) {
-    clause.adjuncts.append(.mannerAfterObject(Self.text))
+    clause.adjuncts.append(.mannerAfterObject(ResolvedAdverb(Self.text)))
+  }
+
+  public static func _attach(_ degree: _ResolvedDegree, to clause: inout _ResolvedClause) {
+    // "She worked very hard at school", but "She worked at school as hard as she could"
+    let adverb = ResolvedAdverb(text, degree)
+    clause.adjuncts.append(degree.comparison.isEmpty ? .mannerAfterObject(adverb) : .atEnd(adverb, .manner))
   }
 }
 
@@ -45,11 +63,33 @@ extension FinalMannerAdverb {
 ///
 /// - 正: `She always goes.` / `She is always busy.`
 /// - 誤: `She goes always.` / `She always is busy.`
-public protocol FrequencyAdverb: Adverb {}
+public protocol FrequencyAdverb: _PlacedAdverb {}
 
 extension FrequencyAdverb {
   public func _attach(to clause: inout _ResolvedClause, in environment: _GrammarEnvironment) {
     clause.adjuncts.append(.frequency(Self.text))
+  }
+
+  public static func _attach(_ degree: _ResolvedDegree, to clause: inout _ResolvedClause) {
+    clause.adjuncts.append(.atEnd(ResolvedAdverb(text, degree), .frequency))
+  }
+}
+
+/// いつかを表す副詞。文の終わりに入ります: soon
+///
+/// 様子ではなく時を表すので、``MannerAdverb`` ではありません。yesterday などと違って、時制は決まりません。
+///
+/// - 正: `She will reply soon.`
+/// - 誤: `She will reply soon the letter.`
+public protocol TimeAdverb: _PlacedAdverb {}
+
+extension TimeAdverb {
+  public func _attach(to clause: inout _ResolvedClause, in environment: _GrammarEnvironment) {
+    clause.adjuncts.append(.time(ResolvedAdverb(Self.text)))
+  }
+
+  public static func _attach(_ degree: _ResolvedDegree, to clause: inout _ResolvedClause) {
+    clause.adjuncts.append(.time(ResolvedAdverb(text, degree)))
   }
 }
 
@@ -59,7 +99,7 @@ extension FrequencyAdverb {
 ///
 /// - 正: `She also likes music.` / `It can also be great.`
 /// - 誤: `She likes also music.`
-public protocol FocusAdverb: Adverb {}
+public protocol FocusAdverb: _PlacedAdverb {}
 
 extension FocusAdverb {
   public func _attach(to clause: inout _ResolvedClause, in environment: _GrammarEnvironment) {
@@ -80,7 +120,7 @@ extension _LocationAdverb {
 ///
 /// - 正: `She worked here.`
 /// - 誤: `She worked at here.`
-public protocol PlaceAdverb: _LocationAdverb {}
+public protocol PlaceAdverb: _LocationAdverb, _PlacedAdverb {}
 
 /// 行き先を表す副詞。移動や到着の動詞に付き、to は要りません: home
 ///

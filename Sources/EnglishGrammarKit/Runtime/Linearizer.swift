@@ -14,6 +14,8 @@ struct Linearizer {
     /// The noun that a relative pronoun stands for, or the real subject that a formal "it" stands for.
     /// Weak, because the noun already owns the clause that points back at it.
     weak var antecedent: Node?
+    /// The word of a node that is left out, when nothing else in the sentence has it: "it" in "as soon as possible".
+    var omittedText: String?
 
     init(_ role: Role) { self.role = role }
   }
@@ -28,6 +30,8 @@ struct Linearizer {
   }
 
   private var pieces: [Piece] = []
+  /// What a comparison may leave out, because it was said before: "run" and "tall" in "as he can" and "as she is".
+  private var said: (verb: Node, graded: Node)?
 
   static func render(_ parts: _ResolvedParts) -> Rendering {
     var linearizer = Linearizer()
@@ -84,6 +88,10 @@ struct Linearizer {
   ) {
     let arguments = clause.arguments
     var front = front
+    if clause.isReduced {
+      speakReduced(clause, as: verb)
+      return
+    }
     if case .question(let word) = clause.mood {
       let node = Node(.object)
       speak(word, as: node)
@@ -114,14 +122,19 @@ struct Linearizer {
     if clause.polarity != .affirmative, group.joinedNegation == nil {
       speak("not", .negation, under: verb)
     }
-    if form == .toInfinitive { speak("to", .infinitiveMarker, under: verb) }
+    if form == .toInfinitive, !clause.verb.isOmitted { speak("to", .infinitiveMarker, under: verb) }
 
     for case .focus(let adverb) in clause.adjuncts { speak(adverb, .focus, under: verb) }
     for case .frequency(let adverb) in clause.adjuncts { speak(adverb, .frequency, under: verb) }
     for case .mannerBeforeVerb(let adverb) in clause.adjuncts { speak(adverb, .manner, under: verb) }
 
     if let have = group.have { speak(have, .auxiliary, under: verb) }
-    if let main = group.main { speak(main, as: verb) }
+    if clause.verb.isOmitted {
+      verb.position = min(verb.position, pieces.count)
+      verb.antecedent = said?.verb
+    } else if let main = group.main {
+      speak(main, as: verb)
+    }
 
     // "picked up the phone", but "picked it up"
     let particleFollowsObject = arguments.object?.isPronoun ?? false
@@ -133,7 +146,9 @@ struct Linearizer {
     let complementRole: Role = arguments.object == nil ? .complement : .objectComplement
     switch arguments.complement {
     case nil: break
-    case .adjective(let adjective): speak(adjective.word.text, complementRole, under: verb)
+    case .adjective(let adjective, let degree):
+      speak(adjective.word, degree, complementRole, under: verb, verb: verb)
+    case .omitted: leaveOutComplement(under: verb)
     case .phrase(let phrase): speak(phrase, complementRole, under: verb, front: front)
     case .bareInfinitive(let clause): speak(clause, complementRole, .bareInfinitive, under: verb)
     }
@@ -149,7 +164,7 @@ struct Linearizer {
       default: break
       }
     }
-    for case .mannerAtEnd(let adverb) in clause.adjuncts { speak(adverb, .manner, under: verb) }
+    for case .atEnd(let adverb, let role) in clause.adjuncts { speak(adverb, role, under: verb) }
     for case .time(let time) in clause.adjuncts { speak(time, .time, under: verb) }
 
     let formalSubject = verb.children.first { $0.role == .formalSubject }
@@ -174,6 +189,64 @@ struct Linearizer {
     parent.children.append(node)
     speak(clause, as: node, form: form, front: front)
     return node
+  }
+
+  /// "possible", where "it is" and the real subject are only in the tree.
+  private mutating func speakReduced(_ clause: _ResolvedClause, as verb: Node) {
+    let arguments = clause.arguments
+    let subject = Node(.formalSubject)
+    subject.omittedText = "it"
+    subject.position = pieces.count
+    verb.omittedText = clause.verb.finite(clause.tense, arguments.subject.agreement)
+    verb.position = min(verb.position, pieces.count)
+    verb.children.append(subject)
+    if case .adjective(let adjective, let degree) = arguments.complement {
+      speak(adjective.word, degree, .complement, under: verb, verb: verb)
+    }
+    if let real = arguments.realSubject {
+      subject.antecedent = speak(real, .realSubject, .toInfinitive, under: verb)
+    }
+  }
+
+  private mutating func leaveOutComplement(under verb: Node) {
+    let node = Node(.complement)
+    node.position = pieces.count
+    node.antecedent = said?.graded
+    verb.children.append(node)
+  }
+
+  // MARK: - Degrees
+
+  private mutating func speak(_ adverb: ResolvedAdverb, _ role: Role, under verb: Node) {
+    speak(Spelling(adverb.text), adverb.degree, role, under: verb, verb: verb)
+  }
+
+  /// Speaks an adjective or an adverb with its degree: "as quickly as he can".
+  ///
+  /// - Parameter verb: What an omitted verb in the comparison stands for.
+  private mutating func speak(
+    _ word: Spelling, _ degree: _ResolvedDegree?, _ role: Role, under parent: Node, verb: Node
+  ) {
+    let graded = Node(role)
+    parent.children.append(graded)
+    guard let degree else {
+      speak(word.text, as: graded, sound: word.sound)
+      return
+    }
+    let degreeNode = Node(.degree)
+    graded.children.append(degreeNode)
+    speak(degree.word.text, as: degreeNode, sound: degree.word.sound)
+    speak(word.text, as: graded, sound: word.sound)
+
+    for clause in degree.comparison {
+      let comparison = Node(.comparisonClause)
+      degreeNode.children.append(comparison)
+      speak("as", .comparisonMarker, under: comparison)
+      let outer = said
+      said = (verb, graded)
+      speak(clause, as: comparison, front: nil)
+      said = outer
+    }
   }
 
   // MARK: - Noun phrases
@@ -212,10 +285,10 @@ struct Linearizer {
 
     // `sorted(by:)` isn't documented to be stable, so the written order is part of the key.
     let adjectives = phrase.adjectives.enumerated().sorted {
-      ($0.element.category.rawValue, $0.offset) < ($1.element.category.rawValue, $1.offset)
+      ($0.element.form.category.rawValue, $0.offset) < ($1.element.form.category.rawValue, $1.offset)
     }
     for (_, adjective) in adjectives {
-      speak(adjective.word.text, .adjective, under: head, sound: adjective.word.sound)
+      speak(adjective.form.word, adjective.degree, .adjective, under: head, verb: parent)
     }
 
     speak(word.text, as: head, sound: word.sound)
@@ -301,6 +374,7 @@ struct Linearizer {
 
   private func spokenText(of node: Node) -> String {
     guard let first = node.tokens.first else {
+      if let text = node.omittedText { return "(\(text))" }
       return node.antecedent.map { "(\(spokenText(of: $0)))" } ?? ""
     }
     var text = pieces[first].text

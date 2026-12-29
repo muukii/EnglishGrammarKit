@@ -63,6 +63,11 @@ extension Described: TakesAdjective {}
 
 // MARK: - 形容詞
 
+/// 形容詞句。形容詞を中心にしたまとまりで、補語の働きをします: tall, **very tall**, **as tall as she is**
+///
+/// 1語でも句になれるので、``Adjective`` はすべて形容詞句です。程度が付いたものは ``Graded`` です。
+public protocol AdjectivePhrase: Phrase, Complement where _SubjectDemand == _AnySubject {}
+
 /// 形容詞。補語の働き（叙述用法）をします。名詞の前にも置けるものは ``AttributiveAdjective`` です。
 ///
 /// 単語は1語が1つの型です。
@@ -74,13 +79,13 @@ extension Described: TakesAdjective {}
 ///
 /// - 正: `He is busy.` / `The child is asleep.`
 /// - 誤: `He is busily.`
-public protocol Adjective: Word, Complement where _SubjectDemand == _AnySubject {
+public protocol Adjective: Word, AdjectivePhrase {
   static var form: AdjectiveForm { get }
 }
 
 extension Adjective {
   public func _resolveComplement(in environment: _GrammarEnvironment) -> _ResolvedComplement {
-    .adjective(Self.form)
+    .adjective(Self.form, nil)
   }
 }
 
@@ -94,7 +99,7 @@ public protocol AttributiveAdjective: Adjective, Adjectival {}
 
 extension AttributiveAdjective {
   public func _attach(to phrase: inout _ResolvedNounPhrase, in environment: _GrammarEnvironment) {
-    phrase.adjectives.append(Self.form)
+    phrase.adjectives.append((Self.form, nil))
   }
 }
 
@@ -105,7 +110,18 @@ extension AttributiveAdjective {
 ///
 /// - 正: `It is great to see you.` / `I am happy to see you.`
 /// - 誤: `It is happy to see you.`
-public protocol DescribesAction: Adjective {}
+public protocol DescribesAction: Adjective, _ActionDescription {}
+
+/// A ``DescribesAction``, or one with a degree word: "it is very great to …"
+public protocol _ActionDescription: AdjectivePhrase {}
+
+/// 「〜することが、できる・必要だ」と、行為の可能性や必要を言う形容詞: possible, necessary
+///
+/// 「できるかぎり」「必要なだけ」のように、どのくらいかの基準になれます。
+///
+/// - 正: `as soon as possible` / `as soon as it is possible`
+/// - 誤: `as soon as great`
+public protocol DescribesPossibility: DescribesAction {}
 
 /// 形容詞の種類。いくつも並べるときの順番です。
 ///
@@ -126,7 +142,7 @@ public enum AdjectiveCategory: Int, Sendable, Hashable {
 
 extension NounHeaded where Form: TakesAdjective {
   /// 名詞の前に形容詞を置きます（限定用法）。
-  public func adjective<A: AttributiveAdjective>(_ adjective: A) -> ModifiedNoun<Self, A> { modified(adjective) }
+  public func adjective<A: AdjectivePhrase & Adjectival>(_ adjective: A) -> ModifiedNoun<Self, A> { modified(adjective) }
 
   public func good() -> ModifiedNoun<Self, Good> { modified(Good()) }
   public func great() -> ModifiedNoun<Self, Great> { modified(Great()) }
@@ -144,7 +160,7 @@ extension NounHeaded where Form: TakesAdjective {
 
 // 限定詞が付いたあとでも、限定詞の内側に入ります: an [old phone]
 extension DeterminedNoun {
-  public func adjective<A: AttributiveAdjective>(_ adjective: A) -> DeterminedNoun<ModifiedNoun<Content, A>, D> { inserting(adjective) }
+  public func adjective<A: AdjectivePhrase & Adjectival>(_ adjective: A) -> DeterminedNoun<ModifiedNoun<Content, A>, D> { inserting(adjective) }
 
   public func good() -> DeterminedNoun<ModifiedNoun<Content, Good>, D> { inserting(Good()) }
   public func great() -> DeterminedNoun<ModifiedNoun<Content, Great>, D> { inserting(Great()) }

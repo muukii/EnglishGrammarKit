@@ -11,6 +11,9 @@ extension GoVerb: TransitiveVerb {}
 @available(*, unavailable, message: "sleep は自動詞です。目的語は取れません")
 extension SleepVerb: TransitiveVerb {}
 
+@available(*, unavailable, message: "run は「走る」の意味では自動詞です。行き先は .to { … } か .place(Home()) で書きます")
+extension RunVerb: TransitiveVerb {}
+
 @available(*, unavailable, message: "arrive は自動詞です。着いた場所は .at(…) か .in(…) で書きます")
 extension ArriveVerb: TransitiveVerb {}
 
