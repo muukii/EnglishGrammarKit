@@ -157,6 +157,8 @@ enum ResolvedAdjunct: Sendable {
   case prepositionalPhrase(ResolvedPrepositionalPhrase)
   case place(String)
   case time(ResolvedAdverb)
+  /// "last night"
+  case timePhrase(_ResolvedNounPhrase)
   case frequency(String)
   case mannerBeforeVerb(String)
   case mannerAfterObject(ResolvedAdverb)

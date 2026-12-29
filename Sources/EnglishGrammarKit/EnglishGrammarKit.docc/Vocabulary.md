@@ -30,6 +30,15 @@
 - ``City``
 - ``University``
 
+### 名詞: 可算名詞（時）
+
+- ``Day``
+- ``Morning``
+- ``Night``
+- ``Week``
+- ``Month``
+- ``Year``
+
 ### 名詞: 可算名詞（人）
 
 - ``Friend``
@@ -243,15 +252,11 @@
 
 ### 副詞: 時（現在形とも過去形とも使う）
 
-- ``EveryDay``
 - ``Today``
 
 ### 副詞: 時（過去形とだけ使う）
 
 - ``Yesterday``
-- ``LastNight``
-- ``LastWeek``
-- ``ThisMorning``
 
 ### 程度の語
 
@@ -272,6 +277,7 @@
 - ``Their``
 - ``This``
 - ``These``
+- ``Last``
 - ``Every``
 - ``Many``
 - ``Much``

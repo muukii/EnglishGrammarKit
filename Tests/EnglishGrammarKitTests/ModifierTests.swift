@@ -6,9 +6,9 @@ import Testing
   @Test func placesAndTime() {
     #expect(Go(subject: She()).to(School()).tense(Past()).render().text == "She went to school.")
     #expect(Go(subject: She()).to(School().the().old()).render().text == "She goes to the old school.")
-    #expect(Go(subject: She()).place(Home()).tense(Past(LastNight())).render().text == "She went home last night.")
+    #expect(Go(subject: She()).place(Home()).tense(Past(Last { Night() })).render().text == "She went home last night.")
     #expect(
-      Study(subject: I(), object: English()).at(School()).tense(Present(EveryDay())).render().text
+      Study(subject: I(), object: English()).at(School()).tense(Present(Every { Day() })).render().text
         == "I study English at school every day.")
   }
 

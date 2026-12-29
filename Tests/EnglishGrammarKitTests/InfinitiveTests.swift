@@ -126,7 +126,7 @@ import Testing
     adjectival(Old())
     complement(Asleep())
     adverbial(Quickly())
-    adverbial(LastNight())
+    adverbial(Last { Night() })
     nominal(She())
     complement(Teacher().a())
   }

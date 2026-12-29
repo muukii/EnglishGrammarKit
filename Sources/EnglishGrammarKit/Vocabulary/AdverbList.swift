@@ -78,11 +78,9 @@ public struct Home: DirectionAdverb {
 }
 
 // MARK: - 時（現在形とも過去形とも使う）
+//
+// every day や last night は語ではなく句なので、ここにはありません。Every { Day() } のように組み立てます。
 
-public struct EveryDay: Phrase, PresentTime, PastTime {
-  public static let text = "every day"
-  public init() {}
-}
 public struct Today: Adverb, PresentTime, PastTime {
   public static let text = "today"
   public init() {}
@@ -92,17 +90,5 @@ public struct Today: Adverb, PresentTime, PastTime {
 
 public struct Yesterday: Adverb, PastTime {
   public static let text = "yesterday"
-  public init() {}
-}
-public struct LastNight: Phrase, PastTime {
-  public static let text = "last night"
-  public init() {}
-}
-public struct LastWeek: Phrase, PastTime {
-  public static let text = "last week"
-  public init() {}
-}
-public struct ThisMorning: Phrase, PastTime {
-  public static let text = "this morning"
   public init() {}
 }

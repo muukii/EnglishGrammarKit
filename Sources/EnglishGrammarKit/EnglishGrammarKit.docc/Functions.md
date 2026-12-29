@@ -86,7 +86,7 @@ She { Come() }.with { He() }
 She { Come() }.purpose(See { He() })
 // → She comes to see him.
 
-She { Come() }.tense(Past(LastNight()))
+She { Come() }.tense(Past(Last { Night() }))
 // → She came last night.
 ```
 

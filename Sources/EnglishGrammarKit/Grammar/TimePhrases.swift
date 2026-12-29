@@ -1,0 +1,100 @@
+// 時を表す名詞句。限定詞と名詞から組み立てます。
+//
+//     Every { Day() }        every day
+//     Last { Night() }       last night
+//     This { Morning() }     this morning
+//
+// 形はふつうの名詞句なので、主語にもなれます: Last night was great.
+// 時を表す名詞に last / this / every が付いたときだけ、前置詞なしで副詞の働きもします: She left last night.
+
+/// 時を表す名詞。名詞句になると、副詞の働きもできます: day, week, morning
+///
+/// - 正: `She works every day.`
+/// - 誤: `She works every phone.` → phone は時を表さない
+public protocol RefersToTime: NounHeaded where Referent == Thing {}
+
+/// last と一緒に使って、「昨夜」「先週」のように言える名詞: night, week, month, year
+///
+/// - 正: `last night` / `last week`
+/// - 誤: `last day` / `last morning` → yesterday / yesterday morning
+public protocol TakesLast: RefersToTime {}
+
+@available(*, unavailable, message: "last day とは言いません。「昨日」は yesterday です: Past(Yesterday())")
+extension Day: TakesLast {}
+
+@available(*, unavailable, message: "last morning とは言いません。「昨日の朝」は yesterday morning です")
+extension Morning: TakesLast {}
+
+extension ModifiedNoun: RefersToTime where Content: RefersToTime {}
+extension ModifiedNoun: TakesLast where Content: TakesLast {}
+
+// MARK: - 副詞の働き
+
+/// 時を表す名詞に付いて、前置詞なしで副詞の働きをさせる限定詞: every, last, this
+///
+/// - 正: `She left last night.`
+/// - 誤: `She left the night.` → the には前置詞が要る: in the night
+public protocol TimeDeterminer: Determiner {}
+
+extension Every: TimeDeterminer {}
+extension Last: TimeDeterminer {}
+extension This: TimeDeterminer {}
+
+@available(*, unavailable, message: "the が付いた名詞句は、そのままでは時を表す副詞の働きをしません。前置詞を付けます: .in { The { Morning() } }")
+extension The: TimeDeterminer {}
+@available(*, unavailable, message: "a が付いた名詞句は、そのままでは「いつ」を表しません。every か last か this を使います")
+extension IndefiniteArticle: TimeDeterminer {}
+
+/// Determiners whose time can go with the present: "every day", "this week".
+public protocol _PresentTimeDeterminer: TimeDeterminer {}
+extension Every: _PresentTimeDeterminer {}
+extension This: _PresentTimeDeterminer {}
+@available(*, unavailable, message: "last が付いた時は、過去形と一緒に使います: Past(Last { Night() })")
+extension Last: _PresentTimeDeterminer {}
+
+// 名詞句のまま、副詞の働きが加わります。
+extension DeterminedNoun: Adverbial, TimeExpression, PastTime where Content: RefersToTime, D: TimeDeterminer {
+  public func _attach(to clause: inout _ResolvedClause, in environment: _GrammarEnvironment) {
+    clause.adjuncts.append(.timePhrase(_resolve(in: environment.argument(.objective))))
+  }
+}
+
+extension DeterminedNoun: PresentTime where Content: RefersToTime, D: _PresentTimeDeterminer {}
+
+// MARK: - last
+
+extension NounHeaded where Self: TakesLast, Form: SingularCountForm {
+  /// last night
+  public func last() -> DeterminedNoun<Self, Last> { determined(by: Last.self) }
+}
+
+extension Last {
+  /// - 正: `Last { Night() }` → last night
+  /// - 誤: `Last { Day() }` → yesterday
+  public func callAsFunction<N: TakesLast>(_ noun: () -> N) -> DeterminedNoun<N, Self>
+  where N.Form: SingularCountForm { noun().determined(by: Self.self) }
+
+  @_disfavoredOverload
+  @available(*, unavailable, message: "限定詞の last は、night や week などの時を表す名詞に付きます。the last phone の last は形容詞です")
+  public func callAsFunction<N: NounHeaded>(_ noun: () -> N) -> DeterminedNoun<N, Self> { fatalError() }
+}
+
+// MARK: - 限定詞を忘れたとき
+
+extension Past where Time == NoTime {
+  @_disfavoredOverload
+  @available(*, unavailable, message: "時を表す語句ではありません。yesterday などの副詞か、every / last / this の付いた時の名詞を渡します")
+  public init(_ noun: some NounHeaded) { fatalError() }
+
+  @available(*, unavailable, message: "時を表す名詞には、last や every などの限定詞が必要です: Last { Night() }")
+  public init(_ noun: some _BareSingular) { fatalError() }
+}
+
+extension Present where Time == NoTime {
+  @_disfavoredOverload
+  @available(*, unavailable, message: "時を表す語句ではありません。yesterday などの副詞か、every / last / this の付いた時の名詞を渡します")
+  public init(_ noun: some NounHeaded) { fatalError() }
+
+  @available(*, unavailable, message: "時を表す名詞には、every や this などの限定詞が必要です: Every { Day() }")
+  public init(_ noun: some _BareSingular) { fatalError() }
+}

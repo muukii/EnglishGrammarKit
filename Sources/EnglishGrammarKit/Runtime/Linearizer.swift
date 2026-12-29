@@ -165,7 +165,13 @@ struct Linearizer {
       }
     }
     for case .atEnd(let adverb, let role) in clause.adjuncts { speak(adverb, role, under: verb) }
-    for case .time(let time) in clause.adjuncts { speak(time, .time, under: verb) }
+    for adjunct in clause.adjuncts {
+      switch adjunct {
+      case .time(let adverb): speak(adverb, .time, under: verb)
+      case .timePhrase(let phrase): speak(phrase, .time, under: verb, front: nil)
+      default: break
+      }
+    }
 
     let formalSubject = verb.children.first { $0.role == .formalSubject }
     if let clause = arguments.realSubject {
