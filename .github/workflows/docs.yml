@@ -28,10 +28,12 @@ jobs:
         run: Scripts/build-docs.sh _site "$REPOSITORY"
         env:
           REPOSITORY: ${{ github.event.repository.name }}
+      # The names of DocC's files hold characters that an artifact can't, such as the colons of "!=(_:_:)".
+      - run: tar -cf book.tar -C _site .
       - uses: actions/upload-artifact@v5
         with:
           name: book
-          path: _site
+          path: book.tar
 
   playground:
     uses: ./.github/workflows/site.yml
@@ -45,14 +47,14 @@ jobs:
       - uses: actions/download-artifact@v5
         with:
           name: book
-          path: _site
+      - run: mkdir _site && tar -xf book.tar -C _site
       - uses: actions/download-artifact@v5
         with:
           name: site
           path: _site/playground
       - name: Both are there
         run: |
-          for file in index.html documentation/englishgrammarkit/index.html playground/index.html playground/GrammarSite.wasm; do
+          for file in index.html data/documentation/englishgrammarkit.json documentation/englishgrammarkit/index.html playground/index.html playground/GrammarSite.wasm; do
             test -s "_site/$file" || { echo "missing: $file"; exit 1; }
           done
       - uses: actions/upload-pages-artifact@v5
