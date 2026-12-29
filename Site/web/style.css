@@ -1,0 +1,123 @@
+/* 色、余白、角の値は MuDesignSystem から。強調は1色で、間違いも色ではなく言葉と形で伝える。 */
+:root {
+  color-scheme: light dark;
+  --ground: light-dark(#f4f4f3, #111110);
+  --surface: light-dark(#ffffff, #232322);
+  --fill: light-dark(#e8e8e6, #30302e);
+  --line: light-dark(#e0e0dd, #353533);
+  --ink: light-dark(#141413, #f2f2f0);
+  --soft: light-dark(#666663, #a3a39f);
+  --recede: light-dark(#868682, #7c7c78);
+  --on-ink: light-dark(#ffffff, #000000);
+  --quiet: light-dark(#d5d5d4, #383837);
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-contrast: more) {
+  :root { --line: light-dark(#767673, #9a9a96); --soft: light-dark(#3f3f3c, #d2d2ce); --recede: light-dark(#666663, #a3a39f); }
+}
+
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 400 1rem/1.7 var(--sans); }
+h1, h2, p, pre { margin: 0; }
+h1 { font: 600 1rem/1.5 var(--sans); }
+h2 { margin-bottom: 12px; color: var(--soft); font: 500 .8125rem/1.3 var(--sans); }
+pre, code { font: 400 .875rem/1.8 var(--mono); }
+button { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+header, main, #loading { width: min(1120px, 100% - 32px); margin-inline: auto; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; }
+nav { display: flex; gap: 24px; }
+nav a { color: var(--soft); font: 500 .9375rem/1.3 var(--sans); text-decoration: none; }
+nav a:hover { color: var(--ink); }
+#loading { padding-block: 96px; color: var(--soft); }
+
+.card { padding: 24px; border-radius: 22px; background: var(--surface); corner-shape: squircle; }
+section + section { margin-top: 32px; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* 英文 */
+#examples { margin-bottom: 40px; }
+#stage { display: flex; flex-direction: column; justify-content: center; min-height: 15rem; padding-block: 32px; }
+#sentence { font: 600 clamp(1.75rem, 1.1rem + 2.9vw, 3.25rem)/1.3 var(--sans); letter-spacing: -.022em; text-wrap: balance; }
+#sentence button { border-radius: 8px; }
+#sentence.focused { color: var(--recede); }
+#sentence.focused .word, #sentence.focused .head { color: var(--ink); }
+#sentence .word { background: var(--ink); color: var(--on-ink) !important; box-shadow: 0 0 0 .1em var(--ink); }
+#relation { min-height: 1.7em; margin-top: 16px; color: var(--soft); }
+.wrong { display: grid; justify-items: start; gap: 12px; }
+.wrong strong { padding: 4px 12px; border-radius: 99px; background: var(--ink); color: var(--on-ink); font: 500 .8125rem/1.5 var(--sans); }
+.wrong p { font: 600 clamp(1.25rem, 1rem + 1.1vw, 1.75rem)/1.5 var(--sans); word-break: auto-phrase; }
+.wrong button { min-height: 44px; margin-top: 4px; padding: 8px 20px; border-radius: 99px; background: var(--quiet); font: 500 .9375rem/1.3 var(--sans); }
+.wrong button:hover { background: var(--fill); }
+.wrong small { color: var(--soft); font: 400 .8125rem/1.6 var(--mono); overflow-wrap: anywhere; }
+
+.columns { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+
+/* コード */
+#code { overflow-x: auto; }
+#code .line { min-height: 1.9rem; line-height: 1.9rem; white-space: pre; }
+#code button { margin-inline: -3px; padding: 1px 3px; border-radius: 6px; background: var(--fill); line-height: 1.5; white-space: pre; }
+#code button:hover { background: var(--quiet); }
+#code .next { margin-left: 5px; }
+#code button[aria-pressed=true] { background: var(--ink); color: var(--on-ink); }
+#code .bad, #slots .bad b { text-decoration: underline wavy 1px; text-underline-offset: .25em; }
+
+/* 部品 */
+#slots, .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+#slots { margin-bottom: 12px; }
+#slots button { min-height: 44px; padding: 5px 14px 6px; border-radius: 99px; background: var(--fill); text-align: left; }
+#slots button:hover { background: var(--quiet); }
+#slots b { display: block; font: 500 .9375rem/1.3 var(--sans); }
+#slots small { display: block; color: var(--soft); font: 400 .6875rem/1.3 var(--sans); }
+#slots .unset b { color: var(--soft); }
+#slots [aria-pressed=true] { background: var(--ink); color: var(--on-ink); }
+#slots [aria-pressed=true] :is(b, small) { color: inherit; }
+#choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 4px; padding: 12px; }
+#choices button { min-height: 52px; padding: 8px 12px; border: 1px solid transparent; border-radius: 10px; text-align: left; overflow-wrap: anywhere; }
+#choices button:hover { background: var(--fill); }
+#choices b { display: block; font: 500 .875rem/1.4 var(--mono); }
+#choices small { display: block; color: var(--soft); font: 400 .75rem/1.4 var(--sans); }
+#choices .misfit { border: 1px dashed var(--recede); color: var(--soft); }
+#choices [aria-pressed=true] { background: var(--ink); color: var(--on-ink); }
+#choices [aria-pressed=true] small { color: inherit; }
+#choices p { grid-column: 1 / -1; padding: 8px 12px 4px; color: var(--soft); font: 400 .75rem/1.6 var(--sans); }
+.chips h2 { flex: none; width: 100%; margin-bottom: 4px; }
+.chips button { min-height: 36px; padding: 6px 14px; border-radius: 99px; background: var(--fill); font: 500 .875rem/1.4 var(--sans); }
+.chips button:hover { background: var(--quiet); }
+
+/* 木 */
+#tree ul { margin: 0; padding: 0 0 0 10px; list-style: none; }
+#tree > ul { padding: 0; }
+#tree li { position: relative; padding-top: 4px; }
+#tree li li { padding-left: 22px; }
+#tree li li::before { content: ""; position: absolute; left: 0; top: 0; width: 14px; height: 1.55rem; border: solid var(--recede); border-width: 0 0 1px 1px; border-radius: 0 0 0 8px; }
+#tree li li:not(:last-child)::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; border-left: 1px solid var(--recede); }
+#tree button { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; width: 100%; padding: 6px 10px; border-radius: 10px; text-align: left; line-height: 1.5; }
+#tree button:hover { background: var(--fill); }
+#tree button[aria-pressed=true] { background: var(--ink); color: var(--on-ink); }
+#tree button[aria-pressed=true] * { color: inherit; }
+#tree b { font: 600 1rem/1.5 var(--sans); }
+#tree .unspoken b { color: var(--soft); font-weight: 400; }
+#tree small { color: var(--soft); font: 400 .8125rem/1.5 var(--sans); }
+.empty { color: var(--soft); font-size: .875rem; white-space: normal; font-family: var(--sans); }
+
+#type { overflow-x: auto; font-size: .8125rem; line-height: 1.7; }
+
+footer { margin-top: 64px; padding-block: 24px 64px; border-top: 1px solid var(--line); color: var(--soft); font-size: .875rem; }
+footer p { max-width: 44em; word-break: auto-phrase; }
+
+@media (max-width: 860px) {
+  .columns { grid-template-columns: minmax(0, 1fr); }
+  /* 下で部品を替えているあいだも、英文が見えるようにする。 */
+  #stage { position: sticky; top: 0; z-index: 1; min-height: 9rem; margin-inline: -16px; padding: 16px; background: var(--ground); border-bottom: 1px solid var(--line); }
+  #sentence { font-size: clamp(1.375rem, 1rem + 1.8vw, 2rem); }
+  #relation { margin-top: 8px; font-size: .875rem; }
+  .wrong { gap: 8px; }
+  .wrong p { font-size: 1.125rem; }
+  #examples { margin-block: 24px 32px; }
+  .card { padding: 16px; }
+  #choices { padding: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

@@ -1,0 +1,67 @@
+name: Site
+
+# ブラウザで動くサイトを作って確かめる。公開はしない。
+on:
+  push:
+    branches: [main, wasm-site]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Swift本体（下のcontainer）とSDKは、同じバージョンにする。
+  # https://www.swift.org/documentation/articles/wasm-getting-started.html
+  SDK_URL: https://download.swift.org/swift-6.4.4-release/wasm-sdk/swift-6.4.4-RELEASE/swift-6.4.4-RELEASE_wasm.artifactbundle.tar.gz
+  SDK_CHECKSUM: 01e9c7af493f398d545050d5279901fff0fd9f3d0bd2fb345fd5ea862063a734
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container: swift:6.4.4-noble
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install the Swift SDK for Wasm
+        run: swift sdk install "$SDK_URL" --checksum "$SDK_CHECKSUM"
+      - name: Build
+        run: Site/Scripts/build.sh _site
+      - name: The site and the compiler agree
+        run: Site/Scripts/check-verdicts.sh
+      - name: Answers to compare with
+        run: |
+          mkdir _check
+          "$(swift build --package-path Site --show-bin-path)/site-tool" answers >_check/answers.jsonl
+      - uses: actions/upload-artifact@v5
+        with:
+          name: site
+          path: _site
+      - uses: actions/upload-artifact@v5
+        with:
+          name: check
+          path: _check
+
+  browser:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          path: _artifacts
+      - name: Open the site in Chrome
+        run: |
+          npm install --no-save --prefix Site/Scripts playwright-core@1.63.0
+          mkdir _pictures
+          node Site/Scripts/check-browser.mjs _artifacts/site _artifacts/check/answers.jsonl _pictures
+      - uses: actions/upload-artifact@v5
+        if: ${{ !cancelled() }}
+        with:
+          name: pictures
+          path: _pictures

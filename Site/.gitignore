@@ -1,0 +1,4 @@
+.build/
+Sources/SentenceBuilder/LibraryMessages.generated.swift
+Scripts/node_modules/
+Scripts/package*.json
