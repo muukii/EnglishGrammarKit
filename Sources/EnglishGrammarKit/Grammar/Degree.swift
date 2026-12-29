@@ -218,8 +218,9 @@ public protocol _ComparisonState: Saturation {}
 extension Complete: _ComparisonState {}
 extension OmitsRealSubject: _ComparisonState {}
 extension OmitsComplement: _ComparisonState {}
+@available(*, unavailable, message: "it is を省いた節に、副詞などは付けられません。文に付けます")
 extension ReducedState: _ComparisonState {}
-@available(*, unavailable, message: "助動詞で終わる節に、時制や別の助動詞、完了形は付けられません: as quickly as he can")
+@available(*, unavailable, message: "助動詞で終わる節に、時制や別の助動詞、完了形、副詞は付けられません: as quickly as he can")
 extension OmitsVerbPhrase: _ComparisonState {}
 @available(*, unavailable, message: "比べる節は、疑問文にできません")
 extension Asked: _ComparisonState {}
@@ -236,6 +237,11 @@ public enum _ComparisonBuilder {
     return ComparisonClause(
       content: SubjectPredicate(
         finiteness: structure.predicate.modal, subject: structure.subject, predicate: VerbFrame(SV())))
+  }
+
+  // as soon as possible, from the whole clause. Only the wrapper itself: a modifier outside would lose the reduction.
+  public static func buildBlock<C: Clause>(_ clause: ReducedClause<C>) -> ComparisonClause<ReducedClause<C>> {
+    ComparisonClause(content: clause)
   }
 
   // as soon as possible

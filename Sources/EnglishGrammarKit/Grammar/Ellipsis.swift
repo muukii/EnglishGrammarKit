@@ -162,9 +162,14 @@ public struct ReducedClause<Content: Clause>: Clause {
 
 extension Clause
 where
-  Subject == FormalIt, Head == BeVerb, Saturation == OmitsRealSubject,
+  Subject == FormalIt, Saturation == OmitsRealSubject,
   Finiteness == UnstatedTense, Polarity == Affirmative, Aspect == SimpleAspect
 {
   /// 主語と be（it is）を省きます: as soon as possible
-  public func subjectAndBe(_: Omission) -> ReducedClause<Self> { ReducedClause(content: self) }
+  public func subjectAndBe<A: DescribesPossibility>(_: Omission) -> ReducedClause<Self>
+  where Predicate == ItIs<A>.Predicate { ReducedClause(content: self) }
+
+  @_disfavoredOverload
+  @available(*, unavailable, message: "it is を省けるのは、it is possible のように、形容詞だけが残る節です。副詞などは付けません")
+  public func subjectAndBe(_: Omission) -> ReducedClause<Self> { fatalError() }
 }

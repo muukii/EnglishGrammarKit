@@ -154,7 +154,7 @@
 | 比べる節は、肯定の平叙文1つ | ``ComparisonClause`` | `Degree/NegativeComparison`, `Degree/QuestionInComparison`, `Degree/NothingToCompare` | |
 | 比べる節では、前と同じ動詞句や補語を省ける | ``Elliptical`` | `Degree/EllipsisAlone`, `Degree/TwoModalsInComparison` | 31 |
 | be で終わる節と比べられるのは、形容詞だけ | ``OmitsComplement`` | `Degree/AdverbComparedWithBe` | |
-| it is を省いて残せるのは、可能や必要を言う形容詞 | ``ReducedClause``, ``DescribesPossibility`` | `Degree/AsSoonAsHappy`, `Degree/ReducedAlone`, `Degree/FormalItWithoutRealSubject` | |
+| it is を省いて残せるのは、可能や必要を言う形容詞 | ``ReducedClause``, ``DescribesPossibility`` | `Degree/AsSoonAsHappy`, `Degree/ReducedAlone`, `Degree/AdverbBeforeReduction`, `Degree/AdverbAfterReduction`, `Degree/FormalItWithoutRealSubject` | |
 
 ### runtimeが自動で直すこと
 
