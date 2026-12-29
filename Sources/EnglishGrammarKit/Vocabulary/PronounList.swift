@@ -74,3 +74,21 @@ public struct Something: IndefinitePronoun, RefersToThing {
   public static let spelling = Spelling("something")
   public init() {}
 }
+
+// MARK: - ドットで書く形
+//
+// .with(.he) は .with(He()) と同じ型です。主語にも目的語にもなれるので、SubjectPosition に足します。
+
+extension SubjectPosition where Self == I { public static var i: Self { I() } }
+extension SubjectPosition where Self == You { public static var you: Self { You() } }
+extension SubjectPosition where Self == He { public static var he: Self { He() } }
+extension SubjectPosition where Self == She { public static var she: Self { She() } }
+extension SubjectPosition where Self == It { public static var it: Self { It() } }
+extension SubjectPosition where Self == We { public static var we: Self { We() } }
+extension SubjectPosition where Self == They { public static var they: Self { They() } }
+extension SubjectPosition where Self == YouPlural { public static var youPlural: Self { YouPlural() } }
+extension SubjectPosition where Self == TheySingular { public static var theySingular: Self { TheySingular() } }
+extension SubjectPosition where Self == TheyThings { public static var theyThings: Self { TheyThings() } }
+extension SubjectPosition where Self == Someone { public static var someone: Self { Someone() } }
+extension SubjectPosition where Self == All { public static var all: Self { All() } }
+extension SubjectPosition where Self == Something { public static var something: Self { Something() } }

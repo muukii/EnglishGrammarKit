@@ -40,3 +40,16 @@ public struct Should: Modal {
   public static let _forms = _ModalForms("should", contracted: ("should", "n't"))
   public init() {}
 }
+
+// MARK: - ドットで書く形
+//
+// .modal(.can) は .modal(Can()) と同じ型です。
+
+extension Modal where Self == Can { public static var can: Self { Can() } }
+extension Modal where Self == Could { public static var could: Self { Could() } }
+extension Modal where Self == Will { public static var will: Self { Will() } }
+extension Modal where Self == Would { public static var would: Self { Would() } }
+extension Modal where Self == May { public static var may: Self { May() } }
+extension Modal where Self == Might { public static var might: Self { Might() } }
+extension Modal where Self == Must { public static var must: Self { Must() } }
+extension Modal where Self == Should { public static var should: Self { Should() } }

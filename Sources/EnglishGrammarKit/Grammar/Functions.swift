@@ -137,3 +137,8 @@ public struct FormalIt: Word, SubjectPosition {
     _ grammaticalCase: _GrammaticalCase, in environment: _GrammarEnvironment
   ) -> _ResolvedNounPhrase { .formalSubject }
 }
+
+extension SubjectPosition where Self == FormalIt {
+  /// `FormalIt()` と同じです: `Be(subject: .formalIt, …)`
+  public static var formalIt: Self { FormalIt() }
+}

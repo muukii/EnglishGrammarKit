@@ -105,3 +105,31 @@ public struct Afraid: Adjective, Gradable {
   public static let form = AdjectiveForm("afraid", .opinion)
   public init() {}
 }
+
+// MARK: - ドットで書く形
+//
+// Be(complement: .great) は Be(complement: Great()) と、.adjective(.old) は .adjective(Old()) と同じ型です。
+
+extension AdjectivePhrase where Self == Good { public static var good: Self { Good() } }
+extension AdjectivePhrase where Self == Great { public static var great: Self { Great() } }
+extension AdjectivePhrase where Self == Beautiful { public static var beautiful: Self { Beautiful() } }
+extension AdjectivePhrase where Self == Interesting { public static var interesting: Self { Interesting() } }
+extension AdjectivePhrase where Self == Stressful { public static var stressful: Self { Stressful() } }
+extension AdjectivePhrase where Self == Happy { public static var happy: Self { Happy() } }
+extension AdjectivePhrase where Self == Busy { public static var busy: Self { Busy() } }
+extension AdjectivePhrase where Self == Tired { public static var tired: Self { Tired() } }
+extension AdjectivePhrase where Self == Big { public static var big: Self { Big() } }
+extension AdjectivePhrase where Self == Small { public static var small: Self { Small() } }
+extension AdjectivePhrase where Self == Old { public static var old: Self { Old() } }
+extension AdjectivePhrase where Self == New { public static var new: Self { New() } }
+extension AdjectivePhrase where Self == Young { public static var young: Self { Young() } }
+extension AdjectivePhrase where Self == Red { public static var red: Self { Red() } }
+extension AdjectivePhrase where Self == Blue { public static var blue: Self { Blue() } }
+extension AdjectivePhrase where Self == Black { public static var black: Self { Black() } }
+extension AdjectivePhrase where Self == Tall { public static var tall: Self { Tall() } }
+extension AdjectivePhrase where Self == Married { public static var married: Self { Married() } }
+extension AdjectivePhrase where Self == Possible { public static var possible: Self { Possible() } }
+extension AdjectivePhrase where Self == Necessary { public static var necessary: Self { Necessary() } }
+extension AdjectivePhrase where Self == Asleep { public static var asleep: Self { Asleep() } }
+extension AdjectivePhrase where Self == Awake { public static var awake: Self { Awake() } }
+extension AdjectivePhrase where Self == Afraid { public static var afraid: Self { Afraid() } }

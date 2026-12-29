@@ -92,3 +92,26 @@ public struct Yesterday: Adverb, PastTime {
   public static let text = "yesterday"
   public init() {}
 }
+
+// MARK: - ドットで書く形
+//
+// .manner(.quickly) は .manner(Quickly()) と同じ型です。
+// 種類ごとの protocol に足すので、.frequency(. まで打つと、頻度の副詞だけが候補に出ます。
+
+extension MannerAdverb where Self == Quickly { public static var quickly: Self { Quickly() } }
+extension MannerAdverb where Self == Slowly { public static var slowly: Self { Slowly() } }
+extension MannerAdverb where Self == Quietly { public static var quietly: Self { Quietly() } }
+extension MannerAdverb where Self == Carefully { public static var carefully: Self { Carefully() } }
+extension FinalMannerAdverb where Self == Well { public static var well: Self { Well() } }
+extension FinalMannerAdverb where Self == Hard { public static var hard: Self { Hard() } }
+extension FrequencyAdverb where Self == Always { public static var always: Self { Always() } }
+extension FrequencyAdverb where Self == Usually { public static var usually: Self { Usually() } }
+extension FrequencyAdverb where Self == Often { public static var often: Self { Often() } }
+extension TimeAdverb where Self == Soon { public static var soon: Self { Soon() } }
+extension FocusAdverb where Self == Also { public static var also: Self { Also() } }
+extension PlaceAdverb where Self == Here { public static var here: Self { Here() } }
+extension PlaceAdverb where Self == There { public static var there: Self { There() } }
+// home は、使えない動詞に付けたときも説明が出るように、場所と行き先に共通の protocol に足します。
+extension _LocationAdverb where Self == Home { public static var home: Self { Home() } }
+extension TimeExpression where Self == Today { public static var today: Self { Today() } }
+extension TimeExpression where Self == Yesterday { public static var yesterday: Self { Yesterday() } }

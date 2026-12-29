@@ -85,6 +85,28 @@ public struct Past<Time: PastTime>: Tense {
   public init() where Time == NoTime { _time = NoTime() }
 }
 
+// MARK: - ドットで書く形
+
+// `.tense(.past)` は `.tense(Past())` と同じ型です。SwiftUIの `.buttonStyle(.plain)` と同じ仕組みです。
+
+extension Tense where Self == Present<NoTime> {
+  /// 現在形。`Present()` と同じです: `.tense(.present)`
+  public static var present: Self { Present() }
+}
+
+extension Tense where Self == Past<NoTime> {
+  /// 過去形。`Past()` と同じです: `.tense(.past)`
+  public static var past: Self { Past() }
+}
+
+extension Tense {
+  /// 時を表す語句の付いた現在形。`Present(…)` と同じです: `.tense(.present(Every { Day() }))`
+  public static func present<T: PresentTime>(_ time: T) -> Self where Self == Present<T> { Present(time) }
+
+  /// 時を表す語句の付いた過去形。`Past(…)` と同じです: `.tense(.past(Yesterday()))`
+  public static func past<T: PastTime>(_ time: T) -> Self where Self == Past<T> { Past(time) }
+}
+
 extension VerbHeaded where Finiteness == UnstatedTense {
   /// 時制を決めます。
   ///
@@ -95,6 +117,9 @@ extension VerbHeaded where Finiteness == UnstatedTense {
   /// ```swift
   /// She().predicate(Leave()).tense(Past())
   /// // SubjectPredicate<Past<NoTime>, She, …>
+  ///
+  /// She().predicate(Leave()).tense(.past)
+  /// // 同じ型
   /// ```
   public func tense<T: Tense>(
     _ tense: T

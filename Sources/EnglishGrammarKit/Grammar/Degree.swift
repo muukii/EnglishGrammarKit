@@ -115,6 +115,11 @@ public struct Very: DegreeWord, _BeforeNoun, _ComparesAdverb {
   public init<X>(_ clause: () -> X) {}
 }
 
+extension DegreeWord where Self == Very {
+  /// `Very()` と同じです: `Quickly().degree { .very }`
+  public static var very: Self { Very() }
+}
+
 // MARK: - as … as
 
 /// 同じくらい。1つめの as です。`very` と同じ、程度の語です。
