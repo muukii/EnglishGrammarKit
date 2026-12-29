@@ -73,6 +73,12 @@ const pick = async (slot, choice) => {
   await page.locator("#choices button", { has: page.locator("b").getByText(choice, { exact: true }) }).click();
 };
 await pick("動詞", "Buy");
+for (const list of ["#slots", "#choices"]) {
+  const selected = page.locator(`${list} [aria-pressed=true]`);
+  await selected.hover();
+  const [background, ink] = await selected.evaluate((button) => [getComputedStyle(button).backgroundColor, getComputedStyle(document.body).color]);
+  expect(`the selected part in ${list} stays dark under the pointer`, background, ink);
+}
 await pick("後ろの説明", "なし");
 await pick("限定詞", "A");
 expect("after changing parts", await page.locator("#sentence").textContent(), "She quickly bought an old phone.");
