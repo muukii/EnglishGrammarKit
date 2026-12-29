@@ -58,8 +58,13 @@ jobs:
       - name: Open the site in Chrome
         run: |
           npm install --no-save --prefix Site/Scripts playwright-core@1.63.0
-          mkdir _pictures
-          node Site/Scripts/check-browser.mjs _artifacts/site _artifacts/check/answers.jsonl _pictures
+          mkdir _pictures _single
+          node Site/Scripts/single-file.mjs _artifacts/site _single/EnglishGrammarKit.html
+          node Site/Scripts/check-browser.mjs _artifacts/site _artifacts/check/answers.jsonl _single/EnglishGrammarKit.html _pictures
+      - uses: actions/upload-artifact@v5
+        with:
+          name: EnglishGrammarKit.html
+          path: _single
       - uses: actions/upload-artifact@v5
         if: ${{ !cancelled() }}
         with:

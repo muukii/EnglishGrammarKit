@@ -1,16 +1,18 @@
 // 出来上がったサイトを、本物のブラウザで開いて確かめる。
 //
-//     node Site/Scripts/check-browser.mjs <site directory> <answers.jsonl> [screenshot directory]
+//     node Site/Scripts/check-browser.mjs <site directory> <answers.jsonl> <single file> [screenshot directory]
 //
 // 1. wasmの答えが、Linuxで動かした同じSwiftの答え（site-tool answers）と同じか
 // 2. 画面で部品を替えると、英文と、間違いの説明が変わるか
 // 3. スマートフォンの幅で、横にはみ出さないか
+// 4. 1つのHTMLにまとめたものも、ファイルから直接開いて動くか
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { chromium } from "playwright-core";
 
-const [site, answersPath, pictures] = process.argv.slice(2);
+const [site, answersPath, singleFile, pictures] = process.argv.slice(2);
 const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".wasm": "application/wasm" };
 const server = createServer(async (request, response) => {
   const path = new URL(request.url, "http://localhost").pathname;
@@ -90,6 +92,12 @@ for (const example of await page.locator("#examples button").allTextContents()) 
   expect(`fits 360 px, ${example}`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   if (pictures) await page.screenshot({ path: join(pictures, `${example.replace(/\W+/g, "-")}.png`), fullPage: true });
 }
+
+// 4
+await page.goto(pathToFileURL(singleFile).href);
+await page.locator("#sentence").waitFor();
+await pick("時制", "なし");
+expect("the single file", await page.locator("#sentence").textContent(), "She quickly picks up the old phone that he left.");
 
 problems.forEach((problem) => console.log(`✘ ${problem}`));
 await browser.close();

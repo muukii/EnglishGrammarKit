@@ -33,13 +33,13 @@ Noun_<Water>.self as? any TakesSingularDeterminer.Type
 | `Sources/Tool` | 突き合わせに使う道具 |
 | `web` | 画面。文法の判断はしない |
 
-## 動かす
+## 見る
 
-Swift本体と、同じバージョンの[Wasm用SDK](https://www.swift.org/documentation/articles/wasm-getting-started.html)が要ります。GitHub Actionsでは6.4.4を使っています。
+GitHub Actionsの「Site」の実行結果から `EnglishGrammarKit.html` をダウンロードして開くと、そのまま動きます。サイトを1つのファイルにまとめたものです。
+
+手元で作るときは、Swift本体と、同じバージョンの[Wasm用SDK](https://www.swift.org/documentation/articles/wasm-getting-started.html)が要ります。GitHub Actionsでは6.4.4を使っています。
 
 ```sh
 Site/Scripts/build.sh _site
 python3 -m http.server --directory _site   # http://localhost:8000
 ```
-
-`_site` は、GitHub Actionsの「Site」の実行結果からも、`site` という名前でダウンロードできます。
