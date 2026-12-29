@@ -153,6 +153,12 @@ struct Composer {
       let object = try nounPhrase()
       let verb = try require(type, "GiveTypeVerb", verb as? any GiveTypeVerb, at: .frame, otherwise: Explanation.twoParts)
       return Self.giveTo(verb, object)
+
+    case .action:
+      guard verb is BeVerb else {
+        throw Rejection(message: Explanation.part, type: "VerbPhrase", rule: "NounPhrase", slot: .frame)
+      }
+      return Be { Treat { You() }.to { A { Coffee().serving() } } }
     }
   }
 
@@ -200,9 +206,11 @@ struct Composer {
 
   // MARK: - 主語と述語
 
-  private func join<S: Pronoun, P: ReadyPredicate>(_ subject: S, _ predicate: P) throws(Rejection) -> any PlainClause {
+  private func join<S: NounPhrase, P: ReadyPredicate>(_ subject: S, _ predicate: P) throws(Rejection) -> any PlainClause {
     let demand = P._SubjectDemand.self
     let trial = Joining<S, P>.self
+    // be の後ろの原形を取れるのは、do のある主語だけ。ほかの主語では、下で理由が出ます。
+    if let trial = trial as? any JoinsSubjectWithDo.Type { return trial.apply(subject, predicate) }
     if S.Referent.self == Thing.self {
       return try require(demand, "_FitsThing", trial as? any JoinsThing.Type, at: .subject).apply(subject, predicate)
     }

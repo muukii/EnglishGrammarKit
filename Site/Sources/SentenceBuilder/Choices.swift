@@ -77,11 +77,11 @@ struct Choice<Value: Sendable>: AnyChoice {
 
 /// 動詞の `{ }` の中に書くものの並び。
 enum Frame: String, Sendable {
-  case nothing, noun, adjective, to, `for`, at, personNoun, personAdjective, nounPlace, nounPerson
+  case nothing, noun, adjective, to, `for`, at, personNoun, personAdjective, nounPlace, nounPerson, action
 
   var hasNoun: Bool {
     switch self {
-    case .nothing, .adjective, .personAdjective: false
+    case .nothing, .adjective, .personAdjective, .action: false
     default: true
     }
   }
@@ -99,10 +99,22 @@ enum TenseChoice: Sendable {
 enum Choices {
   static let none = "なし"
 
-  static let subjects: [Choice<any Pronoun>] = [
+  static let subjects: [Choice<any NounPhrase>] = [
     Choice("I", "私", I()), Choice("You", "あなた", You()), Choice("He", "彼", He()), Choice("She", "彼女", She()),
     Choice("It", "それ", It()), Choice("We", "私たち", We()), Choice("They", "彼ら", They()),
     Choice("Someone", "だれか", Someone()),
+    Choice(
+      "All he has done", "彼がしたことのすべて",
+      All().that(.omitted) { all in He { Do { all } }.perfect().tense(Present()) }),
+    Choice("All he did", "彼がしたことのすべて", All().that(.omitted) { all in He { Do { all } }.tense(Past()) }),
+    Choice("All he likes", "彼が好きなもののすべて", All().that(.omitted) { all in He { Like { all } }.tense(Present()) }),
+  ]
+
+  /// 節の付いた主語の、`{ all in` と `}` の間に書くコード。上の値と同じものです。
+  static let subjectClauses = [
+    "All he has done": ["He { Do { all } }", ".perfect().tense(Present())"],
+    "All he did": ["He { Do { all } }.tense(Past())"],
+    "All he likes": ["He { Like { all } }", ".tense(Present())"],
   ]
 
   static let verbs: [Choice<any Verb>] = [
@@ -125,6 +137,7 @@ enum Choices {
     Choice("personAdjective", "SVOC", .personAdjective, label: "{ He() 形容詞 }"),
     Choice("nounPlace", "put it on", .nounPlace, label: "{ 名詞 On { … } }"),
     Choice("nounPerson", "give it to", .nounPerson, label: "{ 名詞 To { … } }"),
+    Choice("action", "SVC 補語が原形", .action, label: "{ Treat { … } }"),
   ]
 
   static let determiners: [Choice<(any Determiner)?>] = [

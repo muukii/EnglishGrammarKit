@@ -76,6 +76,7 @@
 
 - ``Someone``
 - ``Something``
+- ``All``
 
 ### 動詞: 自動詞
 
@@ -132,6 +133,10 @@
 - ``Watch``
 - ``DiscussVerb``
 - ``Discuss``
+- ``DoVerb``
+- ``Do``
+- ``TreatVerb``
+- ``Treat``
 
 ### 動詞: 自動詞にも他動詞にもなる動詞
 

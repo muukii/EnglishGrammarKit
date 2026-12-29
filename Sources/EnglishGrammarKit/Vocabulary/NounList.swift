@@ -140,11 +140,11 @@ public struct School: ActivityPlaceNoun {
 
 // MARK: - 不可算名詞
 
-public struct Water: UncountableNoun {
+public struct Water: Beverage {
   public static let spelling = Spelling("water")
   public init() {}
 }
-public struct Coffee: UncountableNoun {
+public struct Coffee: Beverage {
   public static let spelling = Spelling("coffee")
   public init() {}
 }

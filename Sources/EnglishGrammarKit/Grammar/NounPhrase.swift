@@ -160,7 +160,7 @@ extension ActivityPlaceNoun {
 /// struct Advice: UncountableNoun { static let spelling = Spelling("advice") }
 /// ```
 ///
-/// coffee のように、意味によって数えることもある名詞は、可算名詞としても定義できます。
+/// coffee のような飲み物は、1杯ずつなら数えられます（``Serving``）。
 public protocol UncountableNoun: Noun, _PrimitiveNounPhrase, RefersToThing where Form == Uncountable, Number == Singular {
   static var spelling: Spelling { get }
 }
@@ -169,6 +169,27 @@ extension UncountableNoun {
   public func _resolve(in environment: _GrammarEnvironment) -> _ResolvedNounPhrase {
     _ResolvedNounPhrase(head: .word(Self.spelling), agreement: .thirdSingular)
   }
+}
+
+/// 飲み物。量で言うときは不可算名詞で、1杯ずつ数えるときは可算名詞です。
+///
+/// - 正: `She drinks coffee.` / `He treated her to a coffee.`
+/// - 誤: `A { Coffee() }` → 1杯分にしてから数える: `A { Coffee().serving() }`
+public protocol Beverage: UncountableNoun {}
+
+extension Beverage {
+  /// 1杯分にします: a coffee
+  public func serving() -> Serving<Self> { Serving() }
+}
+
+/// 飲み物の1杯分。つづりは同じですが、可算名詞です: a coffee, coffees
+///
+/// - 正: `a coffee`
+/// - 誤: `He bought a coffee.` を `A { Coffee() }` で書く → 量を言う不可算名詞に a は付かない
+public struct Serving<Content: Beverage>: CountableNoun, RefersToThing {
+  public static var forms: CountableForms { CountableForms(Content.spelling.text, sound: Content.spelling.sound) }
+
+  init() {}
 }
 
 /// 固有名詞。1つだけのものの名前です。1語で名詞句になり、限定詞も形容詞も付けません。

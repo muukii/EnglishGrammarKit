@@ -63,9 +63,17 @@ struct SourceCode {
       case .personAdjective: [(2, him), (2, adjective)]
       case .nounPlace: nounLines(2) + [(2, [piece("On { The { Table() } }", .frame)])]
       case .nounPerson: nounLines(2) + [(2, [piece("To { He() }", .frame)])]
+      case .action: [(2, [piece("Treat { You() }", .frame)]), (3, [piece(".to { A { Coffee().serving() } }", .frame)])]
       }
 
-    add(0, [piece(id(.subject), .subject), piece(" {")])
+    if let clause = Choices.subjectClauses[id(.subject)] {
+      add(0, [piece("All().that(.omitted) { all in", .subject)])
+      for (index, line) in clause.enumerated() { add(index == 0 ? 1 : 2, [piece(line, .subject)]) }
+      add(0, [piece("}", .subject)])
+      add(0, [piece(".predicate {")])
+    } else {
+      add(0, [piece(id(.subject), .subject), piece(" {")])
+    }
     if parts.isEmpty {
       add(1, [piece(id(.verb), .verb), piece("()")])
     } else {

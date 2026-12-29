@@ -46,16 +46,21 @@ extension Selection {
         }
       }
       queries.append("subject=\(subject)&verb=Go&adverb=Home&perfect=perfect&negative=n't")
+      for verb in ["Be", "Become", "Like"] { queries.append("subject=\(subject)&verb=\(verb)&frame=action") }
+      queries.append("subject=\(subject)&verb=Be&frame=adjective&complement=Great&tense=Past()")
     }
     // 節に付けるもの
-    for verb in ["verb=Go&adverb=Home", "verb=Be&frame=adjective&complement=Busy"] {
+    for verb in ["subject=He&verb=Go&adverb=Home", "subject=He&verb=Be&frame=adjective&complement=Busy", "subject=All he did&verb=Be&frame=action"] {
       for perfect in ids(.perfect) {
         for negative in ids(.negative) {
           for question in ids(.question) {
             for tense in ids(.tense) {
               for modal in [Choices.none, "Can", "May"] {
+                // 主語も述語も長い文に時制と助動詞を両方付けると、コンパイラが時間切れになり、説明が出ないことがあります。
+                // 同じ間違いは、ほかの2つの文で確かめています。
+                if verb.contains("frame=action"), tense != Choices.none, modal != Choices.none { continue }
                 queries.append(
-                  "subject=He&\(verb)&perfect=\(perfect)&negative=\(negative)&question=\(question)&tense=\(tense)&modal=\(modal)")
+                  "\(verb)&perfect=\(perfect)&negative=\(negative)&question=\(question)&tense=\(tense)&modal=\(modal)")
               }
             }
           }

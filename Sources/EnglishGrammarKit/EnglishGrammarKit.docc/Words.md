@@ -48,6 +48,21 @@ She { Like { Water().plural() } }
 // error: 不可算名詞は複数形になりません
 ```
 
+coffee のような飲み物は、量で言うときは不可算名詞ですが、1杯ずつなら数えられます。つづりは同じでも、型は別です（``Beverage``, ``Serving``）。
+
+```swift
+She { Buy { Coffee() } }
+// → She buys coffee.
+
+She { Buy { A { Coffee().serving() } } }
+// → She buys a coffee.
+```
+
+```swift
+She { Buy { A { Coffee() } } }
+// error: 不可算名詞に a / every は付きません
+```
+
 ### 代名詞は、1語で名詞句
 
 ``Pronoun`` は名詞句の代わりをする語です。だから、``Word`` であり、``NounPhrase`` でもあります。she と her のどちらになるかは、置いた場所で決まります。
@@ -146,6 +161,8 @@ let Drink = DrinkVerb()
 - ``Noun``
 - ``CountableNoun``
 - ``UncountableNoun``
+- ``Beverage``
+- ``Serving``
 - ``ProperNoun``
 - ``ActivityPlaceNoun``
 
