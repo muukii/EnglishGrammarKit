@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  Go(subject: She()).modal(Can()).modal(Will())
+  She { Go() }.modal(Can()).modal(Will())

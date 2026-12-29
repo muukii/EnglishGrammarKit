@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  Use(subject: She(), object: Gerund(Buy(object: Gift().plural())))
+  She { Use { Gerund { Buy { Gift().plural() } } } }

@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  Look(subject: She(), complement: Teacher().a())
+  She { Look { Teacher().a() } }

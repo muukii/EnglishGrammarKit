@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  Be(subject: Phone().this(), complement: Great(), to: Watch(object: Movie().plural()))
+  Phone().this().predicate { Be { Great(); ToInfinitive { Watch { Movie().plural() } } } }

@@ -2,10 +2,10 @@
 //
 //     let gifts = Gift().plural()
 //
-//     Buy(object: gifts)                動詞句      まだ形が決まっていない
-//     Gerund(Buy(object: gifts))        動名詞      buying gifts
-//     ToInfinitive(Buy(object: gifts))  to 不定詞   to buy gifts
-//     Watch(object: He(), complement: Buy(object: gifts))  原形不定詞  watch him buy gifts
+//     Buy { gifts }                   動詞句      まだ形が決まっていない
+//     Gerund { Buy { gifts } }        動名詞      buying gifts
+//     ToInfinitive { Buy { gifts } }  to 不定詞   to buy gifts
+//     Watch { He(); Buy { gifts } }   原形不定詞  watch him buy gifts
 
 /// 準動詞の句。動詞句を、ほかの品詞の働きができる形に変えたものです。
 ///
@@ -37,11 +37,11 @@ public protocol VerbalPhrase: Phrase {}
 ///
 /// ```swift
 /// // 名詞的用法
-/// She().predicate(Want(object: ToInfinitive(Buy(object: Gift().a()))))
+/// She { Want { ToInfinitive { Buy { Gift().a() } } } }
 /// // 形容詞的用法
-/// She().predicate(Buy(object: Book().a().to { Read(object: $0) }))
+/// She { Buy { Book().a().to { book in Read { book } } } }
 /// // 副詞的用法
-/// She().predicate(Come()).purpose(See(object: .he))
+/// She { Come() }.purpose(See { He() })
 /// ```
 ///
 /// - 正: `She wants to buy a gift.`
@@ -88,7 +88,7 @@ extension ToInfinitive: PrepositionObject {}
 extension VerbHeaded {
   /// 目的を表す to 不定詞を付けます（副詞的用法）: She came **to see him**.
   ///
-  /// - 正: `She().predicate(Come()).purpose(See(object: .he))`
+  /// - 正: `She { Come() }.purpose(See { He() })`
   public func purpose<C: VerbPhrase>(_ phrase: C) -> Modified<ToInfinitive<C>> where C.Saturation == Subjectless {
     modified(ToInfinitive(phrase))
   }
@@ -104,8 +104,8 @@ extension NounPhrase where Form: DescribableForm {
   ///
   /// クロージャが受け取る ``Gap`` は、前の名詞が抜けたあとの場所です。目的語にも主語にもできます。
   ///
-  /// - 正: `Book().a().to { Read(object: $0) }` → a book to read
-  /// - 誤: `Book().a().to { _ in Read(object: .it) }` → a book to read it
+  /// - 正: `Book().a().to { book in Read { book } }` → a book to read
+  /// - 誤: `Book().a().to { _ in Read { It() } }` → a book to read it
   public func to<C: VerbHeaded>(_ phrase: (Gap<Self>) -> C) -> DescribedNoun<Self, ToInfinitive<C>>
   where C.Saturation: IncompleteInfinitive, C.Saturation.Missing == Self, C.Finiteness: _NoStatedTense {
     described(ToInfinitive(modifier: phrase(Gap())))

@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  Go(subject: She()).question().but(Be(subject: He(), complement: Busy()))
+  She { Go() }.question().but(He { Be { Busy() } })

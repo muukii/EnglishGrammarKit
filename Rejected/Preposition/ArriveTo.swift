@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  Arrive(subject: She()).to(City().the())
+  She { Arrive() }.to(City().the())

@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  Sleep(subject: She(), object: Room().the())
+  She { Sleep { Room().the() } }

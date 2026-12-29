@@ -15,7 +15,7 @@
 /// 用語: nominal（名詞的なもの）。文法の用語です。名詞句の別名としても使われます。ここでは、名詞の働きをするもの全部を指します。
 ///
 /// 出典: [Noun phrase, Wikipedia](https://en.wikipedia.org/wiki/Noun_phrase)
-public protocol Nominal: Constituent, _OrdinarySubject where ClauseState == Complete {
+public protocol Nominal: Constituent, SubjectPosition {
   /// 単数か複数か。動詞の形を決めます。句や節は単数として扱います。
   associatedtype Number: GrammaticalNumber
   /// 人か物か。
@@ -114,7 +114,6 @@ public protocol _ComplementPosition: _DemandsSubject {
 /// 出典: [Phillips & Wagers (2007), Relating Structure and Time in Linguistics and Psycholinguistics](http://www.colinphillips.net/wp-content/uploads/2014/08/phillipswagers2007.pdf)、[Relative clause, Wikipedia](https://en.wikipedia.org/wiki/Relative_clause)、[西前明「英語の不定詞関係節・目的節における空所の埋め込みの深さについて」](https://www.ls-japan.org/modules/documents/LSJpapers/meeting/154/154C.pdf)
 public struct Gap<Missing: Antecedent>: SubjectPosition, _ComplementPosition {
   public typealias _SubjectDemand = _AnySubject
-  public typealias ClauseState = MissingSubject<Missing>
 
   init() {}
 
@@ -145,8 +144,6 @@ public protocol Antecedent: Sendable {
 ///
 /// 出典: [Control (linguistics), Wikipedia](https://en.wikipedia.org/wiki/Control_(linguistics))、[Infinitive, Wikipedia](https://en.wikipedia.org/wiki/Infinitive)
 public struct Unspoken: SubjectPosition {
-  public typealias ClauseState = Complete
-
   init() {}
 
   public func _resolveArgument(
@@ -165,16 +162,9 @@ public struct Unspoken: SubjectPosition {
 ///
 /// 出典: [Anticipatory It, The Editor's Manual](https://editorsmanual.com/articles/anticipatory-it-sentence-structure/)、[Dummy pronoun, Wikipedia](https://en.wikipedia.org/wiki/Dummy_pronoun)
 public struct FormalIt: Word, SubjectPosition {
-  public typealias ClauseState = Complete
-
   public init() {}
 
   public func _resolveArgument(
     _ grammaticalCase: _GrammaticalCase, in environment: _GrammarEnvironment
   ) -> _ResolvedNounPhrase { .formalSubject }
-}
-
-extension SubjectPosition where Self == FormalIt {
-  /// `FormalIt()` と同じです: `Be(subject: .formalIt, …)`
-  public static var formalIt: Self { FormalIt() }
 }

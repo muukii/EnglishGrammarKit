@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  Man().who { man in Leave(subject: man) }
+  Man().who { man in man { Leave() } }

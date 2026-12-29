@@ -30,7 +30,7 @@ extension Modal {
 extension VerbHeaded where Finiteness == UnstatedTense {
   /// 助動詞を付けます。
   ///
-  /// - 正: `She().predicate(Go()).modal(.can)` → She can go.
+  /// - 正: `She { Go() }.modal(.can)` → She can go.
   public func modal<M: Modal>(
     _ modal: M
   ) -> SubjectPredicate<M, Subject, Predicate, Polarity, Aspect, Saturation> {

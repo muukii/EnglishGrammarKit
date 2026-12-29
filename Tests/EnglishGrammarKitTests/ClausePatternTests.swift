@@ -4,19 +4,30 @@ import Testing
 @Suite struct ClausePatternTests {
 
   @Test func fivePatterns() {
-    #expect(Sleep(subject: She()).render().text == "She sleeps.")
-    #expect(Look(subject: She(), complement: Happy()).render().text == "She looks happy.")
-    #expect(Like(subject: She(), object: Music()).render().text == "She likes music.")
+    #expect(She { Sleep() }.render().text == "She sleeps.")
+    #expect(She { Look { Happy() } }.render().text == "She looks happy.")
+    #expect(She { Like { Music() } }.render().text == "She likes music.")
     #expect(
-      Give(subject: She(), indirectObject: He(), directObject: Book().a()).tense(Past()).render().text
+      She {
+        Give {
+          He()
+          Book().a()
+        }
+      }.tense(Past()).render().text
         == "She gave him a book.")
-    #expect(Make(subject: She(), object: He(), complement: Happy()).tense(Past()).render().text == "She made him happy.")
+    #expect(
+      She {
+        Make {
+          He()
+          Happy()
+        }
+      }.tense(Past()).render().text == "She made him happy.")
   }
 
   /// SVOO and SVOC can look the same. Only the structure tells them apart.
   @Test func sameWordsDifferentPatterns() {
-    let forHim = Make(subject: She(), indirectObject: He(), directObject: Teacher().a()).tense(Past()).render()
-    let intoOne = Make(subject: She(), object: He(), complement: Teacher().a()).tense(Past()).render()
+    let forHim = She { Make(indirectObject: He(), directObject: Teacher().a()) }.tense(Past()).render()
+    let intoOne = She { Make(object: He(), complement: Teacher().a()) }.tense(Past()).render()
 
     #expect(forHim.text == "She made him a teacher.")
     #expect(intoOne.text == forHim.text)
@@ -25,94 +36,182 @@ import Testing
   }
 
   @Test func theOtherWayToGive() {
-    #expect(Give(subject: She(), object: It(), to: He()).tense(Past()).render().text == "She gave it to him.")
-    #expect(Buy(subject: She(), object: It()).for(He()).tense(Past()).render().text == "She bought it for him.")
+    #expect(
+      She {
+        Give {
+          It()
+          To { He() }
+        }
+      }.tense(Past()).render().text == "She gave it to him.")
+    #expect(She { Buy { It() } }.for(He()).tense(Past()).render().text == "She bought it for him.")
   }
 
   @Test func complementsAgreeWhenBothArePeople() {
-    #expect(Be(subject: She(), complement: Teacher().a()).render().text == "She is a teacher.")
-    #expect(Be(subject: They(), complement: Teacher().plural()).render().text == "They are teachers.")
-    #expect(Be(subject: TheySingular(), complement: Teacher().a()).render().text == "They are a teacher.")
-    #expect(Be(subject: You(), complement: Teacher().a()).render().text == "You are a teacher.")
-    #expect(Be(subject: YouPlural(), complement: Teacher().plural()).render().text == "You are teachers.")
-    #expect(Become(subject: He(), complement: Student().a()).tense(Past()).render().text == "He became a student.")
+    #expect(She { Be { Teacher().a() } }.render().text == "She is a teacher.")
+    #expect(They { Be { Teacher().plural() } }.render().text == "They are teachers.")
+    #expect(TheySingular { Be { Teacher().a() } }.render().text == "They are a teacher.")
+    #expect(You { Be { Teacher().a() } }.render().text == "You are a teacher.")
+    #expect(YouPlural { Be { Teacher().plural() } }.render().text == "You are teachers.")
+    #expect(He { Become { Student().a() } }.tense(Past()).render().text == "He became a student.")
   }
 
   @Test func complementsCanDisagreeOtherwise() {
-    #expect(Be(subject: They(), complement: Team().a()).render().text == "They are a team.")
-    #expect(Be(subject: Problem().the(), complement: Friend().plural().my()).render().text == "The problem is my friends.")
-    #expect(Make(subject: She(), object: They(), complement: Team().a()).tense(Past()).render().text == "She made them a team.")
+    #expect(They { Be { Team().a() } }.render().text == "They are a team.")
+    #expect(Problem().the().predicate { Be { Friend().plural().my() } }.render().text == "The problem is my friends.")
+    #expect(She { Make(object: They(), complement: Team().a()) }.tense(Past()).render().text == "She made them a team.")
   }
 
   /// A gap elsewhere in the clause changes nothing about its complement.
   @Test func complementsNextToAGap() {
     #expect(
-      See(subject: I(), object: Teacher().the().who { Make(subject: $0, object: They(), complement: Team().a()) })
+      I { See { Teacher().the().who { teacher in teacher { Make(object: They(), complement: Team().a()) } } } }
         .tense(Past()).render().text == "I saw the teacher who made them a team.")
     #expect(
-      See(subject: I(), object: Student().plural().the().that { Make(subject: She(), object: $0, complement: Team().a()) })
-        .tense(Past()).render().text == "I saw the students that she made a team.")
+      I {
+        See {
+          Student().plural().the().that { student in
+            She {
+              Make {
+                student
+                Team().a()
+              }
+            }
+          }
+        }
+      }
+      .tense(Past()).render().text == "I saw the students that she made a team.")
     #expect(
-      See(subject: I(), object: Man().the().that { Make(subject: She(), object: $0, complement: Teacher().a()) })
-        .tense(Past()).render().text == "I saw the man that she made a teacher.")
+      I {
+        See {
+          Man().the().that { man in
+            She {
+              Make {
+                man
+                Teacher().a()
+              }
+            }
+          }
+        }
+      }
+      .tense(Past()).render().text == "I saw the man that she made a teacher.")
   }
 
   @Test func predicateOnlyAdjectives() {
-    #expect(Be(subject: Child().the(), complement: Asleep()).render().text == "The child is asleep.")
-    #expect(Look(subject: She(), complement: Afraid()).render().text == "She looks afraid.")
+    #expect(Child().the().predicate { Be { Asleep() } }.render().text == "The child is asleep.")
+    #expect(She { Look { Afraid() } }.render().text == "She looks afraid.")
   }
 
   @Test func prepositionalVerbs() {
-    #expect(Listen(subject: She(), to: Music()).manner(Quietly()).render().text == "She quietly listens to music.")
-    #expect(Wait(subject: I(), for: He()).tense(Past(Yesterday())).render().text == "I waited for him yesterday.")
-    #expect(Look(subject: He(), at: Phone().the()).render().text == "He looks at the phone.")
-    #expect(Reply(subject: She(), to: Email().my()).tense(Past()).render().text == "She replied to my email.")
+    #expect(She { Listen { To { Music() } } }.manner(Quietly()).render().text == "She quietly listens to music.")
+    #expect(I { Wait { For { He() } } }.tense(Past(Yesterday())).render().text == "I waited for him yesterday.")
+    #expect(He { Look { At { Phone().the() } } }.render().text == "He looks at the phone.")
+    #expect(She { Reply { To { Email().my() } } }.tense(Past()).render().text == "She replied to my email.")
     #expect(
-      Like(subject: I(), object: Music().the().that { Listen(subject: She(), to: $0) }).render().text
+      I { Like { Music().the().that { music in She { Listen { To { music } } } } } }.render().text
         == "I like the music that she listens to.")
   }
 
   @Test func recipients() {
-    #expect(Write(subject: She(), to: He()).tense(Past()).render().text == "She wrote to him.")
-    #expect(Write(subject: She(), object: Letter().a(), to: He()).tense(Past()).render().text == "She wrote a letter to him.")
-    #expect(Who { Give(subject: She(), object: Book().the(), to: $0) }.tense(Past()).render().text == "Who did she give the book to?")
-    #expect(What { Give(subject: She(), object: $0, to: He()) }.tense(Past()).render().text == "What did she give to him?")
+    #expect(She { Write { To { He() } } }.tense(Past()).render().text == "She wrote to him.")
+    #expect(
+      She {
+        Write {
+          Letter().a()
+          To { He() }
+        }
+      }.tense(Past()).render().text == "She wrote a letter to him.")
+    #expect(
+      Who { person in
+        She {
+          Give {
+            Book().the()
+            To { person }
+          }
+        }
+      }.tense(Past()).render().text == "Who did she give the book to?")
+    #expect(
+      What { thing in
+        She {
+          Give {
+            thing
+            To { He() }
+          }
+        }
+      }.tense(Past()).render().text == "What did she give to him?")
   }
 
   @Test func directions() {
-    #expect(Arrive(subject: She()).place(Home()).tense(Past()).render().text == "She arrived home.")
-    #expect(Arrive(subject: She()).at(School().the()).tense(Past()).render().text == "She arrived at the school.")
+    #expect(She { Arrive() }.place(Home()).tense(Past()).render().text == "She arrived home.")
+    #expect(She { Arrive() }.at(School().the()).tense(Past()).render().text == "She arrived at the school.")
   }
 
   @Test func places() {
-    #expect(Put(subject: She(), object: It(), place: On(Table().the())).tense(Past()).render().text == "She put it on the table.")
-    #expect(Be(subject: Phone().the(), complement: On(Table().the())).render().text == "The phone is on the table.")
-    #expect(Be(subject: She(), complement: At(School())).render().text == "She is at school.")
+    #expect(
+      She {
+        Put {
+          It()
+          On(Table().the())
+        }
+      }.tense(Past()).render().text == "She put it on the table.")
+    #expect(Phone().the().predicate { Be { On(Table().the()) } }.render().text == "The phone is on the table.")
+    #expect(She { Be { At(School()) } }.render().text == "She is at school.")
   }
 
   @Test func topics() {
-    #expect(Talk(subject: She()).to(He()).about(Movie().the()).tense(Past()).render().text == "She talked to him about the movie.")
-    #expect(Discuss(subject: They(), object: Movie().the()).tense(Past()).render().text == "They discussed the movie.")
+    #expect(
+      She { Talk() }.to(He()).about(Movie().the()).tense(Past()).render().text == "She talked to him about the movie.")
+    #expect(They { Discuss { Movie().the() } }.tense(Past()).render().text == "They discussed the movie.")
   }
 
   @Test func oneVerbInSeveralPatterns() {
-    #expect(Read(subject: She()).render().text == "She reads.")
-    #expect(Read(subject: She(), object: Book().a()).render().text == "She reads a book.")
-    #expect(Read(subject: She(), indirectObject: He(), directObject: Book().a()).render().text == "She reads him a book.")
+    #expect(She { Read() }.render().text == "She reads.")
+    #expect(She { Read { Book().a() } }.render().text == "She reads a book.")
+    #expect(
+      She {
+        Read {
+          He()
+          Book().a()
+        }
+      }.render().text == "She reads him a book.")
   }
 
   @Test func gapsInEveryPattern() {
     #expect(
-      Be(subject: Book().the().that { Give(subject: She(), indirectObject: He(), directObject: $0).tense(Past()) }, complement: Old())
+      Book().the().that { book in
+        She {
+          Give {
+            He()
+            book
+          }
+        }.tense(Past())
+      }.predicate { Be { Old() } }
         .render().text == "The book that she gave him is old.")
     #expect(
-      See(subject: I(), object: Man().the().that { Make(subject: She(), object: $0, complement: Happy()) }).tense(Past()).render().text
+      I {
+        See {
+          Man().the().that { man in
+            She {
+              Make {
+                man
+                Happy()
+              }
+            }
+          }
+        }
+      }.tense(Past()).render().text
         == "I saw the man that she made happy.")
     #expect(
-      Be(subject: Phone().the().that(.omitted) { Put(subject: She(), object: $0, place: On(Table().the())).tense(Past()) }, complement: New())
+      Phone().the().that(.omitted) { phone in
+        She {
+          Put {
+            phone
+            On(Table().the())
+          }
+        }.tense(Past())
+      }.predicate { Be { New() } }
         .render().text == "The phone she put on the table is new.")
     #expect(
-      See(subject: I(), object: Man().plural().the().who { Be(subject: $0, complement: Teacher().plural()) }).render().text
+      I { See { Man().plural().the().who { man in man { Be { Teacher().plural() } } } } }.render().text
         == "I see the men who are teachers.")
   }
 }

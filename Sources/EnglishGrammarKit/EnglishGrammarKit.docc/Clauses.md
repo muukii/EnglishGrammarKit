@@ -57,10 +57,10 @@ She {
 // → She gave him a gift.
 ```
 
-`{ }` で書けないときは、次の2つの形を使います。
+主語や動詞のすぐ後ろに `{ }` だけでは書けない所が、2つあります。
 
 - **主語が名詞句のとき:** Swiftでは `The { … }` のすぐ後ろに `{ }` を続けられないので、`.predicate { … }` で述語を続けます。
-- **引数の名前で文型を選ぶとき:** make him a teacher は「彼に先生を作る」とも「彼を先生にする」とも読めます。どちらかは `indirectObject:` や `complement:` で書き分けます。
+- **makeに名詞が2つ並ぶとき:** make him a teacher は「彼に先生を作る」とも「彼を先生にする」とも読めます。どちらかは `indirectObject:directObject:` か `object:complement:` で書き分けます。部品に名前を付けるのは、ここだけです。
 
 ```swift
 The { Phone() }.predicate { Be { Old() } }
@@ -90,22 +90,19 @@ She {
 
 書く順は、書きやすさのためにあります。typeの順は、文法のまとまりのためにあります。だから、同じ文なら、どの順に書いても同じ型になります。
 
-次の3つは、書き方が違うだけで、同じ型です。1つめは入れ子、2つめは引数、3つめは動詞から書く形です。
+次の2つは、限定詞と形容詞、時制と副詞の順が違うだけで、同じ型です。
 
 ```swift
-She { Buy { A { Phone().old() } } }.tense(.past)
-// → She bought an old phone.
+She { Buy { A { Phone().old() } } }.tense(.past).manner(.quickly)
+// → She quickly bought an old phone.
 
-She().predicate(Buy(object: Phone().a().old())).tense(.past)
-// → She bought an old phone.
-
-Buy(subject: .she, object: Phone().old().a()).tense(.past)
-// → She bought an old phone.
+She { Buy { A { Phone() }.old() } }.manner(.quickly).tense(.past)
+// → She quickly bought an old phone.
 ```
 
 | 書くもの | 型の中の場所 |
 |---|---|
-| 主語 | 述語の前。動詞に渡しても同じ |
+| 主語 | 述語の前 |
 | 時制、助動詞、否定、完了形、疑問文 | 節の決まった場所。どの順に付けても同じ |
 | 副詞、前置詞句 | 述語の内側。時制の前に付けても、後に付けても同じ |
 | 限定詞 | 形容詞の外側。a [old phone] のまとまりになる |

@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  Watch(subject: She(), object: He(), complement: Open(object: It()).tense(Past()))
+  She { Watch { He(); Open { It() }.tense(Past()) } }

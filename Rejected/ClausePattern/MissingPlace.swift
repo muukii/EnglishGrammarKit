@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  Put(subject: She(), object: Phone().the())
+  She { Put { Phone().the() } }

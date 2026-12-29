@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  Buy(subject: She(), object: It()).modal(Can()).tense(Past())
+  She { Buy { It() } }.modal(Can()).tense(Past())

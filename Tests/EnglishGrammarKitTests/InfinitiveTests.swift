@@ -5,15 +5,15 @@ import Testing
 @Suite struct InfinitiveTests {
 
   @Test func nominal() {
-    let toBuy = ToInfinitive(Buy(object: Gift().a()))
-    #expect(Want(subject: She(), object: toBuy).render().text == "She wants to buy a gift.")
-    #expect(Like(subject: She(), object: toBuy).tense(Past()).render().text == "She liked to buy a gift.")
-    #expect(Be(subject: toBuy, complement: Stressful()).render().text == "To buy a gift is stressful.")
-    #expect(Be(subject: Problem().the(), complement: toBuy).render().text == "The problem is to buy a gift.")
+    let toBuy = ToInfinitive { Buy { Gift().a() } }
+    #expect(She { Want { toBuy } }.render().text == "She wants to buy a gift.")
+    #expect(She { Like { toBuy } }.tense(Past()).render().text == "She liked to buy a gift.")
+    #expect(toBuy { Be { Stressful() } }.render().text == "To buy a gift is stressful.")
+    #expect(Problem().the().predicate { Be { toBuy } }.render().text == "The problem is to buy a gift.")
   }
 
   @Test func adjectival() {
-    let sentence = Buy(subject: She(), object: Book().a().to { Read(object: $0) }).tense(Past()).render()
+    let sentence = She { Buy { Book().a().to { book in Read { book } } } }.tense(Past()).render()
     #expect(sentence.text == "She bought a book to read.")
     #expect(
       sentence.tree.treeDescription == """
@@ -28,52 +28,90 @@ import Testing
 
     // The noun can be the subject, or the object of a preposition.
     #expect(
-      Want(subject: I(), object: Friend().a().to { Help(subject: $0, object: I()) }).render().text
+      I { Want { Friend().a().to { friend in friend { Help { I() } } } } }.render().text
         == "I want a friend to help me.")
-    #expect(Want(subject: I(), object: Someone().to { Talk().to($0) }).render().text == "I want someone to talk to.")
-    #expect(Want(subject: I(), object: Music().to { Listen(to: $0) }).render().text == "I want music to listen to.")
+    #expect(I { Want { Someone().to { Talk().to($0) } } }.render().text == "I want someone to talk to.")
     #expect(
-      Want(subject: I(), object: Something().to { Give(indirectObject: She(), directObject: $0) }).render().text
+      I { Want { Music().to { music in Listen { To { music } } } } }.render().text == "I want music to listen to.")
+    #expect(
+      I {
+        Want {
+          Something().to { something in
+            Give {
+              She()
+              something
+            }
+          }
+        }
+      }.render().text
         == "I want something to give her.")
   }
 
   @Test func adverbial() {
-    #expect(Come(subject: She()).purpose(See(object: He())).tense(Past()).render().text == "She came to see him.")
+    #expect(She { Come() }.purpose(See { He() }).tense(Past()).render().text == "She came to see him.")
   }
 
   @Test func gerundOrInfinitive() {
-    let buying = Gerund(Buy(object: Gift().plural()))
-    #expect(Enjoy(subject: She(), object: buying).render().text == "She enjoys buying gifts.")
-    #expect(Like(subject: She(), object: buying).render().text == "She likes buying gifts.")
-    #expect(Talk(subject: She()).about(buying).render().text == "She talks about buying gifts.")
-    #expect(Discuss(subject: She(), object: buying).tense(Past()).render().text == "She discussed buying gifts.")
+    let buying = Gerund { Buy { Gift().plural() } }
+    #expect(She { Enjoy { buying } }.render().text == "She enjoys buying gifts.")
+    #expect(She { Like { buying } }.render().text == "She likes buying gifts.")
+    #expect(She { Talk() }.about(buying).render().text == "She talks about buying gifts.")
+    #expect(She { Discuss { buying } }.tense(Past()).render().text == "She discussed buying gifts.")
     #expect(
-      Help(subject: She(), object: ToInfinitive(Open(object: Box().the()))).render().text == "She helps to open the box.")
-    #expect(Be(subject: Problem().the(), complement: buying).render().text == "The problem is buying gifts.")
+      She { Help { ToInfinitive { Open { Box().the() } } } }.render().text == "She helps to open the box.")
+    #expect(Problem().the().predicate { Be { buying } }.render().text == "The problem is buying gifts.")
   }
 
   /// A gerund can also be the object that a complement describes.
   @Test func gerundWithComplement() {
-    let buying = Gerund(Buy(object: Gift().plural()))
+    let buying = Gerund { Buy { Gift().plural() } }
     #expect(
-      Make(subject: She(), object: buying, complement: Stressful()).tense(Past()).render().text
+      She {
+        Make {
+          buying
+          Stressful()
+        }
+      }.tense(Past()).render().text
         == "She made buying gifts stressful.")
     #expect(
-      Call(subject: She(), object: buying, complement: Problem().a()).render().text == "She calls buying gifts a problem.")
+      She {
+        Call {
+          buying
+          Problem().a()
+        }
+      }.render().text == "She calls buying gifts a problem.")
     #expect(
-      Be(subject: FormalIt(), complement: Good(), to: Make(object: buying, complement: Interesting())).render().text
+      FormalIt {
+        Be {
+          Good()
+
+          ToInfinitive {
+            Make {
+              buying
+              Interesting()
+            }
+          }
+        }
+      }.render().text
         == "It is good to make buying gifts interesting.")
     #expect(
-      Who { Make(subject: $0, object: buying, complement: Stressful()) }.render().text == "Who makes buying gifts stressful?")
+      Who { person in
+        person {
+          Make {
+            buying
+            Stressful()
+          }
+        }
+      }.render().text == "Who makes buying gifts stressful?")
   }
 
   /// A preposition can lose its object after the tense or the modal is decided.
   @Test func strandedAfterTense() {
-    let table = Table().the().that(.omitted) { Leave(subject: He(), object: It()).tense(Past()).on($0) }
-    #expect(See(subject: I(), object: table).render().text == "I see the table he left it on.")
-    let friend = Friend().the().who { Talk(subject: She()).modal(Can()).to($0) }
-    #expect(See(subject: I(), object: friend).render().text == "I see the friend who she can talk to.")
-    #expect(What { Talk(subject: She()).about($0) }.tense(Past()).render().text == "What did she talk about?")
+    let table = Table().the().that(.omitted) { table in He { Leave { It() } }.tense(Past()).on(table) }
+    #expect(I { See { table } }.render().text == "I see the table he left it on.")
+    let friend = Friend().the().who { friend in She { Talk() }.modal(Can()).to(friend) }
+    #expect(I { See { friend } }.render().text == "I see the friend who she can talk to.")
+    #expect(What { thing in She { Talk() }.about(thing) }.tense(Past()).render().text == "What did she talk about?")
   }
 }
 
@@ -97,30 +135,30 @@ import Testing
     phrase(Phone().the())
     phrase(Phone().plural().old())
     phrase(On(Table().the()))
-    phrase(Buy(object: Gift().a()))
-    phrase(Buy(object: Gift().a()).perfect())
-    phrase(ToInfinitive(Buy(object: Gift().a())))
+    phrase(Buy { Gift().a() })
+    phrase(Buy { Gift().a() }.perfect())
+    phrase(ToInfinitive { Buy { Gift().a() } })
     // One word is enough for these to be a phrase.
     word(Music())
     phrase(Music())
     word(She())
     phrase(She())
 
-    let left = Leave(subject: He()).tense(Past())
+    let left = He { Leave() }.tense(Past())
     clause(left)
     #expect(text(left) == "He left.")
     #expect(text(left.negative().question()) == "Did he not leave?")
-    #expect(text(What { Buy(subject: He(), object: $0) }) == "What does he buy?")
-    #expect(text(left.but(Come(subject: She()).modal(Can()))) == "He left, but she can come.")
+    #expect(text(What { thing in He { Buy { thing } } }) == "What does he buy?")
+    #expect(text(left.but(She { Come() }.modal(Can()))) == "He left, but she can come.")
   }
 
   @Test func whatItDoes() {
-    let infinitive = ToInfinitive(Buy(object: Gift().a()))
+    let infinitive = ToInfinitive { Buy { Gift().a() } }
     nominal(infinitive)
     adjectival(infinitive)
     adverbial(infinitive)
 
-    nominal(Gerund(Buy(object: Gift().a())))
+    nominal(Gerund { Buy { Gift().a() } })
     adjectival(On(Table().the()))
     adverbial(On(Table().the()))
     adjectival(Old())

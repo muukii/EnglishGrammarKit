@@ -10,17 +10,11 @@
 // - { } の中: ないと成り立たない部品。主語には述語、動詞には目的語や補語、限定詞には名詞
 // - ドット: 外せる修飾語と、時制、否定、疑問
 //
-// 文の構造が、そのまま字下げになります。型は、引数で書いたときと同じです。
+// 文の構造が、そのまま字下げになります。
 //
 // Each kind of word has only one function that takes a closure. Its result builder picks the pattern, after the
 // parts inside are known. With one function per pattern instead, the compiler would read the inside once for each,
 // and that multiplies with every level.
-
-/// Keeps a trailing closure away from a function with a labeled argument.
-///
-/// Swift lets `Buy { … }` match `callAsFunction(object:)`, and reads the closure once more to find out that it isn't a
-/// noun. A last parameter of this type takes the closure instead, and the function is out right away.
-public typealias _NotNested = () -> Never
 
 // MARK: - 主語の中に、述語を書く
 
@@ -129,7 +123,7 @@ public struct _Parts<V: Verb, Pattern: SentencePattern, State: LacksSubject>: Se
 }
 
 extension Verb {
-  /// 目的語や補語を中に書いて、動詞句にします。引数で書いたときと同じ型です。
+  /// 目的語や補語を中に書いて、動詞句にします。
   ///
   /// 2つ必要な動詞には、英語の語順で2つ並べます。どの文型になるかは、動詞と、中に書いたもので決まります。
   ///
@@ -170,6 +164,10 @@ public enum _PartsBuilder {
   public static func buildBlock<P: PlacePhrase>(_ part: P) -> _Parts<BeVerb, SVA<Place<P>>, Subjectless>
   { _Parts(SVA(phrase: Place(phrase: part))) }
 
+  // the table that the phone is on ▢
+  public static func buildBlock<P: PlacePreposition, A: Antecedent>(_ part: PrepositionalPhrase<P, Gap<A>>) -> _Parts<BeVerb, SVA<Place<PrepositionalPhrase<P, Gap<A>>>>, SubjectlessMissingObject<A>>
+  { _Parts(SVA(phrase: Place(phrase: part))) }
+
   // like music. Disfavored, so that `Look { A { Teacher() } }` gets the message about complements.
   @_disfavoredOverload
   public static func buildBlock<V: TransitiveVerb, O: NounPhrase>(_ part: O) -> _Parts<V, SVO<O>, Subjectless>
@@ -191,12 +189,24 @@ public enum _PartsBuilder {
   public static func buildBlock<V: TakesObjectWithTo, O: PrepositionObject>(_ part: To<O>) -> _Parts<V, SVA<To<O>>, Subjectless>
   { _Parts(SVA(phrase: part)) }
 
+  // music to listen to ▢
+  public static func buildBlock<V: TakesObjectWithTo, A: Antecedent>(_ part: To<Gap<A>>) -> _Parts<V, SVA<To<Gap<A>>>, SubjectlessMissingObject<A>>
+  { _Parts(SVA(phrase: part)) }
+
   // wait for him
   public static func buildBlock<V: TakesObjectWithFor, O: PrepositionObject>(_ part: For<O>) -> _Parts<V, SVA<For<O>>, Subjectless>
   { _Parts(SVA(phrase: part)) }
 
+  // a friend to wait for ▢
+  public static func buildBlock<V: TakesObjectWithFor, A: Antecedent>(_ part: For<Gap<A>>) -> _Parts<V, SVA<For<Gap<A>>>, SubjectlessMissingObject<A>>
+  { _Parts(SVA(phrase: part)) }
+
   // look at him
   public static func buildBlock<V: TakesObjectWithAt, O: PrepositionObject>(_ part: At<O>) -> _Parts<V, SVA<At<O>>, Subjectless>
+  { _Parts(SVA(phrase: part)) }
+
+  // a movie to look at ▢
+  public static func buildBlock<V: TakesObjectWithAt, A: Antecedent>(_ part: At<Gap<A>>) -> _Parts<V, SVA<At<Gap<A>>>, SubjectlessMissingObject<A>>
   { _Parts(SVA(phrase: part)) }
 
   @available(*, unavailable, message: "可算名詞の単数には a / the / my などが必要です")
@@ -221,7 +231,7 @@ public enum _PartsBuilder {
   public static func buildBlock<V: ComplexTransitiveVerb, O: NounPhrase, C: NounPhrase>(_ first: O, _ second: C) -> _Parts<V, SVOC<O, C>, Subjectless>
   where V._TakesTwoObjects == _No, C.Referent == Thing { _Parts(SVOC(object: first, complement: second)) }
 
-  @available(*, unavailable, message: "名詞が2つ並ぶと、SVOO（彼に先生を作る）か SVOC（彼を先生にする）か決まりません。indirectObject:directObject: か object:complement: で書き分けます")
+  @available(*, unavailable, message: "名詞が2つ並ぶと、SVOO（彼に先生を作る）か SVOC（彼を先生にする）か決まりません。Make(indirectObject:directObject:) か Make(object:complement:) で書き分けます")
   public static func buildBlock<V: DitransitiveVerb & ComplexTransitiveVerb, O: NounPhrase, C: NounPhrase>(_ first: O, _ second: C) -> _Parts<V, SVOO<O, C>, Subjectless>
   { fatalError() }
 
@@ -269,12 +279,20 @@ public enum _PartsBuilder {
   public static func buildBlock<V: GiveTypeVerb, A: Antecedent, R: NounPhrase>(_ first: Gap<A>, _ second: To<R>) -> _Parts<V, SVOA<Gap<A>, To<R>>, SubjectlessMissingObject<A>>
   { _Parts(SVOA(object: first, phrase: second)) }
 
+  // a friend to give a book to ▢
+  public static func buildBlock<V: GiveTypeVerb, O: NounPhrase, A: Antecedent>(_ first: O, _ second: To<Gap<A>>) -> _Parts<V, SVOA<O, To<Gap<A>>>, SubjectlessMissingObject<A>>
+  { _Parts(SVOA(object: first, phrase: second)) }
+
   // put it on the table
   public static func buildBlock<V: PlacementVerb, O: NounPhrase, P: PlacePhrase>(_ first: O, _ second: P) -> _Parts<V, SVOA<O, Place<P>>, Subjectless>
   { _Parts(SVOA(object: first, phrase: Place(phrase: second))) }
 
   // a phone to put ▢ on the table
   public static func buildBlock<V: PlacementVerb, A: Antecedent, P: PlacePhrase>(_ first: Gap<A>, _ second: P) -> _Parts<V, SVOA<Gap<A>, Place<P>>, SubjectlessMissingObject<A>>
+  { _Parts(SVOA(object: first, phrase: Place(phrase: second))) }
+
+  // the table that she put it on ▢
+  public static func buildBlock<V: PlacementVerb, O: NounPhrase, P: PlacePreposition, A: Antecedent>(_ first: O, _ second: PrepositionalPhrase<P, Gap<A>>) -> _Parts<V, SVOA<O, Place<PrepositionalPhrase<P, Gap<A>>>>, SubjectlessMissingObject<A>>
   { _Parts(SVOA(object: first, phrase: Place(phrase: second))) }
 
   // It is great to watch movies.
@@ -298,6 +316,14 @@ public enum _PartsBuilder {
   @_disfavoredOverload
   @available(*, unavailable, message: "{ } の中に、この動詞が必要とする目的語か補語を書きます")
   public static func buildBlock<V: Verb>() -> _Parts<V, SV, Subjectless> { fatalError() }
+
+  @_disfavoredOverload
+  @available(*, unavailable, message: "この動詞は、動名詞を目的語に取りません。取れるのは enjoy や like などです")
+  public static func buildBlock<V: Verb, C: VerbPhrase>(_ part: Gerund<C>) -> _Parts<V, SV, Subjectless> { fatalError() }
+
+  @_disfavoredOverload
+  @available(*, unavailable, message: "この動詞は、to 不定詞を目的語に取りません。取れるのは want や like などです")
+  public static func buildBlock<V: Verb, C: VerbPhrase>(_ part: ToInfinitive<C>) -> _Parts<V, SV, Subjectless> { fatalError() }
 
   @_disfavoredOverload
   @available(*, unavailable, message: "この動詞の中に、これは置けません。目的語や補語に何を取れるかは、動詞の protocol で決まります")

@@ -5,7 +5,7 @@ import Testing
 
   /// Renders a noun as an object, and returns only the noun.
   private func object(_ phrase: some NounPhrase) -> String {
-    String(Like(subject: I(), object: phrase).render().text.dropFirst("I like ".count).dropLast())
+    String(I { Like { phrase } }.render().text.dropFirst("I like ".count).dropLast())
   }
 
   @Test func articleFollowsTheNextWord() {
@@ -50,8 +50,14 @@ import Testing
   }
 
   @Test func pronounCase() {
-    #expect(Like(subject: She(), object: He()).render().text == "She likes him.")
-    #expect(Like(subject: They(), object: I()).render().text == "They like me.")
-    #expect(Give(subject: I(), object: Book().the(), to: They()).tense(Past()).render().text == "I gave the book to them.")
+    #expect(She { Like { He() } }.render().text == "She likes him.")
+    #expect(They { Like { I() } }.render().text == "They like me.")
+    #expect(
+      I {
+        Give {
+          Book().the()
+          To { They() }
+        }
+      }.tense(Past()).render().text == "I gave the book to them.")
   }
 }

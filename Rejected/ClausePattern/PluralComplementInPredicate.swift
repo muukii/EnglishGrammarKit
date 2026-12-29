@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  She().predicate(Be(complement: Teacher().plural()))
+  She().predicate(Be { Teacher().plural() })

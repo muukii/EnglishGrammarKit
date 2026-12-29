@@ -29,7 +29,8 @@ private func text(_ sentence: some Sentence) -> String { sentence.render().text 
 
   @Test func timeStaysLast() {
     #expect(
-      text(She { Go() }.place(Home()).tense(Past(Last { Night() })).purpose(Sleep())) == "She went home last night to sleep.")
+      text(She { Go() }.place(Home()).tense(Past(Last { Night() })).purpose(Sleep()))
+        == "She went home last night to sleep.")
     #expect(text(She { Go() }.tense(Past(Last { Night() })).question()) == "Did she go last night?")
   }
 

@@ -2,4 +2,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  Buy(subject: She(), object: Phone().the().that { phone in Leave(subject: He(), object: phone) })
+  She { Buy { The { Phone() }.that { phone in He { Leave { phone } } } } }

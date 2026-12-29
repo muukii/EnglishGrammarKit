@@ -143,10 +143,10 @@ extension VerbHeaded where Finiteness == UnstatedTense {
   /// 節に自分の `tense` があれば、そちらが勝ちます。
   ///
   /// ```swift
-  /// She().predicate(Leave()).tense(.past)
+  /// She { Leave() }.tense(.past)
   /// // SubjectPredicate<Past<NoTime>, She, …>
   ///
-  /// She().predicate(Leave()).tense(Past())
+  /// She { Leave() }.tense(Past())
   /// // 同じ型
   /// ```
   public func tense<T: Tense>(

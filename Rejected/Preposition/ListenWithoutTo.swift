@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  Listen(subject: She(), object: Music())
+  She { Listen { Music() } }

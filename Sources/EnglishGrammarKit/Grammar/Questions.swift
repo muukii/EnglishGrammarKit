@@ -33,7 +33,7 @@ public enum WhoWord: QuestionKind { public static let _mood = _Mood.question(wor
 /// 英語の疑問文は、時制を持つ語を主語の前に出します。だから、時制と同じ場所（``Finiteness``）に入ります。
 ///
 /// ```swift
-/// She().predicate(Go()).question().tense(.past)
+/// She { Go() }.question().tense(.past)
 /// // SubjectPredicate<Question<YesNo, Past<NoTime>>, She, …, Asked>   Did she go?
 /// ```
 ///
@@ -91,7 +91,7 @@ extension VerbHeaded where Saturation == Asked {
 ///
 /// 関係代名詞の節と同じく、尋ねるものが抜けた節を渡します。尋ねているのは「何か」（``Something``）です。
 ///
-/// - 正: `What did she pick up?` ← `What { She().predicate(PickUp(object: $0)) }.tense(.past)`
+/// - 正: `What did she pick up?` ← `What { thing in She { PickUp { thing } } }.tense(.past)`
 /// - 誤: `What did she pick up it?` → 空いた場所がない
 public func What<Content: Clause>(_ content: (Gap<Something>) -> Content) -> Content.Asking<WhatWord>
 where Content.Saturation: Incomplete, Content.Saturation.Missing == Something {

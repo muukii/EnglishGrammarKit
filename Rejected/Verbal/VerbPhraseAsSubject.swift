@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  Be(subject: Buy(object: Gift().plural()), complement: Stressful())
+  Buy { Gift().plural() }.predicate { Be { Stressful() } }

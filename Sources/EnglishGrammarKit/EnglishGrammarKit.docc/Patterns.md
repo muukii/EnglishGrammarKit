@@ -129,7 +129,7 @@ She { Wait { For { He() } } }
 
 ```swift
 She { Listen { Music() } }
-// error: listen は自動詞です。「〜を聞く」は listen to … で、to: か To { … } に書きます
+// error: listen は自動詞です。「〜を聞く」は listen to … で、To { … } に書きます
 
 She { Arrive() }.to { The { City() } }
 // error: arrive には to ではなく at か in を使います

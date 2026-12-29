@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  Study(subject: She()).place(Home())
+  She { Study() }.place(Home())

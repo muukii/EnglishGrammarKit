@@ -5,7 +5,7 @@
 // - 準拠している protocol: 取れる形
 // - forms: 不規則な過去形と過去分詞、句動詞の up など
 //
-// 2行目は、文を書くときに使う名前です。She().predicate(Like(object: Music())) のように書きます。
+// 2行目は、文を書くときに使う名前です。She { Like { Music() } } のように書きます。
 // 間違えやすい形は CommonMistakes.swift にあります。
 
 // MARK: - 自動詞

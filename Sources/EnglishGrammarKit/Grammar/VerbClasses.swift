@@ -17,7 +17,7 @@
 /// }
 /// let Drink = DrinkVerb()
 ///
-/// Drink(object: .coffee)  // drink coffee
+/// Drink { Coffee() }  // drink coffee
 /// ```
 ///
 /// 用語: verb（動詞）。品詞の名前です。

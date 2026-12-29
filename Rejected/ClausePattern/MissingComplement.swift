@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  Become(subject: She())
+  She { Become() }

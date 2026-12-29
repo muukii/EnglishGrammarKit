@@ -14,7 +14,9 @@ private func text(_ sentence: some Sentence) -> String { sentence.render().text 
           .predicate { Be { Treat { You() }.to { A { Coffee().serving() } } } }
           .tense(Past())) == "All he has done was treat you to a coffee.")
     #expect(text(allHeDid.predicate { Be { Treat { You() } } }.tense(Past())) == "All he did was treat you.")
-    #expect(text(allHeDid.predicate { Be { ToInfinitive { Treat { You() } } } }.tense(Past())) == "All he did was to treat you.")
+    #expect(
+      text(allHeDid.predicate { Be { ToInfinitive { Treat { You() } } } }.tense(Past()))
+        == "All he did was to treat you.")
     #expect(
       text(
         All().that { all in I { Do { all } }.modal(Could()) }.predicate { Be { Watch { He() } } }.tense(Past()))
@@ -26,13 +28,14 @@ private func text(_ sentence: some Sentence) -> String { sentence.render().text 
 
   @Test func questionsAndNegatives() {
     #expect(text(allHeDid.predicate { Be { Treat { You() } } }.tense(Past()).question()) == "Was all he did treat you?")
-    #expect(text(allHeDid.predicate { Be { Treat { You() } } }.negative().tense(Past())) == "All he did was not treat you.")
+    #expect(
+      text(allHeDid.predicate { Be { Treat { You() } } }.negative().tense(Past())) == "All he did was not treat you.")
   }
 
   @Test func everyWayOfWritingHasTheSameType() {
     let nested = allHeDid.predicate { Be { Treat { You() } } }
-    #expect(type(of: nested) == type(of: allHeDid.predicate(Be(complement: Treat(object: You())))))
-    #expect(type(of: nested) == type(of: Be(subject: allHeDid, complement: Treat(object: You()))))
+    #expect(type(of: nested) == type(of: allHeDid { Be { Treat { You() } } }))
+    #expect(type(of: nested) == type(of: allHeDid { Be { Treat { You() } } }))
     #expect(MemoryLayout.size(ofValue: nested) == 0)
   }
 

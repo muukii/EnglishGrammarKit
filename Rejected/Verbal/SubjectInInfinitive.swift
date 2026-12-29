@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  Book().a().to { Read(subject: She(), object: $0) }
+  Book().a().to { book in She { Read { book } } }

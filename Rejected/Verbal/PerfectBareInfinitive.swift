@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  Watch(subject: She(), object: He(), complement: Open(object: Box().the()).perfect())
+  She { Watch { He(); Open { Box().the() }.perfect() } }

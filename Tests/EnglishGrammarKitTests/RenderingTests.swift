@@ -4,7 +4,7 @@ import Testing
 
 @Suite struct RenderingTests {
 
-  private let sentence = PickUp(subject: She(), object: It()).negative(.contracted).tense(Past()).render()
+  private let sentence = She { PickUp { It() } }.negative(.contracted).tense(Past()).render()
 
   @Test func tokensPointIntoTheText() {
     #expect(sentence.text == "She didn't pick it up.")
@@ -35,9 +35,25 @@ import Testing
     func role(of word: String, in rendering: Rendering) -> Role? {
       rendering.tree.first { $0.text == word }?.role
     }
-    #expect(role(of: "on", in: Put(subject: She(), object: It(), place: On(Table().the())).render()) == .place)
-    #expect(role(of: "on", in: Be(subject: It(), complement: On(Table().the())).render()) == .place)
-    #expect(role(of: "to", in: Listen(subject: She(), to: Music()).render()) == .prepositionalPhrase)
-    #expect(role(of: "to", in: Give(subject: She(), object: It(), to: He()).render()) == .prepositionalPhrase)
+    #expect(
+      role(
+        of: "on",
+        in: She {
+          Put {
+            It()
+            On(Table().the())
+          }
+        }.render()) == .place)
+    #expect(role(of: "on", in: It { Be { On(Table().the()) } }.render()) == .place)
+    #expect(role(of: "to", in: She { Listen { To { Music() } } }.render()) == .prepositionalPhrase)
+    #expect(
+      role(
+        of: "to",
+        in: She {
+          Give {
+            It()
+            To { He() }
+          }
+        }.render()) == .prepositionalPhrase)
   }
 }

@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  Phone().predicate(Be(complement: Old()))
+  Phone().predicate(Be { Old() })

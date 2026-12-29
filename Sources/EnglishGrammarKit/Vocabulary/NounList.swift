@@ -159,7 +159,7 @@ public struct English: UncountableNoun {
 
 // MARK: - ドットで書く形
 //
-// Buy(object: .music) は Buy(object: Music()) と同じ型です。1語だけで場所を埋められる名詞なので、こう書けます。
+// .with(.music) は .with(Music()) と同じ型です。1語だけで場所を埋められる名詞なので、こう書けます。
 
 extension NounHeaded where Self == School { public static var school: Self { School() } }
 extension SubjectPosition where Self == Water { public static var water: Self { Water() } }

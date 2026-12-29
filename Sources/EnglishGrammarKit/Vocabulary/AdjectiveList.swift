@@ -108,7 +108,7 @@ public struct Afraid: Adjective, Gradable {
 
 // MARK: - ドットで書く形
 //
-// Be(complement: .great) は Be(complement: Great()) と、.adjective(.old) は .adjective(Old()) と同じ型です。
+// Phone().adjective(.old) は Phone().adjective(Old()) と同じ型です。
 
 extension AdjectivePhrase where Self == Good { public static var good: Self { Good() } }
 extension AdjectivePhrase where Self == Great { public static var great: Self { Great() } }

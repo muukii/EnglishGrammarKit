@@ -95,7 +95,7 @@ FormalIt {
 // error: happy は人の気持ちです。it is ではなく I am happy to … とします
 
 She { Listen { Music() } }
-// error: listen は自動詞です。「〜を聞く」は listen to … で、to: か To { … } に書きます
+// error: listen は自動詞です。「〜を聞く」は listen to … で、To { … } に書きます
 
 She {
   PickUp {
@@ -130,12 +130,11 @@ print(MemoryLayout.size(ofValue: sentence))  // 0
 
 ### 書く順とtypeの順
 
-書く順は書きやすさのため、typeの順は文法のまとまりのためにあります。同じ文は、入れ子で書いても、引数で書いても、動詞から書いても、同じ型になります。
+書く順は書きやすさのため、typeの順は文法のまとまりのためにあります。同じ文は、限定詞と形容詞、時制と副詞をどの順に書いても、同じ型になります。
 
 ```swift
-var sentence = She { Buy { A { Phone().old() } } }.tense(.past)
-sentence = She().predicate(Buy(object: Phone().a().old())).tense(.past)   // 同じ型なので、代入できる
-sentence = Buy(subject: .she, object: Phone().old().a()).tense(.past)    // これも同じ
+var sentence = She { Buy { A { Phone().old() } } }.tense(.past).manner(.quickly)
+sentence = She { Buy { A { Phone() }.old() } }.manner(.quickly).tense(.past)  // 同じ型なので、代入できる
 ```
 
 主語は述語の前、時制は節の先頭、限定詞は形容詞の外側に入ります。形容詞どうし、副詞や前置詞句どうしだけは、書いた順が型に残ります。
@@ -205,7 +204,7 @@ She {
 }
 ```
 
-make him a teacher のように、並べただけでは文型が決まらないときは、引数の名前で書き分けます。同じ英文でも、構造が違えば木が変わります。
+make him a teacher のように、make に名詞が2つ並んで文型が決まらないときだけは、名前を付けて書き分けます。同じ英文でも、構造が違えば木が変わります。
 
 ```swift
 She { Make(indirectObject: .he, directObject: A { Teacher() }) }  // 彼に先生を作る
@@ -281,11 +280,11 @@ She { Work() }.tense(.past(.yesterday))
 She { Work() }.modal(.can).manner(.quickly, at: .end)
 // → She can work quickly.
 
-Be(subject: .she, complement: .happy)
-// → She is happy.
+She { Work() }.with(.he)
+// → She works with him.
 ```
 
-`{ }` の中の部品は、今までどおり `Buy { It() }` と書きます。
+`{ }` の中の部品は、 `Buy { It() }` と書きます。
 
 ## 単語を足す
 

@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  Friend().a().to { $0.predicate(Help(object: I())).modal(Can()) }
+  Friend().a().to { friend in friend { Help { I() } }.modal(Can()) }
