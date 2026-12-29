@@ -28,6 +28,10 @@
 /// | 場所も必要 | ``SVOA`` | ``PlacementVerb`` | `object:place:` |
 ///
 /// 主語は `.predicate` の前に書くか、`subject:` で先頭に渡します。どちらでも同じ型の節（``SubjectPredicate``）になります。
+///
+/// 用語: このパッケージの名前です。動詞が取る目的語や補語の組を表します。
+///
+/// 出典: [Transitive verb, Wikipedia](https://en.wikipedia.org/wiki/Transitive_verb)
 public struct VerbFrame<Head: Verb, Pattern: SentencePattern, Saturation: LacksSubject>: _VerbPhraseCore {
   public typealias _SubjectDemand = Pattern._SubjectDemand
 

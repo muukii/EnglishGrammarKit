@@ -21,6 +21,10 @@
 ///
 /// - 正: `Buying gifts is stressful.`
 /// - 誤: `Buy gifts is stressful.` → 動詞句のままでは、名詞の働きができない
+///
+/// 用語: verbal（準動詞）の句。学校文法の用語です。
+///
+/// 出典: [Nonfinite verb, Wikipedia](https://en.wikipedia.org/wiki/Nonfinite_verb)
 public protocol VerbalPhrase: Phrase {}
 
 // MARK: - to 不定詞
@@ -42,6 +46,10 @@ public protocol VerbalPhrase: Phrase {}
 ///
 /// - 正: `She wants to buy a gift.`
 /// - 誤: `She talked about to buy a gift.` → 前置詞の後ろは動名詞にする
+///
+/// 用語: to-infinitive（to 不定詞）。文法の用語です。
+///
+/// 出典: [Infinitive, Wikipedia](https://en.wikipedia.org/wiki/Infinitive)、[Infinitives, British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/infinitives?page=1)
 public struct ToInfinitive<Content: VerbHeaded>: VerbalPhrase, Nominal, Adjectival, Adverbial, Complement {
   public typealias Number = Singular
   public typealias Referent = Thing
@@ -118,6 +126,10 @@ extension NounPhrase where Form: DescribableForm {
 ///
 /// - 正: `Buying gifts is stressful.` / `She talked about buying gifts.`
 /// - 誤: `Buying gifts are stressful.` / `She talked about buy gifts.`
+///
+/// 用語: gerund（動名詞）。文法の用語です。
+///
+/// 出典: [Gerund, Wikipedia](https://en.wikipedia.org/wiki/Gerund)、['-ing' forms, British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/ing-forms)
 public struct Gerund<Content: VerbPhrase>: VerbalPhrase, PrepositionObject, Nominal, Complement {
   public typealias Number = Singular
   public typealias Referent = Thing
@@ -153,6 +165,10 @@ extension Gerund {
 ///
 /// - 正: `She watched him open it.`
 /// - 誤: `She watched him to open it.`
+///
+/// 用語: bare infinitive（原形不定詞）。文法の用語です。
+///
+/// 出典: [Infinitive, Wikipedia](https://en.wikipedia.org/wiki/Infinitive)、[村岡宗一郎「英語における使役動詞と知覚動詞の補文における不定詞の選択制限に関する通時的・共時的研究」（要旨）](https://nihon-u.repo.nii.ac.jp/record/2002100/files/Muraoka-Soichiro-1.pdf)
 public struct BareInfinitive<Content: VerbPhrase>: VerbalPhrase, Complement {
   let content: Content
 

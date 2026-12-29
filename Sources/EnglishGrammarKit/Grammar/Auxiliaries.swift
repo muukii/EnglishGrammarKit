@@ -15,6 +15,10 @@
 ///
 /// - 正: `She can go.` / `Can she go?` / `She cannot go.`
 /// - 誤: `She can goes.` / `She can went.` / `Does she can go?`
+///
+/// 用語: modal auxiliary verb（法助動詞）。文法の用語です。学校文法では、ただ助動詞と呼びます。
+///
+/// 出典: [English modal auxiliary verbs, Wikipedia](https://en.wikipedia.org/wiki/English_modal_auxiliary_verbs)
 public protocol Modal: Word, DecidedFiniteness {
   static var _forms: _ModalForms { get }
 }
@@ -60,17 +64,29 @@ extension VerbHeaded where Finiteness == Nonfinite {
 // MARK: - 完了形
 
 /// 短縮形で書くことを表します: don't, you've
+///
+/// 用語: contraction（短縮形）。文法の用語です。
+///
+/// 出典: [Contraction (grammar), Wikipedia](https://en.wikipedia.org/wiki/Contraction_(grammar))
 public enum Contraction: Sendable { case contracted }
 
 /// 動詞の相。完了形にしていないか（``SimpleAspect``）、したか（``PerfectAspect``）です。
 ///
 /// - 正: `She has gone.`
 /// - 誤: `She has has gone.` → 完了形は1回だけ
+///
+/// 用語: aspect（相）。文法の用語です。
+///
+/// 出典: [Grammatical aspect, Wikipedia](https://en.wikipedia.org/wiki/Grammatical_aspect)
 public protocol Aspect: Sendable {
   static func _decide(_ environment: inout _GrammarEnvironment)
 }
 
 /// 完了形にしていないこと: She buys it.
+///
+/// 用語: このパッケージの名前です。完了でも進行でもない形です。
+///
+/// 出典: [Grammatical aspect, Wikipedia](https://en.wikipedia.org/wiki/Grammatical_aspect)
 public enum SimpleAspect: Aspect {
   public static func _decide(_ environment: inout _GrammarEnvironment) {}
 }
@@ -81,6 +97,10 @@ public enum SimpleAspect: Aspect {
 ///
 /// - 正: `She has bought it.` / `She bought it yesterday.`
 /// - 誤: `She has bought it yesterday.`
+///
+/// 用語: perfect aspect（完了相）。文法の用語です。学校文法の完了形です。
+///
+/// 出典: [Perfect (grammar), Wikipedia](https://en.wikipedia.org/wiki/Perfect_(grammar))
 public enum PerfectAspect<Auxiliary: PerfectAuxiliary>: _IsPerfect {
   public static func _decide(_ environment: inout _GrammarEnvironment) { environment.perfect = Auxiliary._style }
 }
@@ -89,13 +109,25 @@ public enum PerfectAspect<Auxiliary: PerfectAuxiliary>: _IsPerfect {
 public protocol _IsPerfect: Aspect {}
 
 /// 完了形を作る have。後ろの動詞は過去分詞になります。
+///
+/// 用語: このパッケージの名前です。完了形を作る助動詞の have です。
+///
+/// 出典: [Perfect (grammar), Wikipedia](https://en.wikipedia.org/wiki/Perfect_(grammar))
 public protocol PerfectAuxiliary: Word {
   static var _style: _HaveStyle { get }
 }
 
 /// 完了形の have: She **has** bought it.
+///
+/// 用語: このパッケージの名前です。完了形を作る助動詞の have です。
+///
+/// 出典: [Perfect (grammar), Wikipedia](https://en.wikipedia.org/wiki/Perfect_(grammar))
 public enum Have: PerfectAuxiliary { public static let _style = _HaveStyle.full }
 /// 短縮した have: you**'ve** bought it
+///
+/// 用語: このパッケージの名前です。完了形を作る助動詞の have です。
+///
+/// 出典: [Perfect (grammar), Wikipedia](https://en.wikipedia.org/wiki/Perfect_(grammar))
 public enum ContractedHave: PerfectAuxiliary { public static let _style = _HaveStyle.contracted }
 
 extension VerbHeaded {
@@ -132,11 +164,19 @@ extension VerbHeaded where Aspect == SimpleAspect, Saturation: HasSubject {
 ///
 /// - 正: `She does not go.`
 /// - 誤: `She does not not go.` → 否定は1回だけ
+///
+/// 用語: polarity（極性）。言語学の用語です。
+///
+/// 出典: [Affirmation and negation, Wikipedia](https://en.wikipedia.org/wiki/Affirmation_and_negation)
 public protocol Polarity: Sendable {
   static func _decide(_ environment: inout _GrammarEnvironment)
 }
 
 /// 肯定: She goes.
+///
+/// 用語: affirmative（肯定）。文法の用語です。
+///
+/// 出典: [Affirmation and negation, Wikipedia](https://en.wikipedia.org/wiki/Affirmation_and_negation)
 public enum Affirmative: Polarity {
   public static func _decide(_ environment: inout _GrammarEnvironment) {}
 }
@@ -144,6 +184,10 @@ public enum Affirmative: Polarity {
 /// 否定: She **does not** go.
 ///
 /// be 以外の動詞には do / does / did が付き、動詞は原形に戻ります。
+///
+/// 用語: negative（否定）。文法の用語です。
+///
+/// 出典: [Affirmation and negation, Wikipedia](https://en.wikipedia.org/wiki/Affirmation_and_negation)
 public enum Negative<N: Negation>: _IsNegative {
   public static func _decide(_ environment: inout _GrammarEnvironment) { environment.polarity = N._polarity }
 }
@@ -152,13 +196,25 @@ public enum Negative<N: Negation>: _IsNegative {
 public protocol _IsNegative: Polarity {}
 
 /// 否定の not。
+///
+/// 用語: negation（否定）。文法の用語です。
+///
+/// 出典: [Affirmation and negation, Wikipedia](https://en.wikipedia.org/wiki/Affirmation_and_negation)
 public protocol Negation: Word {
   static var _polarity: _Polarity { get }
 }
 
 /// 否定の not: does **not** go
+///
+/// 用語: 否定（negation）の not です。
+///
+/// 出典: [Affirmation and negation, Wikipedia](https://en.wikipedia.org/wiki/Affirmation_and_negation)
 public enum Not: Negation { public static let _polarity = _Polarity.negative(.full) }
 /// 短縮した否定: does**n't** go
+///
+/// 用語: 否定の短縮形（contraction）です。いまの英語では、短縮形ではなく否定の語尾とする見方もあります。
+///
+/// 出典: [Contraction (grammar), Wikipedia](https://en.wikipedia.org/wiki/Contraction_(grammar))
 public enum ContractedNot: Negation { public static let _polarity = _Polarity.negative(.contracted) }
 
 extension VerbHeaded {

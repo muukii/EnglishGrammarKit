@@ -20,6 +20,10 @@
 /// | 文 | ``Sentence`` | He left the phone. |
 ///
 /// 同じ部品が、文の中でどう働くかは別の話です。それは ``Nominal`` ``Adjectival`` ``Adverbial`` ``Complement`` で表します。
+///
+/// 用語: constituent（構成素）。言語学の用語です。
+///
+/// 出典: [Constituent (linguistics), Wikipedia](https://en.wikipedia.org/wiki/Constituent_(linguistics))
 public protocol Constituent: Sendable {}
 
 /// 語。文を作る、いちばん小さい部品です。
@@ -31,6 +35,10 @@ public protocol Constituent: Sendable {}
 /// struct BuyVerb: BuyTypeVerb { … }                  // 動詞
 /// struct Old: AttributiveAdjective { … }             // 形容詞
 /// ```
+///
+/// 用語: word（語）。文法の用語です。
+///
+/// 出典: [The Grammatical Hierarchy: Words, Phrases, Clauses, and Sentences, UCL Internet Grammar of English](https://www.ucl.ac.uk/internet-grammar/clauses/xclau7.htm)
 public protocol Word: Constituent {}
 
 /// 句。いくつかの語が集まって、1つの品詞のように働くまとまりです。主語と動詞の組はありません。
@@ -41,6 +49,10 @@ public protocol Word: Constituent {}
 /// - 準動詞の句: ``VerbalPhrase`` — to buy gifts, buying gifts
 ///
 /// 1語でも句になれます。music や she は、1語で名詞句です。
+///
+/// 用語: phrase（句）。文法の用語です。
+///
+/// 出典: [The Grammatical Hierarchy: Words, Phrases, Clauses, and Sentences, UCL Internet Grammar of English](https://www.ucl.ac.uk/internet-grammar/clauses/xclau7.htm)
 public protocol Phrase: Constituent {}
 
 /// 文。言い切れるまとまりです。`render()` で英文と木にできます。
@@ -53,6 +65,10 @@ public protocol Phrase: Constituent {}
 ///
 /// - 正: `She bought a gift.`
 /// - 誤: `Buying a gift.` → 主語と、時制を持てる動詞がない
+///
+/// 用語: sentence（文）。文法の用語です。
+///
+/// 出典: [The Grammatical Hierarchy: Words, Phrases, Clauses, and Sentences, UCL Internet Grammar of English](https://www.ucl.ac.uk/internet-grammar/clauses/xclau7.htm)
 public protocol Sentence: Constituent {
   /// 英文と木を作ります。
   func render() -> Rendering

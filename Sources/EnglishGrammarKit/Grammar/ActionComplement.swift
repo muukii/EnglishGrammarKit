@@ -14,6 +14,10 @@
 /// - 正: `All he did was treat you.` / `All he did was to treat you.`
 /// - 誤: `She is treat you.` → 主語に do がない
 /// - 誤: `All he likes is treat you.` → 空いているのは do の目的語ではない
+///
+/// 用語: このパッケージの名前です。All he did was … のような分裂文（all-cleft）の、主語と動詞句です。
+///
+/// 出典: [Cleft sentence, Wikipedia](https://en.wikipedia.org/wiki/Cleft_sentence)、[Pseudo-cleft sentences, Grammaring](https://grammaring.com/node/356)
 public protocol SubjectWithDo: Nominal {}
 
 extension DescribedNoun: SubjectWithDo where Content: RefersToThing, Modifier: _LeavesActionOpen {}
@@ -31,6 +35,10 @@ extension MissingObject: _LacksObject {}
 ///
 /// - 正: `All he did was treat you.`
 /// - 誤: `She is treat you.`
+///
+/// 用語: このパッケージの名前です。All he did was … のような分裂文（all-cleft）の、主語と動詞句です。
+///
+/// 出典: [Cleft sentence, Wikipedia](https://en.wikipedia.org/wiki/Cleft_sentence)、[Pseudo-cleft sentences, Grammaring](https://grammaring.com/node/356)
 public enum NeedsSubjectWithDo: LacksSubject {
   public typealias WithSubject = Complete
 }

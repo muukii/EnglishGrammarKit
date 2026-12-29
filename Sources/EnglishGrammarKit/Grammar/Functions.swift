@@ -11,6 +11,10 @@
 ///
 /// - 正: `The phone is old.` / `Buying gifts is stressful.` / `To see her is great.`
 /// - 誤: `Phone is old.` → phone は名詞で、名詞句ではない
+///
+/// 用語: nominal（名詞的なもの）。文法の用語です。名詞句の別名としても使われます。ここでは、名詞の働きをするもの全部を指します。
+///
+/// 出典: [Noun phrase, Wikipedia](https://en.wikipedia.org/wiki/Noun_phrase)
 public protocol Nominal: Constituent, _OrdinarySubject where ClauseState == Complete {
   /// 単数か複数か。動詞の形を決めます。句や節は単数として扱います。
   associatedtype Number: GrammaticalNumber
@@ -26,6 +30,10 @@ public protocol Nominal: Constituent, _OrdinarySubject where ClauseState == Comp
 /// - 前置詞句: the phone **on the table**
 /// - 関係代名詞の節: the phone **that he left**
 /// - to 不定詞: a book **to read**
+///
+/// 用語: adjectival（形容詞的なもの）。文法の用語です。
+///
+/// 出典: [Grammatical modifier, Wikipedia](https://en.wikipedia.org/wiki/Grammatical_modifier)
 public protocol Adjectival: Constituent {
   func _attach(to phrase: inout _ResolvedNounPhrase, in environment: _GrammarEnvironment)
 }
@@ -38,6 +46,10 @@ public protocol Adjectival: Constituent {
 /// - 前置詞句: She left **with him**.
 /// - to 不定詞: She left **to see him**.
 /// - 時を表す語句: She left **last night**.
+///
+/// 用語: adverbial（副詞的なもの、副詞要素）。文法の用語です。
+///
+/// 出典: [Adverbial, Wikipedia](https://en.wikipedia.org/wiki/Adverbial)
 public protocol Adverbial: Constituent {
   func _attach(to clause: inout _ResolvedClause, in environment: _GrammarEnvironment)
 }
@@ -49,6 +61,10 @@ public protocol Adverbial: Constituent {
 /// - 動名詞、to 不定詞: The problem is **to buy a gift**.
 /// - 原形不定詞: She watched him **go**.
 /// - 誤: `She looks happily.` → 副詞は補語にならない
+///
+/// 用語: complement（補語）。学校文法の用語です。今の言語学では、目的語なども complement に入れます。ここでは学校文法の補語です。
+///
+/// 出典: [Complement (linguistics), Wikipedia](https://en.wikipedia.org/wiki/Complement_(linguistics))
 public protocol Complement: Constituent, _ComplementPosition {}
 
 extension Complement where Self: Nominal {
@@ -61,6 +77,10 @@ extension Complement where Self: Nominal {
 ///
 /// - 正: `She talked about buying a gift.`
 /// - 誤: `She talked about to buy a gift.` → 前置詞の後ろの動詞は動名詞にする
+///
+/// 用語: object of the preposition（前置詞の目的語）。文法の用語です。前置詞の補部（complement）とも呼びます。
+///
+/// 出典: [Preposition and postposition, Wikipedia](https://en.wikipedia.org/wiki/Preposition_and_postposition)
 public protocol PrepositionObject: Nominal {}
 
 // MARK: - 文型の場所
@@ -88,6 +108,10 @@ public protocol _ComplementPosition: _DemandsSubject {
 ///
 /// - 正: the phone that he left ▢
 /// - 誤: the phone that he left it
+///
+/// 用語: gap（空所）。言語学の用語です。空所に対応する語句は filler と呼びます。だれが最初に gap と呼んだかは、未確認です。
+///
+/// 出典: [Phillips & Wagers (2007), Relating Structure and Time in Linguistics and Psycholinguistics](http://www.colinphillips.net/wp-content/uploads/2014/08/phillipswagers2007.pdf)、[Relative clause, Wikipedia](https://en.wikipedia.org/wiki/Relative_clause)、[西前明「英語の不定詞関係節・目的節における空所の埋め込みの深さについて」](https://www.ls-japan.org/modules/documents/LSJpapers/meeting/154/154C.pdf)
 public struct Gap<Missing: Antecedent>: SubjectPosition, _ComplementPosition {
   public typealias _SubjectDemand = _AnySubject
   public typealias ClauseState = MissingSubject<Missing>
@@ -104,6 +128,10 @@ public struct Gap<Missing: Antecedent>: SubjectPosition, _ComplementPosition {
 }
 
 /// 空いた場所に入るもの。関係代名詞なら先行詞、疑問詞なら尋ねているものです。
+///
+/// 用語: antecedent（先行詞）。文法の用語です。ここでは少し広く、疑問詞が尋ねているものも指します。
+///
+/// 出典: [Antecedent (grammar), Wikipedia](https://en.wikipedia.org/wiki/Antecedent_(grammar))、[Relative clause, Wikipedia](https://en.wikipedia.org/wiki/Relative_clause)
 public protocol Antecedent: Sendable {
   associatedtype Number: GrammaticalNumber
   associatedtype Referent: ReferentKind
@@ -112,6 +140,10 @@ public protocol Antecedent: Sendable {
 /// 言わない主語。動詞句の、意味上の主語です。
 ///
 /// - 正: `Buying gifts is stressful.`（だれが買うかは言っていない）
+///
+/// 用語: このパッケージの名前です。意味上の主語、言わない主語（understood subject）を指します。言語学では、PRO という見えない代名詞を置く分析もあります。
+///
+/// 出典: [Control (linguistics), Wikipedia](https://en.wikipedia.org/wiki/Control_(linguistics))、[Infinitive, Wikipedia](https://en.wikipedia.org/wiki/Infinitive)
 public struct Unspoken: SubjectPosition {
   public typealias ClauseState = Complete
 
@@ -128,6 +160,10 @@ public struct Unspoken: SubjectPosition {
 ///
 /// - 正: `It is great to watch movies.`
 /// - 誤: `This is great to watch movies.`
+///
+/// 用語: 形式主語の it。英語では anticipatory it や dummy pronoun と呼びます。FormalIt は、このパッケージの名前です。
+///
+/// 出典: [Anticipatory It, The Editor's Manual](https://editorsmanual.com/articles/anticipatory-it-sentence-structure/)、[Dummy pronoun, Wikipedia](https://en.wikipedia.org/wiki/Dummy_pronoun)
 public struct FormalIt: Word, SubjectPosition {
   public typealias ClauseState = Complete
 

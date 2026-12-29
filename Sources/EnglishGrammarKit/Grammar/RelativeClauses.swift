@@ -2,6 +2,10 @@
 ///
 /// - 正: `the man who left`
 /// - 誤: `the phone who he left`
+///
+/// 用語: このパッケージの名前です。who と which の使い分けをもとにしています。名詞が指すものを referent（指示対象）と呼びます。
+///
+/// 出典: [Relative pronouns and relative clauses, British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/relative-pronouns-relative-clauses)、[English determiners, Wikipedia](https://en.wikipedia.org/wiki/English_determiners)
 public protocol TakesWho: ReferentKind {}
 extension Person: TakesWho {}
 @available(*, unavailable, message: "who は人に使います。物には which か that を使います")
@@ -11,6 +15,10 @@ extension Thing: TakesWho {}
 ///
 /// - 正: `the phone which he left`
 /// - 誤: `the man which left`
+///
+/// 用語: このパッケージの名前です。who と which の使い分けをもとにしています。名詞が指すものを referent（指示対象）と呼びます。
+///
+/// 出典: [Relative pronouns and relative clauses, British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/relative-pronouns-relative-clauses)、[English determiners, Wikipedia](https://en.wikipedia.org/wiki/English_determiners)
 public protocol TakesWhich: ReferentKind {}
 extension Thing: TakesWhich {}
 @available(*, unavailable, message: "which は物に使います。人には who か that を使います")
@@ -20,6 +28,10 @@ extension Person: TakesWhich {}
 ///
 /// - 正: `the phone he left`（目的格の省略）
 /// - 誤: `The man left is busy.` → The man who left（主格は省略できない）
+///
+/// 用語: このパッケージの名前です。関係代名詞の省略です。言わない関係代名詞を zero relative pronoun、その節を contact clause とも呼びます。
+///
+/// 出典: [English relative clauses, Wikipedia](https://en.wikipedia.org/wiki/English_relative_clauses)、[Relative pronouns and relative clauses, British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/relative-pronouns-relative-clauses)
 public protocol AllowsOmittedPronoun: Incomplete {}
 extension MissingObject: AllowsOmittedPronoun {}
 extension MissingComplement: AllowsOmittedPronoun {}
@@ -28,17 +40,37 @@ extension MissingPrepositionObject: AllowsOmittedPronoun where Base == Complete 
 extension MissingSubject: AllowsOmittedPronoun {}
 
 /// 関係代名詞。言わないこともあるので、``OmittedPronoun`` も入れています。
+///
+/// 用語: relative pronoun（関係代名詞）。文法の用語です。
+///
+/// 出典: [Pronoun, Wikipedia](https://en.wikipedia.org/wiki/Pronoun)、[Relative pronouns and relative clauses, British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/relative-pronouns-relative-clauses)
 public protocol RelativePronoun: Word {
   static var _word: String? { get }
 }
 
 /// 関係代名詞の that。人にも物にも使えます。
+///
+/// 用語: このパッケージの名前です。関係代名詞（relative pronoun）の1つです。
+///
+/// 出典: [Relative pronouns and relative clauses, British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/relative-pronouns-relative-clauses)
 public enum RelativeThat: RelativePronoun { public static let _word: String? = "that" }
 /// 関係代名詞の who。人に使います。
+///
+/// 用語: このパッケージの名前です。関係代名詞（relative pronoun）の1つです。
+///
+/// 出典: [Relative pronouns and relative clauses, British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/relative-pronouns-relative-clauses)
 public enum RelativeWho: RelativePronoun { public static let _word: String? = "who" }
 /// 関係代名詞の which。物に使います。
+///
+/// 用語: このパッケージの名前です。関係代名詞（relative pronoun）の1つです。
+///
+/// 出典: [Relative pronouns and relative clauses, British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/relative-pronouns-relative-clauses)
 public enum RelativeWhich: RelativePronoun { public static let _word: String? = "which" }
 /// 言わない関係代名詞。
+///
+/// 用語: このパッケージの名前です。関係代名詞の省略です。言わない関係代名詞を zero relative pronoun、その節を contact clause とも呼びます。
+///
+/// 出典: [English relative clauses, Wikipedia](https://en.wikipedia.org/wiki/English_relative_clauses)、[Relative pronouns and relative clauses, British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/relative-pronouns-relative-clauses)
 public enum OmittedPronoun: RelativePronoun {
   case omitted
   public static let _word: String? = nil
@@ -50,6 +82,10 @@ public enum OmittedPronoun: RelativePronoun {
 ///
 /// - 正: `the phone that he left`
 /// - 誤: `the phone that he left it`
+///
+/// 用語: relative clause（関係詞節、関係代名詞の節）。文法の用語です。
+///
+/// 出典: [Relative clause, Wikipedia](https://en.wikipedia.org/wiki/Relative_clause)、[Relative pronouns and relative clauses, British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/relative-pronouns-relative-clauses)
 public struct RelativeClause<Pronoun: RelativePronoun, Content: Clause>: Clause, Adjectival {
   public typealias Head = Content.Head
   public typealias Saturation = Subordinate

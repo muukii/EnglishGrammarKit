@@ -27,6 +27,10 @@
 /// 関係代名詞の節や to 不定詞です: `[[the [old phone]] that he left]`
 ///
 /// old phone のような途中の形を、N′（エヌバー）と呼ぶ文法書もあります。
+///
+/// 用語: このパッケージの名前です。句の中心の語を head（主要部）と呼ぶことからとりました。
+///
+/// 出典: [Head (linguistics), Wikipedia](https://en.wikipedia.org/wiki/Head_(linguistics))
 public protocol NounHeaded<Form, Number, Referent>: Constituent, Antecedent, _DemandsSubject {
   associatedtype Form: NounForm
 
@@ -56,6 +60,10 @@ extension NounHeaded where Number == Plural { public typealias _SubjectDemand = 
 /// - 誤: `She bought phone.` → phone は名詞で、まだ名詞句ではない
 ///
 /// SwiftUIの `View` のように、`body` でほかの名詞句を返して、自分の部品を作れます。
+///
+/// 用語: noun phrase（名詞句）。文法の用語です。
+///
+/// 出典: [Noun phrase, Wikipedia](https://en.wikipedia.org/wiki/Noun_phrase)、[Chapter 02-02: Phrases I, UNLV](https://alic.sites.unlv.edu/chapter-02-02-phrases-i-noun-phrases/)
 public protocol NounPhrase<Form, Number, Referent>: Phrase, NounHeaded, PrepositionObject, Complement {
   associatedtype Body: NounPhrase
   where Body.Form == Form, Body.Number == Number, Body.Referent == Referent
@@ -106,6 +114,10 @@ extension _BareSingular where _Plural == PluralNoun<Self> {
 /// | ``CountableNoun`` | いいえ | a phone, phones |
 /// | ``UncountableNoun`` | はい | music |
 /// | ``ProperNoun`` | はい | Emma |
+///
+/// 用語: noun（名詞）。品詞の名前です。
+///
+/// 出典: [Chapter 02-02: Phrases I, UNLV](https://alic.sites.unlv.edu/chapter-02-02-phrases-i-noun-phrases/)
 public protocol Noun: Word, NounHeaded {}
 
 /// 可算名詞。数えられる名詞です。
@@ -122,6 +134,10 @@ public protocol Noun: Word, NounHeaded {}
 /// struct Child: CountableNoun, RefersToPerson { static let forms = CountableForms("child", plural: "children") }
 /// struct Hour: CountableNoun, RefersToThing { static let forms = CountableForms("hour", sound: .vowel) }
 /// ```
+///
+/// 用語: count noun、countable noun（可算名詞）。文法の用語です。
+///
+/// 出典: [Count nouns, British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/count-nouns)、[Mass noun, Wikipedia](https://en.wikipedia.org/wiki/Mass_noun)
 public protocol CountableNoun: Noun, _BareSingular where Number == Singular {
   static var forms: CountableForms { get }
 }
@@ -139,6 +155,10 @@ extension CountableNoun {
 ///
 /// - 正: `go to school`（学ぶために行く） / `go to the school`（その建物に行く）
 /// - 誤: `buy school` → 前置詞の後ろでなければ、ふつうの可算名詞と同じ
+///
+/// 用語: このパッケージの名前です。go to school のように、本来の目的で行くとき冠詞が付かない、という規則をもとにしています。
+///
+/// 出典: [Articles: 'the' or no article, British Council](https://learnenglish.britishcouncil.org/beginner-grammar/articles-2)
 public protocol ActivityPlaceNoun: CountableNoun, RefersToThing, _Argument {}
 
 extension ActivityPlaceNoun {
@@ -161,6 +181,10 @@ extension ActivityPlaceNoun {
 /// ```
 ///
 /// coffee のような飲み物は、1杯ずつなら数えられます（``Serving``）。
+///
+/// 用語: mass noun、uncountable noun（不可算名詞）。文法の用語です。
+///
+/// 出典: [Mass noun, Wikipedia](https://en.wikipedia.org/wiki/Mass_noun)
 public protocol UncountableNoun: Noun, _PrimitiveNounPhrase, RefersToThing where Form == Uncountable, Number == Singular {
   static var spelling: Spelling { get }
 }
@@ -175,6 +199,10 @@ extension UncountableNoun {
 ///
 /// - 正: `She drinks coffee.` / `He treated her to a coffee.`
 /// - 誤: `A { Coffee() }` → 1杯分にしてから数える: `A { Coffee().serving() }`
+///
+/// 用語: このパッケージの名前です。不可算名詞を、1杯の意味で可算名詞に使うこと（two coffees）をもとにしています。
+///
+/// 出典: [Mass noun, Wikipedia](https://en.wikipedia.org/wiki/Mass_noun)
 public protocol Beverage: UncountableNoun {}
 
 extension Beverage {
@@ -186,6 +214,10 @@ extension Beverage {
 ///
 /// - 正: `a coffee`
 /// - 誤: `He bought a coffee.` を `A { Coffee() }` で書く → 量を言う不可算名詞に a は付かない
+///
+/// 用語: このパッケージの名前です。不可算名詞を、1杯の意味で可算名詞に使うこと（two coffees）をもとにしています。
+///
+/// 出典: [Mass noun, Wikipedia](https://en.wikipedia.org/wiki/Mass_noun)
 public struct Serving<Content: Beverage>: CountableNoun, RefersToThing {
   public static var forms: CountableForms { CountableForms(Content.spelling.text, sound: Content.spelling.sound) }
 
@@ -203,6 +235,10 @@ public struct Serving<Content: Beverage>: CountableNoun, RefersToThing {
 /// struct Emma: ProperNoun, RefersToPerson { static let spelling = Spelling("Emma") }
 /// struct Stockholm: ProperNoun, RefersToThing { static let spelling = Spelling("Stockholm") }
 /// ```
+///
+/// 用語: proper noun（固有名詞）。文法の用語です。
+///
+/// 出典: [Proper noun, Wikipedia](https://en.wikipedia.org/wiki/Proper_noun)
 public protocol ProperNoun: Noun, _PrimitiveNounPhrase where Form == ProperName, Number == Singular {
   static var spelling: Spelling { get }
 }
@@ -219,6 +255,10 @@ extension ProperNoun {
 ///
 /// - 正: `She left.`
 /// - 誤: `The she left.`
+///
+/// 用語: pronoun（代名詞）。文法の用語です。
+///
+/// 出典: [Pronoun, Wikipedia](https://en.wikipedia.org/wiki/Pronoun)
 public protocol Pronoun: Word, _PrimitiveNounPhrase {}
 
 /// 人称代名詞。冠詞も形容詞も付きません。
@@ -227,6 +267,10 @@ public protocol Pronoun: Word, _PrimitiveNounPhrase {}
 ///
 /// - 正: `She likes him.` ← `She().predicate(Like(object: .he))`
 /// - 誤: `Old she left.`
+///
+/// 用語: personal pronoun（人称代名詞）。文法の用語です。
+///
+/// 出典: [Pronoun, Wikipedia](https://en.wikipedia.org/wiki/Pronoun)
 public protocol PersonalPronoun: Pronoun where Form == Pronominal {
   static var forms: PronounForms { get }
 }
@@ -248,6 +292,10 @@ extension PersonalPronoun {
 ///
 /// - 正: `Someone left their phone.`
 /// - 誤: `The someone left.`
+///
+/// 用語: indefinite pronoun（不定代名詞）。文法の用語です。
+///
+/// 出典: [Pronoun, Wikipedia](https://en.wikipedia.org/wiki/Pronoun)、[Indefinite pronouns, British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/indefinite-pronouns)
 public protocol IndefinitePronoun: Pronoun where Form == Indefinite, Number == Singular {
   static var spelling: Spelling { get }
 }
@@ -264,12 +312,20 @@ extension IndefinitePronoun {
 ///
 /// - 正: `the phone which he left`
 /// - 誤: `the phone who he left`
+///
+/// 用語: このパッケージの名前です。who と which の使い分けをもとにしています。名詞が指すものを referent（指示対象）と呼びます。
+///
+/// 出典: [Relative pronouns and relative clauses, British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/relative-pronouns-relative-clauses)、[English determiners, Wikipedia](https://en.wikipedia.org/wiki/English_determiners)
 public protocol RefersToThing: NounHeaded where Referent == Thing {}
 
 /// 人を指す語。関係代名詞は who か that です。
 ///
 /// - 正: `the man who left`
 /// - 誤: `the man which left`
+///
+/// 用語: このパッケージの名前です。who と which の使い分けをもとにしています。名詞が指すものを referent（指示対象）と呼びます。
+///
+/// 出典: [Relative pronouns and relative clauses, British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/relative-pronouns-relative-clauses)、[English determiners, Wikipedia](https://en.wikipedia.org/wiki/English_determiners)
 public protocol RefersToPerson: NounHeaded where Referent == Person {}
 
 // MARK: - 名詞にかかるものが付いた形
@@ -287,6 +343,10 @@ public protocol RefersToPerson: NounHeaded where Referent == Person {}
 ///
 /// - 正: `She bought an old phone.`
 /// - 誤: `She bought old phone.`
+///
+/// 用語: このパッケージの名前です。修飾語（modifier）の付いた名詞です。
+///
+/// 出典: [Grammatical modifier, Wikipedia](https://en.wikipedia.org/wiki/Grammatical_modifier)
 public struct ModifiedNoun<Content: NounHeaded, Modifier: Adjectival>: NounHeaded {
   public typealias Form = Content.Form
   public typealias Number = Content.Number
@@ -325,6 +385,10 @@ extension NounHeaded {
 ///
 /// - 正: `Phone().the().old().that { He().predicate(Leave(object: $0)) }`
 /// - 誤: `Phone().the().that { He().predicate(Leave(object: $0)) }.old()`
+///
+/// 用語: このパッケージの名前です。後ろから説明する修飾語（postmodifier）の付いた名詞句です。
+///
+/// 出典: [Grammatical modifier, Wikipedia](https://en.wikipedia.org/wiki/Grammatical_modifier)
 public struct DescribedNoun<Content: NounPhrase, Modifier: Adjectival>: _PrimitiveNounPhrase {
   public typealias Form = Described
   public typealias Number = Content.Number
