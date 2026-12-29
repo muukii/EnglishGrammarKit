@@ -77,6 +77,33 @@ public struct University: CountableNoun, RefersToThing {
   public init() {}
 }
 
+// MARK: - 可算名詞（時）
+
+public struct Day: CountableNoun, RefersToTime {
+  public static let forms = CountableForms("day")
+  public init() {}
+}
+public struct Morning: CountableNoun, RefersToTime {
+  public static let forms = CountableForms("morning")
+  public init() {}
+}
+public struct Night: CountableNoun, TakesLast {
+  public static let forms = CountableForms("night")
+  public init() {}
+}
+public struct Week: CountableNoun, TakesLast {
+  public static let forms = CountableForms("week")
+  public init() {}
+}
+public struct Month: CountableNoun, TakesLast {
+  public static let forms = CountableForms("month")
+  public init() {}
+}
+public struct Year: CountableNoun, TakesLast {
+  public static let forms = CountableForms("year")
+  public init() {}
+}
+
 // MARK: - 可算名詞（人）
 
 public struct Friend: CountableNoun, RefersToPerson {

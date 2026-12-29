@@ -67,6 +67,9 @@
 | 動詞を説明するのは形容詞ではなく副詞 | ``MannerAdverb`` | `Adverb/AdjectiveOnVerb` | |
 | hard や well は動詞の前に置かない | ``FinalMannerAdverb`` | `Adverb/HardBeforeVerb` | |
 | yesterday は過去形と使う | ``PastTime``, ``PresentTime`` | `Tense/PresentWithYesterday` | |
+| last が付いた時は過去形と使う。every と this は現在形とも使える | ``Last``, ``PresentTime`` | `Tense/PresentWithLastNight` | 32 |
+| 時を表す名詞句は、every / last / this が付くと、前置詞なしで副詞の働きをする | ``RefersToTime``, ``TimeDeterminer`` | `Tense/TheNightAsTime`, `Tense/NightAsTime`, `Tense/PhoneAsTime` | 32, 33 |
+| last day や last morning とは言わない | ``TakesLast`` | `Tense/LastDay`, `Tense/LastMorning`, `Tense/LastBeforePhone` | |
 | 現在完了は、yesterday のような終わった時の語と使わない | ``PresentTime``, ``PerfectAspect`` | `Tense/PerfectWithYesterday` | 20 |
 | 時制を持てるのは、動詞のまとまりの先頭だけ。時制は1つの節に1回 | ``Finiteness``, ``UnstatedTense`` | `Tense/TenseTwice`, `Tense/TenseTwiceInQuestion` | 21 |
 | 助動詞の後ろは原形で、時制は付かない | ``Modal``, ``DecidedFiniteness`` | `Modal/TenseAfterModal`, `Modal/ModalAfterTense` | 21 |
@@ -182,6 +185,7 @@
 - **同じ種類の説明の順番:** 形容詞どうし、副詞や前置詞句どうしは、書いた順が型に残ります。型の並びを、型だけで並べ替えることができないからです。
 - **比べるものの重なり:** as tall as she is tall のように、省くはずの語を書いた節も通ります。
 - **省いた語の中身:** as he can の後ろに何が省かれているかは、木に出ますが、型では文の動詞と結び付いていません。
+- **時の句の組み合わせ:** this day や this night は、ふつう today や tonight と言いますが、弾けません。on last night のような、余計な前置詞も弾けません。
 - **自分で足した単語:** 間違った protocol への準拠は防げません。単語の性質は、書く人が決めます。
 
 ### 分け方が分かれるところ
@@ -197,6 +201,7 @@
 - **主語と補語の数:** 多くの場合にそろいますが、明文の規則を確かめられる文献は見つけられませんでした。例外のない「人どうし」だけを規則にしました。
 - **不定詞の副詞:** to quietly open のように、to と動詞の間に入れます。避けるべきだとする立場もあります。
 - **be + 前置詞句:** 5文型では SV や SVC に入れる立場があります。ここでは必要な前置詞句として ``SVA`` にしています。
+- **last:** 限定詞の位置に入るので、限定詞にしました。限定詞のない形容詞とする見方もあります。the last phone（最後の電話）の last は形容詞で、まだ書けません。
 - **2つめの as:** 接続詞とする辞書に合わせました（30）。節を取る前置詞とする文法書もあります。
 - **possible の it is:** as soon as possible は it is の省略と説明されますが、もとから形容詞だけの形だとする見方もあります。ここでは、省略として組み立てます。
 - **It is me:** be の補語の代名詞は、目的格にしています。It is I とする立場もあります。

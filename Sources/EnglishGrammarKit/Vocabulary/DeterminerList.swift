@@ -50,6 +50,14 @@ public struct These: Determiner {
   public init() {}
 }
 
+/// 「昨夜」「先週」の last。時を表す名詞にだけ付きます: last night
+///
+/// 「最後の」という意味の last は形容詞で、ここにはありません。
+public struct Last: Determiner {
+  public static let _determiner = _Determiner.word("last")
+  public init() {}
+}
+
 public struct Every: _SingularDeterminer {
   public static let _determiner = _Determiner.word("every")
   public init() {}

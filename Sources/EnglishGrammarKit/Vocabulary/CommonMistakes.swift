@@ -131,12 +131,6 @@ extension SeemVerb: NominalLinkingVerb {}
 @available(*, unavailable, message: "yesterday は過去形と一緒に使います: Past(Yesterday())")
 extension Yesterday: PresentTime {}
 
-@available(*, unavailable, message: "last night は過去形と一緒に使います: Past(LastNight())")
-extension LastNight: PresentTime {}
-
-@available(*, unavailable, message: "last week は過去形と一緒に使います: Past(LastWeek())")
-extension LastWeek: PresentTime {}
-
 @available(*, unavailable, message: "home は go / come / arrive などと一緒に使います。ほかの動詞では at home とします")
 extension Home: PlaceAdverb {}
 

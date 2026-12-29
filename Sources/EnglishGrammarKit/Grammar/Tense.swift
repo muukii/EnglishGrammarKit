@@ -65,7 +65,7 @@ extension Tense {
 
 /// 現在形。主語が三人称単数なら、動詞に s が付きます。何も付けない節も現在形です。
 ///
-/// - 正: `She works every day.` ← `.tense(Present(EveryDay()))`
+/// - 正: `She works every day.` ← `.tense(Present(Every { Day() }))`
 public struct Present<Time: PresentTime>: Tense {
   public static var _tense: _Tense { .present }
   public let _time: Time
@@ -76,7 +76,7 @@ public struct Present<Time: PresentTime>: Tense {
 
 /// 過去形。
 ///
-/// - 正: `She worked last night.` ← `.tense(Past(LastNight()))`
+/// - 正: `She worked last night.` ← `.tense(Past(Last { Night() }))`
 public struct Past<Time: PastTime>: Tense {
   public static var _tense: _Tense { .past }
   public let _time: Time
@@ -130,13 +130,15 @@ extension VerbHeaded where Finiteness == Nonfinite {
 
 /// 時を表す語句。副詞の働きをします: yesterday, every day, last night
 ///
-/// yesterday は副詞、last night は名詞句の形ですが、文の中での働きは同じです。
+/// yesterday は1語の副詞です。every day や last night は、名詞句が副詞の働きをしている形です（副詞的目的格）。
 /// どの時制と使えるかは、``PresentTime`` と ``PastTime`` への準拠で決まります。
-public protocol TimeExpression: Adverbial {
-  static var text: String { get }
-}
+///
+/// ```swift
+/// struct Tonight: Adverb, PresentTime, PastTime { static let text = "tonight" }
+/// ```
+public protocol TimeExpression: Adverbial {}
 
-extension TimeExpression {
+extension TimeExpression where Self: Adverb {
   public func _attach(to clause: inout _ResolvedClause, in environment: _GrammarEnvironment) {
     clause.adjuncts.append(.time(ResolvedAdverb(Self.text)))
   }
@@ -155,6 +157,5 @@ public protocol PastTime: TimeExpression {}
 
 /// 時を表す語句を付けないこと。
 public struct NoTime: PresentTime, PastTime {
-  public static let text = ""
   public func _attach(to clause: inout _ResolvedClause, in environment: _GrammarEnvironment) {}
 }

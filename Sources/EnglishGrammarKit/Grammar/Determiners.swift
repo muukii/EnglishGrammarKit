@@ -176,7 +176,7 @@ extension Singular: TakesThese {}
 // MARK: - 付け方
 
 extension NounHeaded {
-  fileprivate func determined<D: Determiner>(by _: D.Type) -> DeterminedNoun<Self, D> {
+  func determined<D: Determiner>(by _: D.Type) -> DeterminedNoun<Self, D> {
     DeterminedNoun(content: self)
   }
 }

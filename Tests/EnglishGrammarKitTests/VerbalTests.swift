@@ -25,7 +25,7 @@ import Testing
 
   @Test func purpose() {
     #expect(
-      Go(subject: She()).place(Home()).tense(Past(LastNight())).purpose(Sleep()).render().text
+      Go(subject: She()).place(Home()).tense(Past(Last { Night() })).purpose(Sleep()).render().text
         == "She went home last night to sleep.")
     #expect(
       Leave(subject: She()).purpose(See(object: He()).negative()).tense(Past()).render().text
