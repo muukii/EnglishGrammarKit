@@ -11,11 +11,19 @@
 ///
 /// - 正: `on the table`
 /// - 誤: `on table` → 可算名詞の単数に限定詞がない
+///
+/// 用語: preposition（前置詞）。文法の用語です。
+///
+/// 出典: [Preposition and postposition, Wikipedia](https://en.wikipedia.org/wiki/Preposition_and_postposition)
 public protocol Preposition: Word {
   static var text: String { get }
 }
 
 /// 場所を表せる前置詞: on, in, at
+///
+/// 用語: このパッケージの名前です。場所を表す前置詞と、その句です。
+///
+/// 出典: [Preposition and postposition, Wikipedia](https://en.wikipedia.org/wiki/Preposition_and_postposition)
 public protocol PlacePreposition: Preposition {}
 
 /// 本来の目的で行く場所の前で、冠詞が要らない前置詞: at, to, from
@@ -23,6 +31,10 @@ public protocol PlacePreposition: Preposition {}
 /// in school や after school とも言いますが、いま書けるのはこの3つだけです。
 ///
 /// - 正: `go to school`
+///
+/// 用語: このパッケージの名前です。go to school のように、本来の目的で行くとき冠詞が付かない、という規則をもとにしています。
+///
+/// 出典: [Articles: 'the' or no article, British Council](https://learnenglish.britishcouncil.org/beginner-grammar/articles-2)
 public protocol TakesActivityPlace: Preposition {}
 
 /// 前置詞句。前置詞と、その目的語のまとまりです: on the table
@@ -33,6 +45,10 @@ public protocol TakesActivityPlace: Preposition {}
 /// I().predicate(See(object: Man().the().in(Room().the())))   // 部屋にいる男を見た（形容詞の働き）
 /// I().predicate(See(object: Man().the())).in(Room().the())   // 部屋で、男を見た（副詞の働き）
 /// ```
+///
+/// 用語: prepositional phrase（前置詞句）。文法の用語です。
+///
+/// 出典: [Preposition and postposition, Wikipedia](https://en.wikipedia.org/wiki/Preposition_and_postposition)
 public struct PrepositionalPhrase<P: Preposition, Object: _Argument>: Phrase, Adjectival, Adverbial, _RequiredPhrase {
   let object: Object
 
@@ -66,6 +82,10 @@ public struct PrepositionalPhrase<P: Preposition, Object: _Argument>: Phrase, Ad
 ///
 /// - 正: `The phone is on the table.` / `She put it on the table.`
 /// - 誤: `She put it.` → 場所がない
+///
+/// 用語: このパッケージの名前です。場所を表す前置詞と、その句です。
+///
+/// 出典: [Preposition and postposition, Wikipedia](https://en.wikipedia.org/wiki/Preposition_and_postposition)
 public protocol PlacePhrase: Phrase, _RequiredPhrase {}
 
 extension PrepositionalPhrase: PlacePhrase where P: PlacePreposition {}
@@ -227,6 +247,10 @@ extension _VerbPhraseCore where Head: TakesAbout {
 ///
 /// - 正: `What does she talk about?` / `music to listen to`
 /// - 誤: `What does she talk about it?`
+///
+/// 用語: stranded preposition（前置詞残留）。文法の用語です。preposition stranding という用語は、1964年に作られたとされます。
+///
+/// 出典: [Preposition stranding, Wikipedia](https://en.wikipedia.org/wiki/Preposition_stranding)
 public struct StrandedPreposition<Content: _VerbPhraseCore, P: Preposition, Missing: Antecedent>: _VerbPhraseCore
 where Content.Saturation == Subjectless {
   public typealias Head = Content.Head

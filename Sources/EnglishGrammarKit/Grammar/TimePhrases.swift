@@ -11,12 +11,20 @@
 ///
 /// - 正: `She works every day.`
 /// - 誤: `She works every phone.` → phone は時を表さない
+///
+/// 用語: このパッケージの名前です。時を表す名詞句だけが、前置詞なしで副詞の働きをする、という規則をもとにしています。
+///
+/// 出典: [Adverbials, A Concise Guide to English Grammar](https://phil-a-sophist.github.io/concise-guide-english-grammar/ch-12-adverbials-sec-126.html)
 public protocol RefersToTime: NounHeaded where Referent == Thing {}
 
 /// last と一緒に使って、「昨夜」「先週」のように言える名詞: night, week, month, year
 ///
 /// - 正: `last night` / `last week`
 /// - 誤: `last day` / `last morning` → yesterday / yesterday morning
+///
+/// 用語: このパッケージの名前です。last や every、this の付いた時の句には前置詞が付かない、という規則をもとにしています。学校文法では、副詞的目的格と呼びます（日本語の名前は未確認です）。
+///
+/// 出典: [When (time and dates), British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/when-time-dates)、[Adverbials, A Concise Guide to English Grammar](https://phil-a-sophist.github.io/concise-guide-english-grammar/ch-12-adverbials-sec-126.html)
 public protocol TakesLast: RefersToTime {}
 
 @available(*, unavailable, message: "last day とは言いません。「昨日」は yesterday です: .past(.yesterday)")
@@ -34,6 +42,10 @@ extension ModifiedNoun: TakesLast where Content: TakesLast {}
 ///
 /// - 正: `She left last night.`
 /// - 誤: `She left the night.` → the には前置詞が要る: in the night
+///
+/// 用語: このパッケージの名前です。last や every、this の付いた時の句には前置詞が付かない、という規則をもとにしています。学校文法では、副詞的目的格と呼びます（日本語の名前は未確認です）。
+///
+/// 出典: [When (time and dates), British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/when-time-dates)、[Adverbials, A Concise Guide to English Grammar](https://phil-a-sophist.github.io/concise-guide-english-grammar/ch-12-adverbials-sec-126.html)
 public protocol TimeDeterminer: Determiner {}
 
 extension Every: TimeDeterminer {}

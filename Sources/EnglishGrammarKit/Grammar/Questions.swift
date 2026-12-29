@@ -1,15 +1,31 @@
 // 疑問文。形は節で、それだけで文になれます。
 
 /// 疑問文の種類。``YesNo`` / ``WhatWord`` / ``WhoWord`` です。
+///
+/// 用語: このパッケージの名前です。疑問文（question）とその種類です。
+///
+/// 出典: [Yes–no question, Wikipedia](https://en.wikipedia.org/wiki/Yes%E2%80%93no_question)
 public protocol QuestionKind: Sendable {
   static var _mood: _Mood { get }
 }
 
 /// Yes / No で答える疑問文: Does she go?
+///
+/// 用語: yes–no question（Yes / No で答える疑問文）。文法の用語です。
+///
+/// 出典: [Yes–no question, Wikipedia](https://en.wikipedia.org/wiki/Yes%E2%80%93no_question)
 public enum YesNo: QuestionKind { public static let _mood = _Mood.yesNoQuestion }
 /// what で尋ねる疑問文: What does she buy?
+///
+/// 用語: このパッケージの名前です。疑問詞（interrogative word）です。
+///
+/// 出典: [Interrogative word, Wikipedia](https://en.wikipedia.org/wiki/Interrogative_word)
 public enum WhatWord: QuestionKind { public static let _mood = _Mood.question(word: "what") }
 /// who で尋ねる疑問文: Who left?
+///
+/// 用語: このパッケージの名前です。疑問詞（interrogative word）です。
+///
+/// 出典: [Interrogative word, Wikipedia](https://en.wikipedia.org/wiki/Interrogative_word)
 public enum WhoWord: QuestionKind { public static let _mood = _Mood.question(word: "who") }
 
 /// 疑問文であることと、その時制か助動詞。
@@ -20,6 +36,10 @@ public enum WhoWord: QuestionKind { public static let _mood = _Mood.question(wor
 /// She().predicate(Go()).question().tense(.past)
 /// // SubjectPredicate<Question<YesNo, Past<NoTime>>, She, …, Asked>   Did she go?
 /// ```
+///
+/// 用語: このパッケージの名前です。疑問文（question）とその種類です。
+///
+/// 出典: [Yes–no question, Wikipedia](https://en.wikipedia.org/wiki/Yes%E2%80%93no_question)
 public struct Question<Kind: QuestionKind, Base: Finiteness>: Finiteness {
   let base: Base
 

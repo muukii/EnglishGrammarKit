@@ -8,6 +8,10 @@ public protocol _SentencePart: Sendable {
 /// 等位接続詞: and, but, or, so
 ///
 /// - 正: `She is busy, but he can come.`
+///
+/// 用語: coordinating conjunction（等位接続詞）。文法の用語です。
+///
+/// 出典: [Conjunction (grammar), Wikipedia](https://en.wikipedia.org/wiki/Conjunction_(grammar))
 public protocol Conjunction: Word {
   static var _word: String { get }
 }
@@ -18,6 +22,10 @@ public protocol Conjunction: Word {
 ///
 /// - 正: `She is busy, but he is not busy.`
 /// - 誤: `Buying gifts, but he is busy.` → 前が文になっていない
+///
+/// 用語: compound sentence（重文）。文法の用語です。
+///
+/// 出典: [Sentence clause structure, Wikipedia](https://en.wikipedia.org/wiki/Sentence_clause_structure)
 public struct CompoundSentence<First: _SentencePart, C: Conjunction, Second: Clause>: Sentence, _SentencePart
 where Second.Saturation: Independent {
   let first: First

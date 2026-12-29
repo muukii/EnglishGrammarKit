@@ -11,6 +11,10 @@
 ///
 /// - 正: `very tall` / `as quickly`
 /// - 誤: `very married` / `very always` → 結婚しているかどうかや「いつも」に、程度はない
+///
+/// 用語: gradable（段階的な、程度を付けられる）。文法の用語です。
+///
+/// 出典: [Adjectives: gradable and non-gradable, British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/b1-b2/adjectives-gradable-non-gradable?page=29)、[Comparison (grammar), Wikipedia](https://en.wikipedia.org/wiki/Comparison_(grammar))
 public protocol Gradable: Word {}
 
 /// 程度の語。形容詞や副詞の前に、1つだけ付きます: very, as
@@ -23,6 +27,10 @@ public protocol Gradable: Word {}
 ///
 /// - 正: `He is very tall.`
 /// - 誤: `He very runs.`
+///
+/// 用語: このパッケージの名前です。文法では degree modifier や degree adverb（程度の副詞）と呼びます。
+///
+/// 出典: [Intensifier, Wikipedia](https://en.wikipedia.org/wiki/Intensifier)
 public protocol DegreeWord: Word {
   static var form: Spelling { get }
   /// The clause that the word brings with it: "as he can" in "as quickly as he can".
@@ -45,6 +53,10 @@ extension DegreeWord {
 ///
 /// - 正: `He is very tall.` / `He runs very quickly.`
 /// - 誤: `He runs very tall.` → tall は very が付いても形容詞のまま
+///
+/// 用語: このパッケージの名前です。程度の語が付いた形です。
+///
+/// 出典: [Intensifier, Wikipedia](https://en.wikipedia.org/wiki/Intensifier)
 public struct Graded<Base: Gradable, Degree: DegreeWord>: Phrase {
   let base: Base
   let degree: Degree
@@ -107,6 +119,10 @@ public protocol _ComparesAdverb {}
 ///
 /// - 正: `He runs very quickly.`
 /// - 誤: `He runs very quickly as he can.` → 節を連れてくるのは as
+///
+/// 用語: 程度の副詞（degree adverb）です。強意語（intensifier）とも呼びます。
+///
+/// 出典: [Intensifier, Wikipedia](https://en.wikipedia.org/wiki/Intensifier)
 public struct Very: DegreeWord, _BeforeNoun, _ComparesAdverb {
   public static let form = Spelling("very")
   public init() {}
@@ -138,6 +154,10 @@ extension DegreeWord where Self == Very {
 /// 比べる相手が前の話で分かるときは、節を書きません: He runs **as quickly**.
 ///
 /// 書けるのは `.degree { }` の中だけです。「〜しながら」や「〜として」の as は、別の語です。
+///
+/// 用語: 辞書では、1つめの as は「同じ程度に」という副詞です。この比較を equative（同等比較）と呼びます。
+///
+/// 出典: [as, Merriam-Webster](https://www.merriam-webster.com/dictionary/as)、[Comparison (grammar), Wikipedia](https://en.wikipedia.org/wiki/Comparison_(grammar))
 public struct As<Standard: ComparisonStandard>: DegreeWord {
   public static var form: Spelling { Spelling("as") }
   let standard: Standard
@@ -165,11 +185,19 @@ extension As: _BeforeNoun {}
 extension As: _ComparesAdverb where Standard: _AdverbStandard {}
 
 /// 何と比べるか。比べる節か、言わないか（``UnstatedStandard``）です。
+///
+/// 用語: standard of comparison（比較の基準）。言語学の用語です。
+///
+/// 出典: [Stassen, Comparative Constructions, WALS Online](https://wals.info/chapter/121)
 public protocol ComparisonStandard: Sendable {
   func _comparison(in environment: _GrammarEnvironment) -> _ResolvedClause?
 }
 
 /// 言わない、比べる相手: He runs as quickly.
+///
+/// 用語: このパッケージの名前です。比較の基準（standard）を言わないことを表します。
+///
+/// 出典: [Stassen, Comparative Constructions, WALS Online](https://wals.info/chapter/121)
 public struct UnstatedStandard: ComparisonStandard {
   public func _comparison(in environment: _GrammarEnvironment) -> _ResolvedClause? { nil }
 }
@@ -183,6 +211,10 @@ public struct UnstatedStandard: ComparisonStandard {
 /// - 動詞句: as quickly as he can ~~run~~
 /// - 補語: as tall as she is ~~tall~~
 /// - 主語と be: as soon as ~~it is~~ possible（``ReducedClause``）
+///
+/// 用語: このパッケージの名前です。than や as が導く、比べる節を指します。
+///
+/// 出典: [as, Merriam-Webster](https://www.merriam-webster.com/dictionary/as)、[Comparative sentence, Wikipedia](https://en.wikipedia.org/wiki/Comparative_sentence)
 public struct ComparisonClause<Content: Clause>: Clause, ComparisonStandard {
   public typealias Head = Content.Head
   public typealias Saturation = Subordinate

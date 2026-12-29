@@ -14,6 +14,10 @@
 ///
 /// - 正: `She went.` / `She can go.`
 /// - 誤: `She can went.` / `She will can go.`
+///
+/// 用語: finiteness（定形性）。文法の用語です。finite（定形）は、ラテン語の「区切られた」から来ていて、人称や数が決まった動詞の形を指します。助動詞もここに入れたのは、このパッケージの分け方です。
+///
+/// 出典: [Finite verb, Wikipedia](https://en.wikipedia.org/wiki/Finite_verb)
 public protocol Finiteness: Sendable {
   func _decide(_ environment: inout _GrammarEnvironment)
   func _finish(_ clause: inout _ResolvedClause, in environment: _GrammarEnvironment)
@@ -27,14 +31,26 @@ extension Finiteness {
 /// 時制も助動詞も、まだ書いていないこと。
 ///
 /// 文なら現在形になります。関係代名詞の節や不定詞の中では、外側の文の時制が届きます。
+///
+/// 用語: このパッケージの名前です。定形性（``Finiteness``）が、もう決まったかどうかを表します。
+///
+/// 出典: [Finite verb, Wikipedia](https://en.wikipedia.org/wiki/Finite_verb)
 public struct UnstatedTense: _NoStatedTense {}
 
 /// 時制を持たないこと。to 不定詞や動名詞になる、動詞句です: to go, going
 ///
 /// - 誤: `to went`
+///
+/// 用語: nonfinite（非定形）。文法の用語です。
+///
+/// 出典: [Nonfinite verb, Wikipedia](https://en.wikipedia.org/wiki/Nonfinite_verb)
 public struct Nonfinite: _NoStatedTense {}
 
 /// もう決まっている時制か助動詞。2つめは付けられません。
+///
+/// 用語: このパッケージの名前です。定形性（``Finiteness``）が、もう決まったかどうかを表します。
+///
+/// 出典: [Finite verb, Wikipedia](https://en.wikipedia.org/wiki/Finite_verb)
 public protocol DecidedFiniteness: Finiteness {}
 
 /// No tense and no modal yet, so the verb can still become an infinitive.
@@ -49,6 +65,10 @@ public protocol _NoStatedTense: Finiteness {}
 ///
 /// - 正: `.tense(.past(.yesterday))` → She went yesterday.
 /// - 誤: `.tense(.present(.yesterday))` → She goes yesterday.
+///
+/// 用語: tense（時制）。文法の用語です。
+///
+/// 出典: [Grammatical tense, Wikipedia](https://en.wikipedia.org/wiki/Grammatical_tense)
 public protocol Tense: DecidedFiniteness {
   associatedtype Time: TimeExpression
   var _time: Time { get }
@@ -66,6 +86,10 @@ extension Tense {
 /// 現在形。主語が三人称単数なら、動詞に s が付きます。何も付けない節も現在形です。
 ///
 /// - 正: `She works every day.` ← `.tense(.present(Every { Day() }))`
+///
+/// 用語: present tense（現在時制）。文法の用語です。
+///
+/// 出典: [Grammatical tense, Wikipedia](https://en.wikipedia.org/wiki/Grammatical_tense)
 public struct Present<Time: PresentTime>: Tense {
   public static var _tense: _Tense { .present }
   public let _time: Time
@@ -77,6 +101,10 @@ public struct Present<Time: PresentTime>: Tense {
 /// 過去形。
 ///
 /// - 正: `She worked last night.` ← `.tense(.past(Last { Night() }))`
+///
+/// 用語: past tense（過去時制）。文法の用語です。
+///
+/// 出典: [Grammatical tense, Wikipedia](https://en.wikipedia.org/wiki/Grammatical_tense)
 public struct Past<Time: PastTime>: Tense {
   public static var _tense: _Tense { .past }
   public let _time: Time
@@ -161,6 +189,10 @@ extension VerbHeaded where Finiteness == Nonfinite {
 /// ```swift
 /// struct Tonight: Adverb, PresentTime, PastTime { static let text = "tonight" }
 /// ```
+///
+/// 用語: このパッケージの名前です。時を表す語句と、時制の組み合わせの規則をもとにしています。
+///
+/// 出典: [When (time and dates), British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/when-time-dates)、[Present perfect, British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/b1-b2/present-perfect?page=25)
 public protocol TimeExpression: Adverbial {}
 
 extension TimeExpression where Self: Adverb {
@@ -173,14 +205,26 @@ extension TimeExpression where Self: Adverb {
 ///
 /// - 正: `She works every day.`
 /// - 誤: `She works yesterday.`
+///
+/// 用語: このパッケージの名前です。時を表す語句と、時制の組み合わせの規則をもとにしています。
+///
+/// 出典: [When (time and dates), British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/when-time-dates)、[Present perfect, British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/b1-b2/present-perfect?page=25)
 public protocol PresentTime: TimeExpression {}
 
 /// 過去形と一緒に使える、時を表す語句: yesterday, last night
 ///
 /// - 正: `She worked last night.`
+///
+/// 用語: このパッケージの名前です。時を表す語句と、時制の組み合わせの規則をもとにしています。
+///
+/// 出典: [When (time and dates), British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/when-time-dates)、[Present perfect, British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/b1-b2/present-perfect?page=25)
 public protocol PastTime: TimeExpression {}
 
 /// 時を表す語句を付けないこと。
+///
+/// 用語: このパッケージの名前です。時を表す語句と、時制の組み合わせの規則をもとにしています。
+///
+/// 出典: [When (time and dates), British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/when-time-dates)、[Present perfect, British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/b1-b2/present-perfect?page=25)
 public struct NoTime: PresentTime, PastTime {
   public func _attach(to clause: inout _ResolvedClause, in environment: _GrammarEnvironment) {}
 }

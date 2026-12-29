@@ -6,6 +6,10 @@
 ///
 /// - 正: `She worked quietly.`
 /// - 誤: `She worked quiet.`
+///
+/// 用語: adverb（副詞）。文法の用語です。
+///
+/// 出典: [English adverbs, Wikipedia](https://en.wikipedia.org/wiki/English_adverbs)
 public protocol Adverb: Word, Adverbial {
   static var text: String { get }
   /// Attaches the adverb with a degree word: "as quickly as he can".
@@ -26,6 +30,10 @@ public protocol _PlacedAdverb: Adverb {}
 ///
 /// - 正: `She quickly picked up the phone.` / `She picked up the phone quickly.`
 /// - 誤: `She picked up quickly the phone.` → 動詞と目的語の間には入らない
+///
+/// 用語: 副詞を意味で分けた名前で、様子（manner）を表します。
+///
+/// 出典: [English adverbs, Wikipedia](https://en.wikipedia.org/wiki/English_adverbs)
 public protocol MannerAdverb: Adverb {}
 
 extension MannerAdverb {
@@ -35,6 +43,8 @@ extension MannerAdverb {
 }
 
 /// 文の終わりに置いた、様子を表す副詞: She picked up the phone **quickly**.
+///
+/// 用語: このパッケージの名前です。副詞を置く場所の名前で、文法用語ではありません。
 public struct AtEnd<A: MannerAdverb>: Adverbial {
   public func _attach(to clause: inout _ResolvedClause, in environment: _GrammarEnvironment) {
     clause.adjuncts.append(.atEnd(ResolvedAdverb(A.text), .manner))
@@ -45,6 +55,8 @@ public struct AtEnd<A: MannerAdverb>: Adverbial {
 ///
 /// - 正: `She worked hard.`
 /// - 誤: `She hard worked.`
+///
+/// 用語: このパッケージの名前です。様子の副詞のうち、置ける場所が限られるものです。
 public protocol FinalMannerAdverb: _PlacedAdverb {}
 
 extension FinalMannerAdverb {
@@ -63,6 +75,10 @@ extension FinalMannerAdverb {
 ///
 /// - 正: `She always goes.` / `She is always busy.`
 /// - 誤: `She goes always.` / `She always is busy.`
+///
+/// 用語: 副詞を意味で分けた名前で、頻度（frequency）を表します。
+///
+/// 出典: [English adverbs, Wikipedia](https://en.wikipedia.org/wiki/English_adverbs)
 public protocol FrequencyAdverb: _PlacedAdverb {}
 
 extension FrequencyAdverb {
@@ -81,6 +97,10 @@ extension FrequencyAdverb {
 ///
 /// - 正: `She will reply soon.`
 /// - 誤: `She will reply soon the letter.`
+///
+/// 用語: 副詞を意味で分けた名前で、時（time）を表します。
+///
+/// 出典: [English adverbs, Wikipedia](https://en.wikipedia.org/wiki/English_adverbs)
 public protocol TimeAdverb: _PlacedAdverb {}
 
 extension TimeAdverb {
@@ -99,6 +119,10 @@ extension TimeAdverb {
 ///
 /// - 正: `She also likes music.` / `It can also be great.`
 /// - 誤: `She likes also music.`
+///
+/// 用語: focusing adverb、focus adverb（焦点の副詞）。文法の用語です。
+///
+/// 出典: [Adverbs for Focus, Grammar-Quizzes](https://www.grammar-quizzes.com/adv_focus.html)
 public protocol FocusAdverb: _PlacedAdverb {}
 
 extension FocusAdverb {
@@ -120,18 +144,30 @@ extension _LocationAdverb {
 ///
 /// - 正: `She worked here.`
 /// - 誤: `She worked at here.`
+///
+/// 用語: 副詞を意味で分けた名前で、場所（space、place）を表します。
+///
+/// 出典: [English adverbs, Wikipedia](https://en.wikipedia.org/wiki/English_adverbs)
 public protocol PlaceAdverb: _LocationAdverb, _PlacedAdverb {}
 
 /// 行き先を表す副詞。移動や到着の動詞に付き、to は要りません: home
 ///
 /// - 正: `She went home.` / `She arrived home.`
 /// - 誤: `She went to home.` / `She studied home.`
+///
+/// 用語: このパッケージの名前です。go home に to が要らない、という規則をもとにしています。
+///
+/// 出典: [When Not to Use the Word 'To', VOA Learning English](https://learningenglish.voanews.com/a/when-not-to-use-the-word-to-/5539710.html)
 public protocol DirectionAdverb: _LocationAdverb {}
 
 /// 様子を表す副詞を、動詞の前に置くことを表します。書かなければ、こちらになります。
+///
+/// 用語: このパッケージの名前です。副詞を置く場所の名前で、文法用語ではありません。
 public enum BeforeVerb: Sendable { case beforeVerb }
 
 /// 様子を表す副詞を、文の終わりに置くことを表します。
+///
+/// 用語: このパッケージの名前です。副詞を置く場所の名前で、文法用語ではありません。
 public enum SentenceEnd: Sendable { case end }
 
 extension VerbHeaded {

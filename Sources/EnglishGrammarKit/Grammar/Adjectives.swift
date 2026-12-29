@@ -2,6 +2,10 @@
 ///
 /// - 正: `the phone that he left` / `someone that she likes`
 /// - 誤: `Emma that left`
+///
+/// 用語: このパッケージの名前です。どの語に修飾語（modifier）を付けられるかを、名前にしました。
+///
+/// 出典: [Grammatical modifier, Wikipedia](https://en.wikipedia.org/wiki/Grammatical_modifier)
 public protocol DescribableForm: NounForm {}
 
 extension NeedsDeterminer: DescribableForm {}
@@ -21,6 +25,10 @@ extension ProperName: DescribableForm {}
 ///
 /// - 正: `the phone on the table` / `someone from the city`
 /// - 誤: `she on the table`
+///
+/// 用語: このパッケージの名前です。どの語に修飾語（modifier）を付けられるかを、名前にしました。
+///
+/// 出典: [Grammatical modifier, Wikipedia](https://en.wikipedia.org/wiki/Grammatical_modifier)
 public protocol TakesPrepositionalPhrase: NounForm {}
 
 extension NeedsDeterminer: TakesPrepositionalPhrase {}
@@ -42,6 +50,10 @@ extension Described: TakesPrepositionalPhrase {}
 ///
 /// - 正: `the old phone`
 /// - 誤: `old she` / `old someone`
+///
+/// 用語: このパッケージの名前です。どの語に修飾語（modifier）を付けられるかを、名前にしました。
+///
+/// 出典: [Grammatical modifier, Wikipedia](https://en.wikipedia.org/wiki/Grammatical_modifier)
 public protocol TakesAdjective: NounForm {}
 
 extension NeedsDeterminer: TakesAdjective {}
@@ -66,6 +78,10 @@ extension Described: TakesAdjective {}
 /// 形容詞句。形容詞を中心にしたまとまりで、補語の働きをします: tall, **very tall**, **as tall as she is**
 ///
 /// 1語でも句になれるので、``Adjective`` はすべて形容詞句です。程度が付いたものは ``Graded`` です。
+///
+/// 用語: adjective phrase（形容詞句）。文法の用語です。
+///
+/// 出典: [English adjectives, Wikipedia](https://en.wikipedia.org/wiki/English_adjectives)
 public protocol AdjectivePhrase: Phrase, Complement where _SubjectDemand == _AnySubject {}
 
 /// 形容詞。補語の働き（叙述用法）をします。名詞の前にも置けるものは ``AttributiveAdjective`` です。
@@ -79,6 +95,10 @@ public protocol AdjectivePhrase: Phrase, Complement where _SubjectDemand == _Any
 ///
 /// - 正: `He is busy.` / `The child is asleep.`
 /// - 誤: `He is busily.`
+///
+/// 用語: adjective（形容詞）。文法の用語です。
+///
+/// 出典: [English adjectives, Wikipedia](https://en.wikipedia.org/wiki/English_adjectives)
 public protocol Adjective: Word, AdjectivePhrase {
   static var form: AdjectiveForm { get }
 }
@@ -95,6 +115,10 @@ extension Adjective {
 ///
 /// - 正: `a busy man` / `He is busy.`
 /// - 誤: `the asleep child`
+///
+/// 用語: attributive adjective（限定用法の形容詞）。文法の用語です。補語になる使い方は predicative（叙述用法）と呼びます。
+///
+/// 出典: [English adjectives, Wikipedia](https://en.wikipedia.org/wiki/English_adjectives)
 public protocol AttributiveAdjective: Adjective, Adjectival {}
 
 extension AttributiveAdjective {
@@ -110,6 +134,10 @@ extension AttributiveAdjective {
 ///
 /// - 正: `It is great to see you.` / `I am happy to see you.`
 /// - 誤: `It is happy to see you.`
+///
+/// 用語: このパッケージの名前です。it is … to の形で使える形容詞を、意味で分けたものです。
+///
+/// 出典: [Infinitives, British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/infinitives?page=1)、[Anticipatory It, The Editor's Manual](https://editorsmanual.com/articles/anticipatory-it-sentence-structure/)
 public protocol DescribesAction: Adjective, _ActionDescription {}
 
 /// A ``DescribesAction``, or one with a degree word: "it is very great to …"
@@ -121,6 +149,10 @@ public protocol _ActionDescription: AdjectivePhrase {}
 ///
 /// - 正: `as soon as possible` / `as soon as it is possible`
 /// - 誤: `as soon as great`
+///
+/// 用語: このパッケージの名前です。it is … to の形で使える形容詞を、意味で分けたものです。
+///
+/// 出典: [Infinitives, British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/infinitives?page=1)、[Anticipatory It, The Editor's Manual](https://editorsmanual.com/articles/anticipatory-it-sentence-structure/)
 public protocol DescribesPossibility: DescribesAction {}
 
 /// 形容詞の種類。いくつも並べるときの順番です。
@@ -129,6 +161,10 @@ public protocol DescribesPossibility: DescribesAction {}
 ///
 /// - 正: `a beautiful big old black dog`
 /// - 誤: `a black old big beautiful dog`
+///
+/// 用語: このパッケージの名前です。形容詞の順番（adjective order）の分類です。
+///
+/// 出典: [Adjective order, British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/adjective-order)
 public enum AdjectiveCategory: Int, Sendable, Hashable {
   /// 意見: good, beautiful
   case opinion

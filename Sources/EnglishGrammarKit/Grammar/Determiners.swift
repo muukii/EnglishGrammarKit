@@ -6,6 +6,10 @@
 /// 限定詞。名詞の前に1つだけ付きます: the, a, my, this, every, many
 ///
 /// 単語は1語が1つの型です。数が決まっていて増えないので、自分では足せません。
+///
+/// 用語: determiner（限定詞）。文法の用語です。Bloomfield が1933年に使い始めたとされます。
+///
+/// 出典: [English determiners, Wikipedia](https://en.wikipedia.org/wiki/English_determiners)
 public protocol Determiner: Word {
   static var _determiner: _Determiner { get }
 }
@@ -15,6 +19,10 @@ public protocol Determiner: Word {
 /// phone は語、the phone は句です。限定詞が、語を句に変えます。
 ///
 /// 形容詞や前置詞句は、いつ付けても限定詞の内側に入ります: the [old phone]
+///
+/// 用語: このパッケージの名前です。限定詞の付いた名詞句です。限定詞を中心とみて、限定詞句（determiner phrase）と呼ぶ立場もあります。
+///
+/// 出典: [English determiners, Wikipedia](https://en.wikipedia.org/wiki/English_determiners)
 public struct DeterminedNoun<Content: NounHeaded, D: Determiner>: _PrimitiveNounPhrase {
   public typealias Form = Determined
   public typealias Number = Content.Number
@@ -34,6 +42,10 @@ public struct DeterminedNoun<Content: NounHeaded, D: Determiner>: _PrimitiveNoun
 ///
 /// 複数形は、限定詞がなくても名詞句です。the や my を付けることもできます。
 /// 語の形なので、いつ付けても名詞のすぐ外側に入ります: the [old [phone-s]]
+///
+/// 用語: このパッケージの名前です。複数形（plural）の名詞です。
+///
+/// 出典: [Grammatical number, Wikipedia](https://en.wikipedia.org/wiki/Grammatical_number)
 public struct PluralNoun<Content: NounHeaded>: _PrimitiveNounPhrase {
   public typealias Form = BarePlural
   public typealias Number = Plural
@@ -61,6 +73,10 @@ extension DeterminedNoun {
 ///
 /// - 正: `the phone` / `my phone`
 /// - 誤: `the my phone` / `the she` / `the Emma`
+///
+/// 用語: このパッケージの名前です。名詞の種類と限定詞の組み合わせの規則を、形の名前にしました。
+///
+/// 出典: [English determiners, Wikipedia](https://en.wikipedia.org/wiki/English_determiners)、[Quantifiers, British Council](https://learnenglish.britishcouncil.org/grammar/english-grammar-reference/quantifiers)
 public protocol UndeterminedForm: NounForm {}
 
 @available(*, unavailable, message: "限定詞は、that の節や to 不定詞より先に付けます: The { Phone() }.that { … }")
@@ -86,6 +102,10 @@ extension Indefinite: UndeterminedForm {}
 ///
 /// - 正: `a phone` / `every phone`
 /// - 誤: `a phones` / `a water` / `every phones`
+///
+/// 用語: このパッケージの名前です。名詞の種類と限定詞の組み合わせの規則を、形の名前にしました。
+///
+/// 出典: [English determiners, Wikipedia](https://en.wikipedia.org/wiki/English_determiners)、[Quantifiers, British Council](https://learnenglish.britishcouncil.org/grammar/english-grammar-reference/quantifiers)
 public protocol SingularCountForm: NounForm {}
 
 @available(*, unavailable, message: "限定詞は、that の節や to 不定詞より先に付けます: The { Phone() }.that { … }")
@@ -106,6 +126,10 @@ extension Determined: SingularCountForm {}
 ///
 /// - 正: `many phones`
 /// - 誤: `many phone` / `many water`
+///
+/// 用語: このパッケージの名前です。名詞の種類と限定詞の組み合わせの規則を、形の名前にしました。
+///
+/// 出典: [English determiners, Wikipedia](https://en.wikipedia.org/wiki/English_determiners)、[Quantifiers, British Council](https://learnenglish.britishcouncil.org/grammar/english-grammar-reference/quantifiers)
 public protocol PluralCountForm: NounForm {}
 
 @available(*, unavailable, message: "限定詞は、that の節や to 不定詞より先に付けます: The { Phone() }.that { … }")
@@ -125,6 +149,10 @@ extension Uncountable: PluralCountForm {}
 ///
 /// - 正: `She doesn't drink much water.`
 /// - 誤: `much phones`
+///
+/// 用語: このパッケージの名前です。名詞の種類と限定詞の組み合わせの規則を、形の名前にしました。
+///
+/// 出典: [English determiners, Wikipedia](https://en.wikipedia.org/wiki/English_determiners)、[Quantifiers, British Council](https://learnenglish.britishcouncil.org/grammar/english-grammar-reference/quantifiers)
 public protocol MassForm: NounForm {}
 
 @available(*, unavailable, message: "限定詞は、that の節や to 不定詞より先に付けます: The { Phone() }.that { … }")
@@ -142,6 +170,10 @@ extension BarePlural: MassForm {}
 ///
 /// - 正: `Phone().plural().the()` → the phones
 /// - 誤: `Water().plural()`
+///
+/// 用語: このパッケージの名前です。名詞の種類と限定詞の組み合わせの規則を、形の名前にしました。
+///
+/// 出典: [English determiners, Wikipedia](https://en.wikipedia.org/wiki/English_determiners)、[Quantifiers, British Council](https://learnenglish.britishcouncil.org/grammar/english-grammar-reference/quantifiers)
 public protocol PluralizableForm: NounForm {}
 
 @available(*, unavailable, message: "複数形にするのは、that の節や to 不定詞より先です: Phone().plural().that { … }")
@@ -159,6 +191,10 @@ extension Determined: PluralizableForm {}
 ///
 /// - 正: `this phone` / `this water`
 /// - 誤: `this phones`
+///
+/// 用語: このパッケージの名前です。名詞の種類と限定詞の組み合わせの規則を、形の名前にしました。
+///
+/// 出典: [English determiners, Wikipedia](https://en.wikipedia.org/wiki/English_determiners)、[Quantifiers, British Council](https://learnenglish.britishcouncil.org/grammar/english-grammar-reference/quantifiers)
 public protocol TakesThis: GrammaticalNumber {}
 extension Singular: TakesThis {}
 @available(*, unavailable, message: "複数形には this ではなく these を使います")
@@ -168,6 +204,10 @@ extension Plural: TakesThis {}
 ///
 /// - 正: `these phones`
 /// - 誤: `these phone`
+///
+/// 用語: このパッケージの名前です。名詞の種類と限定詞の組み合わせの規則を、形の名前にしました。
+///
+/// 出典: [English determiners, Wikipedia](https://en.wikipedia.org/wiki/English_determiners)、[Quantifiers, British Council](https://learnenglish.britishcouncil.org/grammar/english-grammar-reference/quantifiers)
 public protocol TakesThese: GrammaticalNumber {}
 extension Plural: TakesThese {}
 @available(*, unavailable, message: "単数には these ではなく this を使います")

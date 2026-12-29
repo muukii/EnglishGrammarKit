@@ -4,6 +4,10 @@
 //     // She bought an old phone.
 
 /// 主語の場所に置けるもの。名詞の働きをするもの（``Nominal``）か、空いた場所（``Gap``）です。
+///
+/// 用語: このパッケージの名前です。主語（subject）の場所を表します。
+///
+/// 出典: [Predicate (grammar), Wikipedia](https://en.wikipedia.org/wiki/Predicate_(grammar))
 public protocol SubjectPosition: _Argument {
   /// この主語を置いた節の状態。ふつうは ``Complete``、空いた場所なら ``MissingSubject`` です。
   associatedtype ClauseState: Saturation
@@ -63,6 +67,10 @@ extension _ManyPeople: _FitsFormalIt {}
 // MARK: - 主語に述語を続ける
 
 /// 主語に述語を続けた、まだ何も付いていない節。
+///
+/// 用語: このパッケージの名前です。文法では、ただの節です。
+///
+/// 出典: [Clause, Wikipedia](https://en.wikipedia.org/wiki/Clause)
 public typealias PredicateClause<Subject: SubjectPosition, P: VerbHeaded, State: Saturation> =
   SubjectPredicate<UnstatedTense, Subject, P.Predicate, P.Polarity, P.Aspect, State>
 

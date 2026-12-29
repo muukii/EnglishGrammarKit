@@ -19,6 +19,10 @@
 ///
 /// ないと壊れるもの（主語、目的語、補語）は引数に渡します。
 /// 外しても成り立つもの（副詞の働きをするもの）は modifier で付けます。
+///
+/// 用語: このパッケージの名前です。句の中心の語を head（主要部）と呼ぶことからとりました。
+///
+/// 出典: [Head (linguistics), Wikipedia](https://en.wikipedia.org/wiki/Head_(linguistics))
 public protocol VerbHeaded<Head, Saturation>: Constituent, _SentencePart {
   associatedtype Head: Verb
   associatedtype Saturation: EnglishGrammarKit.Saturation
@@ -70,6 +74,10 @@ extension VerbHeaded {
 ///   var body: some PlainClause<EatVerb> { She().predicate(Eat()).frequency(.always) }
 /// }
 /// ```
+///
+/// 用語: clause（節）。文法の用語です。
+///
+/// 出典: [Clause, Wikipedia](https://en.wikipedia.org/wiki/Clause)、[The Grammatical Hierarchy: Words, Phrases, Clauses, and Sentences, UCL Internet Grammar of English](https://www.ucl.ac.uk/internet-grammar/clauses/xclau7.htm)
 public protocol Clause<Head, Saturation>: VerbHeaded where Saturation: HasSubject {}
 
 /// まだ何も付けていない節。時制も助動詞も、否定も完了形もない平叙文です。
@@ -84,6 +92,10 @@ public protocol Clause<Head, Saturation>: VerbHeaded where Saturation: HasSubjec
 ///
 /// MorningRoutine().negative().tense(.past)  // She did not eat.
 /// ```
+///
+/// 用語: このパッケージの名前です。文法では、ただの節です。
+///
+/// 出典: [Clause, Wikipedia](https://en.wikipedia.org/wiki/Clause)
 public protocol PlainClause<Head>: Clause
 where Saturation == Complete, Finiteness == UnstatedTense, Polarity == Affirmative, Aspect == SimpleAspect {}
 
@@ -108,6 +120,10 @@ where Saturation == Complete, Finiteness == UnstatedTense, Polarity == Affirmati
 /// 6. `Saturation`: 必要なものがそろっているか
 ///
 /// 否定や完了形が付いた動詞句（not to go / having gone）も、主語を言わない（``Unspoken``）だけで、同じ形です。
+///
+/// 用語: このパッケージの名前です。節を主語（subject）と述語（predicate）に分ける見方をもとにしています。
+///
+/// 出典: [Predicate (grammar), Wikipedia](https://en.wikipedia.org/wiki/Predicate_(grammar))
 public struct SubjectPredicate<
   Finiteness: EnglishGrammarKit.Finiteness,
   Subject: SubjectPosition,
@@ -144,6 +160,10 @@ extension SubjectPredicate: PlainClause
 where Saturation == Complete, Finiteness == UnstatedTense, Polarity == Affirmative, Aspect == SimpleAspect {}
 
 /// 動詞に主語まで渡した、まだ何も付いていない節。
+///
+/// 用語: このパッケージの名前です。文法では、ただの節です。
+///
+/// 出典: [Clause, Wikipedia](https://en.wikipedia.org/wiki/Clause)
 public typealias VerbClause<
   Subject: SubjectPosition, Head: Verb, Pattern: SentencePattern, PhraseState: LacksSubject, State: Saturation
 > = SubjectPredicate<UnstatedTense, Subject, VerbFrame<Head, Pattern, PhraseState>, Affirmative, SimpleAspect, State>
@@ -157,6 +177,10 @@ public typealias VerbClause<
 /// - 正: `She().predicate(Buy(object: Gift().a()))` → She buys a gift.
 /// - 正: `Gerund(Buy(object: Gift().plural()))` → buying gifts
 /// - 誤: `Buy(object: Gift().plural()).render()` → 主語がない
+///
+/// 用語: verb phrase（動詞句）。文法の用語です。
+///
+/// 出典: [Verb phrase, Wikipedia](https://en.wikipedia.org/wiki/Verb_phrase)
 public protocol VerbPhrase<Head, Saturation>: Phrase, VerbHeaded where Saturation: LacksSubject {}
 
 /// A verb phrase without tense, negation or "have": what stays the same wherever the phrase is used.
@@ -186,6 +210,10 @@ extension _VerbPhraseCore {
 /// ```
 ///
 /// いくつも付けたときは、書いた順に外側へ重なります。
+///
+/// 用語: このパッケージの名前です。修飾語（modifier）の付いた動詞句です。
+///
+/// 出典: [Grammatical modifier, Wikipedia](https://en.wikipedia.org/wiki/Grammatical_modifier)
 public struct ModifiedVerb<Content: _VerbPhraseCore, Modifier: Adverbial>: _VerbPhraseCore {
   public typealias Head = Content.Head
   public typealias Saturation = Content.Saturation
