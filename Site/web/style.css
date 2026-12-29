@@ -47,6 +47,7 @@ section + section { margin-top: 32px; }
 #sentence.focused .word, #sentence.focused .head { color: var(--ink); }
 #sentence .word { background: var(--ink); color: var(--on-ink) !important; box-shadow: 0 0 0 .1em var(--ink); }
 #relation { min-height: 1.7em; margin-top: 16px; color: var(--soft); }
+#relation:empty { display: none; }
 .wrong { display: grid; justify-items: start; gap: 12px; }
 .wrong strong { padding: 4px 12px; border-radius: 99px; background: var(--ink); color: var(--on-ink); font: 500 .8125rem/1.5 var(--sans); }
 .wrong p { font: 600 clamp(1.25rem, 1rem + 1.1vw, 1.75rem)/1.5 var(--sans); word-break: auto-phrase; }

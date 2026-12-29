@@ -91,11 +91,14 @@ function drawCode() {
         ...pieces.map((piece, index) =>
           piece.slot
             ? make("button", {
-                type: "button", className: `${piece.slot === wrong ? "bad" : ""} ${pieces[index - 1]?.slot ? "next" : ""}`.trim(), "aria-pressed": String(piece.slot === slot),
+                type: "button", className: `${piece.slot === wrong ? "bad" : ""} ${touches(pieces[index - 1]) ? "next" : ""}`.trim(), "aria-pressed": String(piece.slot === slot),
                 title: `${slotNamed(piece.slot).title}を替える`, onclick: () => pick(piece.slot),
               }, piece.text)
             : piece.text))));
 }
+
+/** すぐ前の部品と、間が空いていないか。 */
+const touches = (previous) => previous && !previous.text.endsWith(" ");
 
 function drawParts() {
   $("slots").replaceChildren(

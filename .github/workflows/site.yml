@@ -3,7 +3,7 @@ name: Site
 # ブラウザで動くサイトを作って確かめる。公開はしない。
 on:
   push:
-    branches: [main, wasm-site]
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
