@@ -84,6 +84,13 @@ const link = page.url();
 await page.reload();
 expect("the link keeps the sentence", await page.locator(".wrong p").textContent(), "many の後ろは複数形です。先に .plural() を付けます");
 expect("the address after reloading", page.url(), link);
+await page.goto(`${address}#subject=I`);
+await page.reload();
+expect("a link where every part is the first choice", await page.locator("#sentence").textContent(), "I sleep.");
+await page.locator("#choices button", { hasText: "Go" }).focus();
+await page.keyboard.press("Enter");
+expect("the keyboard stays on the choice", await page.evaluate(() => document.activeElement.querySelector("b")?.textContent), "Go");
+expect("the address of that choice", decodeURI(new URL(page.url()).hash), "#subject=I&verb=Go");
 
 // 3
 for (const example of await page.locator("#examples button").allTextContents()) {

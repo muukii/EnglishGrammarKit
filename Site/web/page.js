@@ -37,7 +37,7 @@ function show(query, { remember = true, goToMistake = false } = {}) {
 function choose(id, index) {
   const selected = Object.fromEntries(answer.query.split("&").filter(Boolean).map((pair) => pair.split(/=(.*)/s)));
   selected[id] = slotNamed(id).choices[index].id;
-  show(Object.entries(selected).map((pair) => pair.join("=")).join("&"));
+  keepingFocus(() => show(Object.entries(selected).map((pair) => pair.join("=")).join("&")));
 }
 
 // MARK: 描く

@@ -203,9 +203,9 @@ public struct Selection: Hashable, Sendable {
     }
   }
 
-  /// 最初の選択肢のままの場所は書きません。
+  /// 最初の選択肢のままの場所は書きません。主語だけは書きます。空だと、URLに文がないのと区別できないからです。
   public var query: String {
-    Slot.allCases.filter { self[$0] != 0 }
+    Slot.allCases.filter { self[$0] != 0 || $0 == .subject }
       .map { "\($0.rawValue)=\($0.choices[self[$0]].id)" }.joined(separator: "&")
   }
 
