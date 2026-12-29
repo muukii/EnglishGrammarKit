@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EnglishGrammarKit</title>
+<meta name="description" content="部品を入れ替えて、英文がどう組み立つかを見るページ。Swiftの型が、文法に合うかを答えます。">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<link rel="preload" href="GrammarSite.wasm" as="fetch" type="application/wasm" crossorigin>
+<script type="module" src="page.js"></script>
+</head>
+<body>
+<header>
+  <h1>EnglishGrammarKit</h1>
+  <nav>
+    <a href="https://muukii.github.io/EnglishGrammarKit/">文法書</a>
+    <a href="https://github.com/muukii/EnglishGrammarKit">GitHub</a>
+  </nav>
+</header>
+
+<p id="loading" role="status">Swiftを読み込んでいます…</p>
+
+<main hidden>
+  <section id="stage" aria-label="英文">
+    <div id="answer" aria-live="polite"></div>
+    <p id="relation"></p>
+  </section>
+
+  <div id="examples" class="chips" role="group" aria-labelledby="examples-title"><h2 id="examples-title">例から始める</h2></div>
+
+  <div class="columns">
+    <div>
+      <section>
+        <h2>Swift</h2>
+        <pre id="code" class="card"></pre>
+      </section>
+
+      <section aria-labelledby="parts-title">
+        <h2 id="parts-title">部品を替える</h2>
+        <div id="slots" role="group" aria-label="替える場所"></div>
+        <div id="choices" class="card" role="group"></div>
+      </section>
+    </div>
+
+    <div>
+      <section>
+        <h2>どの語が、どこにかかるか</h2>
+        <div id="tree" class="card"></div>
+      </section>
+      <section>
+        <h2>文の型</h2>
+        <pre id="type" class="card"></pre>
+      </section>
+    </div>
+  </div>
+
+  <footer>
+    <p>英文を作るのも、文法に合うかを答えるのも、WebAssemblyにしたEnglishGrammarKitです。間違いの説明は、Swiftで書いたときに出るコンパイルエラーの文です。</p>
+  </footer>
+</main>
+</body>
+</html>

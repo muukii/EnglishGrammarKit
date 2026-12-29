@@ -4,7 +4,7 @@
 
 型の力で文法を完全に制御できるかを試す、実験的なプロジェクトです。型の名前の短さや、コンパイルの速さよりも、型で文法を守ることを優先します。
 
-文法書の形の説明は、[EnglishGrammarKitの本](https://muukii.github.io/EnglishGrammarKit/)で読めます。
+文法書の形の説明は、[EnglishGrammarKitの本](https://muukii.github.io/EnglishGrammarKit/)で読めます。部品を選んで英文を組み立てる[Playground](https://muukii.github.io/EnglishGrammarKit/playground/)は、ブラウザで動きます。
 
 文の構造をSwiftUIのように書くと、正しい英文と「どの単語がどこにかかるか」の木が出ます。文法に合わない文は、コンパイルできません。
 
