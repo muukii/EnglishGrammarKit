@@ -138,7 +138,7 @@ public protocol TimeExpression: Adverbial {
 
 extension TimeExpression {
   public func _attach(to clause: inout _ResolvedClause, in environment: _GrammarEnvironment) {
-    clause.adjuncts.append(.time(Self.text))
+    clause.adjuncts.append(.time(ResolvedAdverb(Self.text)))
   }
 }
 

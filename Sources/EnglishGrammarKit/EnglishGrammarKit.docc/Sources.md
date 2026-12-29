@@ -32,5 +32,8 @@
 26. [Verbs followed by '-ing' or infinitive, British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/a1-a2/verbs-followed-ing-or-infinitive)
 27. [The Grammatical Hierarchy: Words, Phrases, Clauses, and Sentences, UCL Internet Grammar of English](https://www.ucl.ac.uk/internet-grammar/clauses/xclau7.htm)（語、句、節、文の4段階）
 28. [Chapter 02-02: Phrases I, UNLV](https://alic.sites.unlv.edu/chapter-02-02-phrases-i-noun-phrases/)（1語の名詞句、限定詞は1つ）
+29. [Adjectives: gradable and non-gradable, British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/b1-b2/adjectives-gradable-non-gradable?page=29)（married は載っていません）
+30. [as, Merriam-Webster](https://www.merriam-webster.com/dictionary/as)（1つめは「同じ程度に」の副詞、2つめは形容詞や副詞の後ろに置く接続詞）
+31. [Comparative sentence, Wikipedia](https://en.wikipedia.org/wiki/Comparative_sentence)（than の節の省略として説明しています）
 
 語順の規則は、[Where adverbials go in a sentence](https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/where-adverbials-go-sentence)、[How often](https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/how-often)、[Word order in phrasal verbs](https://learnenglish.britishcouncil.org/grammar/c1-grammar/word-order-phrasal-verbs) で確かめました。also の位置は [Adverbs for Focus](https://www.grammar-quizzes.com/adv_focus.html) で確かめました。

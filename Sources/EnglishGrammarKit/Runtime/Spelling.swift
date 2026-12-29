@@ -108,6 +108,10 @@ public struct VerbForms: Sendable, Hashable {
     isBe = true
   }
 
+  /// The verb that is left out in "he can".
+  static let omitted = VerbForms("")
+  var isOmitted: Bool { base.isEmpty }
+
   static let be = VerbForms(be: ())
   static let `do` = VerbForms("do", past: "did", pastParticiple: "done")
   static let have = VerbForms("have", thirdSingular: "has", past: "had")

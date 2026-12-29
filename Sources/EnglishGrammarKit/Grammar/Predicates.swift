@@ -126,7 +126,7 @@ extension Gap where Missing.Referent == Thing {
 
 extension FormalIt {
   /// It is great to watch movies. 形式主語の後ろには、本当の主語まで書いた述語を続けます。
-  public func predicate<P: VerbHeaded>(_ phrase: P) -> PredicateClause<Self, P, Complete>
+  public func predicate<P: VerbHeaded>(_ phrase: P) -> PredicateClause<Self, P, P.Saturation.WithSubject>
   where P.Saturation: _PredicateState, P.Predicate._SubjectDemand: _FitsFormalIt { joined(with: phrase) }
 }
 
