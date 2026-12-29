@@ -1,4 +1,4 @@
-// 動詞の一覧。33個あります。
+// 動詞の一覧。34個あります。
 //
 // 1行目が、その動詞について知っておくことのすべてです。
 //
@@ -15,6 +15,9 @@ public let Go = GoVerb()
 
 public struct ComeVerb: MotionVerb { public static let forms = VerbForms("come", past: "came", pastParticiple: "come") }
 public let Come = ComeVerb()
+
+public struct RunVerb: MotionVerb { public static let forms = VerbForms("run", past: "ran", pastParticiple: "run", ing: "running") }
+public let Run = RunVerb()
 
 public struct SleepVerb: IntransitiveVerb { public static let forms = VerbForms("sleep", past: "slept") }
 public let Sleep = SleepVerb()

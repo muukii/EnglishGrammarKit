@@ -20,7 +20,7 @@ public struct _ResolvedNounPhrase: Sendable {
   /// The "it" of "it is great to …", which only holds the place of the real subject.
   var isFormalSubject = false
   var determiner: _Determiner?
-  var adjectives: [AdjectiveForm] = []
+  var adjectives: [(form: AdjectiveForm, degree: _ResolvedDegree?)] = []
   var prepositionalPhrases: [ResolvedPrepositionalPhrase] = []
   var relativeClauses: [ResolvedRelativeClause] = []
   /// "to read" in "a book to read"
@@ -85,7 +85,9 @@ public struct _ResolvedArguments: Sendable {
 }
 
 public indirect enum _ResolvedComplement: Sendable {
-  case adjective(AdjectiveForm)
+  case adjective(AdjectiveForm, _ResolvedDegree?)
+  /// "tall" in "as tall as she is"
+  case omitted
   case phrase(_ResolvedNounPhrase)
   /// "open the box" in "watch him open the box"
   case bareInfinitive(_ResolvedClause)
@@ -108,6 +110,8 @@ public struct _ResolvedClause: Sendable {
   var perfect: _HaveStyle?
   var polarity: _Polarity
   var mood: _Mood
+  /// The subject and "be" aren't spoken: "possible" for "it is possible".
+  var isReduced = false
 
   init(verb: VerbForms, arguments: _ResolvedArguments, in environment: _GrammarEnvironment) {
     self.verb = verb
@@ -132,14 +136,31 @@ public enum _Determiner: Sendable, Hashable {
   case word(String)
 }
 
+/// "very", or "as" with the clause that it brings: "as he can".
+public struct _ResolvedDegree: Sendable {
+  var word: Spelling
+  /// Empty or one clause. The array breaks the recursion.
+  var comparison: [_ResolvedClause]
+}
+
+struct ResolvedAdverb: Sendable {
+  var text: String
+  var degree: _ResolvedDegree?
+
+  init(_ text: String, _ degree: _ResolvedDegree? = nil) {
+    self.text = text
+    self.degree = degree
+  }
+}
+
 enum ResolvedAdjunct: Sendable {
   case prepositionalPhrase(ResolvedPrepositionalPhrase)
   case place(String)
-  case time(String)
+  case time(ResolvedAdverb)
   case frequency(String)
   case mannerBeforeVerb(String)
-  case mannerAfterObject(String)
-  case mannerAtEnd(String)
+  case mannerAfterObject(ResolvedAdverb)
+  case atEnd(ResolvedAdverb, Role)
   case focus(String)
   /// "to see it" in "she came to see it"
   case purpose(_ResolvedClause)

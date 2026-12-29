@@ -49,7 +49,7 @@ picked up  … 文の中心
 
 ## 文法書のように読む
 
-ドキュメントは、文法書の形で9章に分けています。Xcodeで `Package.swift` を開き、Product > Build Documentationを選ぶと読めます。
+ドキュメントは、文法書の形で10章に分けています。Xcodeで `Package.swift` を開き、Product > Build Documentationを選ぶと読めます。
 
 本の中の例は、すべてコンパイルして確かめています。間違った例には、コンパイラが実際に出す文を載せています。
 
@@ -245,6 +245,18 @@ She {
 
 `Gerund { … }` や `The { … }` が主語のときは、Swiftの構文ですぐ後ろに `{ }` を続けられないので、`.predicate { … }` で述語を続けます。
 
+## 程度と比較
+
+very や as は、形容詞や副詞にかかる程度の語です。as soon as possible も、決まり文句ではなく、部品から組み立てます。
+
+```swift
+He { Run() }.adverb { Quickly().degree { As { He { Can() } } } }
+// → He runs as quickly as he can.
+
+She { Reply() }.adverb { Soon().degree { As { Possible() } } }.modal(Should())
+// → She should reply as soon as possible.
+```
+
 ## SwiftUIとの対応
 
 | SwiftUI | EnglishGrammarKit |
@@ -296,7 +308,7 @@ sentence.node(containing: token)?.role       // .determiner
 
 ## まだできないこと
 
-- 進行形、受け身、命令文、比較、所有の 's
+- 進行形、受け身、命令文、more や -er … than の比較、所有の 's
 - 分詞（a sleeping child）
 - `She can go tomorrow.` のように、助動詞と一緒に使う時の語
 - `something good` のように、後ろに置く形容詞

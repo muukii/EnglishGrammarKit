@@ -52,6 +52,7 @@ public struct Token: Sendable, Hashable, Codable, Identifiable {
 public struct SyntaxNode: Sendable, Hashable, Codable, Identifiable {
   public let id: Int
   /// The words of this node only. Words with others between them are joined by "…": "picked … up".
+  /// Words that aren't spoken are in parentheses: "(it)" and "(is)" in "as soon as possible".
   public let text: String
   /// Empty when the word isn't spoken, like the left-out relative pronoun in "the phone he left".
   public let tokenIDs: [Token.ID]
@@ -96,6 +97,9 @@ public enum Role: String, Sendable, Hashable, Codable, CaseIterable {
   case place
   case time
   case purpose
+  case degree
+  case comparisonClause
+  case comparisonMarker
   case coordinateClause
   case conjunction
 
@@ -125,6 +129,9 @@ public enum Role: String, Sendable, Hashable, Codable, CaseIterable {
     case .place: "どこで・どこへ \(head) か"
     case .time: "いつ \(head) か"
     case .purpose: "何のために \(head) か"
+    case .degree: "どのくらい \(head) か"
+    case .comparisonClause: "\(head) が、何と同じくらいかを言う節"
+    case .comparisonMarker: "比べる節をつなぐ"
     case .coordinateClause: "\(head) の文と対等につながる文"
     case .conjunction: "\(head) の文を前の文につなぐ"
     }

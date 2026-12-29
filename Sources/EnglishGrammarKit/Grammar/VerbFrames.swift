@@ -78,12 +78,12 @@ extension IntransitiveVerb {
 
 extension LinkingVerb {
   /// She looks happy. / the man who `▢ looks happy`
-  public func callAsFunction<S: _OrdinarySubject, C: Adjective>(subject: S, complement: C)
+  public func callAsFunction<S: _OrdinarySubject, C: AdjectivePhrase>(subject: S, complement: C)
     -> VerbClause<S, Self, SVC<C>, Subjectless, S.ClauseState>
   { clause(subject, SVC(complement: complement)) }
 
   /// look happy
-  public func callAsFunction<C: Adjective>(complement: C)
+  public func callAsFunction<C: AdjectivePhrase>(complement: C)
     -> VerbFrame<Self, SVC<C>, Subjectless>
   { phrase(SVC(complement: complement)) }
 }
@@ -169,17 +169,17 @@ extension BeVerb {
 
 extension TakesFormalSubject {
   /// It is great to watch movies. 本当の主語を後ろに回して、形式主語の it を前に置きます。
-  public func callAsFunction<A: DescribesAction, C: VerbPhrase>(subject: FormalIt, complement: A, to realSubject: C)
+  public func callAsFunction<A: _ActionDescription, C: VerbPhrase>(subject: FormalIt, complement: A, to realSubject: C)
     -> VerbClause<FormalIt, Self, FormalSVC<A, C>, NeedsFormalSubject, Complete>
   where C.Saturation == Subjectless { clause(subject, FormalSVC(complement: complement, realSubject: ToInfinitive(realSubject))) }
 
   /// be great to watch movies。主語にできるのは ``FormalIt`` だけです。
-  public func callAsFunction<A: DescribesAction, C: VerbPhrase>(complement: A, to realSubject: C)
+  public func callAsFunction<A: _ActionDescription, C: VerbPhrase>(complement: A, to realSubject: C)
     -> VerbFrame<Self, FormalSVC<A, C>, NeedsFormalSubject>
   where C.Saturation == Subjectless { phrase(FormalSVC(complement: complement, realSubject: ToInfinitive(realSubject))) }
 
   @available(*, unavailable, message: "「〜することは…だ」の主語は、形式主語の FormalIt() です: It is great to …")
-  public func callAsFunction<S: NounPhrase, A: Adjective, C: VerbPhrase>(subject: S, complement: A, to realSubject: C)
+  public func callAsFunction<S: NounPhrase, A: AdjectivePhrase, C: VerbPhrase>(subject: S, complement: A, to realSubject: C)
     -> VerbClause<S, Self, FormalSVC<A, C>, NeedsFormalSubject, Complete>
   { fatalError() }
 }
@@ -323,22 +323,22 @@ extension GiveTypeVerb {
 
 extension ComplexTransitiveVerb {
   /// She made him happy. / the woman who `▢ made him happy`
-  public func callAsFunction<S: _OrdinarySubject, O: NounPhrase, C: Adjective>(subject: S, object: O, complement: C)
+  public func callAsFunction<S: _OrdinarySubject, O: NounPhrase, C: AdjectivePhrase>(subject: S, object: O, complement: C)
     -> VerbClause<S, Self, SVOC<O, C>, Subjectless, S.ClauseState>
   { clause(subject, SVOC(object: object, complement: complement)) }
 
   /// the man that `she made ▢ happy`
-  public func callAsFunction<S: Nominal, A: Antecedent, C: Adjective>(subject: S, object: Gap<A>, complement: C)
+  public func callAsFunction<S: Nominal, A: Antecedent, C: AdjectivePhrase>(subject: S, object: Gap<A>, complement: C)
     -> VerbClause<S, Self, SVOC<Gap<A>, C>, SubjectlessMissingObject<A>, MissingObject<A>>
   { clause(subject, SVOC(object: object, complement: complement)) }
 
   /// make him happy
-  public func callAsFunction<O: NounPhrase, C: Adjective>(object: O, complement: C)
+  public func callAsFunction<O: NounPhrase, C: AdjectivePhrase>(object: O, complement: C)
     -> VerbFrame<Self, SVOC<O, C>, Subjectless>
   { phrase(SVOC(object: object, complement: complement)) }
 
   /// a man to `make ▢ happy`
-  public func callAsFunction<A: Antecedent, C: Adjective>(object: Gap<A>, complement: C)
+  public func callAsFunction<A: Antecedent, C: AdjectivePhrase>(object: Gap<A>, complement: C)
     -> VerbFrame<Self, SVOC<Gap<A>, C>, SubjectlessMissingObject<A>>
   { phrase(SVOC(object: object, complement: complement)) }
 
@@ -386,12 +386,12 @@ extension ComplexTransitiveVerb {
 // 目的語が動名詞のとき
 extension ComplexTransitiveVerb {
   /// She made buying gifts stressful.
-  public func callAsFunction<S: _OrdinarySubject, O: VerbPhrase, C: Adjective>(subject: S, object: Gerund<O>, complement: C)
+  public func callAsFunction<S: _OrdinarySubject, O: VerbPhrase, C: AdjectivePhrase>(subject: S, object: Gerund<O>, complement: C)
     -> VerbClause<S, Self, SVOC<Gerund<O>, C>, Subjectless, S.ClauseState>
   { clause(subject, SVOC(object: object, complement: complement)) }
 
   /// make buying gifts stressful
-  public func callAsFunction<O: VerbPhrase, C: Adjective>(object: Gerund<O>, complement: C)
+  public func callAsFunction<O: VerbPhrase, C: AdjectivePhrase>(object: Gerund<O>, complement: C)
     -> VerbFrame<Self, SVOC<Gerund<O>, C>, Subjectless>
   { phrase(SVOC(object: object, complement: complement)) }
 

@@ -142,6 +142,20 @@
 | 準動詞の中に、主語は書かない | ``VerbPhrase``, ``Subjectless`` | `Nesting/SubjectInGerund` | |
 | 節の中で、先行詞の場所を空ける | ``Gap`` | `Nesting/FilledGap` | 16 |
 
+### 11. 程度と比較
+
+| 規則 | 型 | 弾かれる例 | 出典 |
+|---|---|---|---|
+| very や as が付くのは、程度のある形容詞と副詞だけ | ``Gradable`` | `Degree/DegreeOnUngradableAdjective`, `Degree/DegreeOnUngradableAdverb` | 29 |
+| 程度の語は1つだけ | ``DegreeWord``, ``Graded`` | `Degree/TwoDegrees` | |
+| 程度が付いても、形容詞は形容詞、副詞は副詞の働きをする | ``Graded`` | `Degree/AdjectiveOnVerb`, `Degree/GradedAdjectiveOnVerb`, `Degree/AdverbAsComplement` | |
+| 1つめの as は程度の副詞、2つめの as は節をつなぐ語 | ``As``, ``ComparisonClause`` | `Degree/AsOutsideDegree`, `Degree/VeryWithClause` | 30 |
+| as … as が付いた形容詞は、そのままでは名詞の前に置けない | ``As`` | `Degree/AsBeforeNoun` | |
+| 比べる節は、肯定の平叙文1つ | ``ComparisonClause`` | `Degree/NegativeComparison`, `Degree/QuestionInComparison`, `Degree/NothingToCompare` | |
+| 比べる節では、前と同じ動詞句や補語を省ける | ``Elliptical`` | `Degree/EllipsisAlone`, `Degree/TwoModalsInComparison` | 31 |
+| be で終わる節と比べられるのは、形容詞だけ | ``OmitsComplement`` | `Degree/AdverbComparedWithBe` | |
+| it is を省いて残せるのは、可能や必要を言う形容詞 | ``ReducedClause``, ``DescribesPossibility`` | `Degree/AsSoonAsHappy`, `Degree/ReducedAlone`, `Degree/FormalItWithoutRealSubject` | |
+
 ### runtimeが自動で直すこと
 
 次の規則は間違えようがないので、エラーにはなりません。書いた構造から、正しい形を選びます。
@@ -166,6 +180,8 @@
 - **分詞:** a sleeping child や a phone made in Japan は、まだ書けません。
 - **ほかの従属節:** because や when の節（副詞節）、I think that … の節（名詞節）は、まだありません。
 - **同じ種類の説明の順番:** 形容詞どうし、副詞や前置詞句どうしは、書いた順が型に残ります。型の並びを、型だけで並べ替えることができないからです。
+- **比べるものの重なり:** as tall as she is tall のように、省くはずの語を書いた節も通ります。
+- **省いた語の中身:** as he can の後ろに何が省かれているかは、木に出ますが、型では文の動詞と結び付いていません。
 - **自分で足した単語:** 間違った protocol への準拠は防げません。単語の性質は、書く人が決めます。
 
 ### 分け方が分かれるところ
@@ -181,4 +197,6 @@
 - **主語と補語の数:** 多くの場合にそろいますが、明文の規則を確かめられる文献は見つけられませんでした。例外のない「人どうし」だけを規則にしました。
 - **不定詞の副詞:** to quietly open のように、to と動詞の間に入れます。避けるべきだとする立場もあります。
 - **be + 前置詞句:** 5文型では SV や SVC に入れる立場があります。ここでは必要な前置詞句として ``SVA`` にしています。
+- **2つめの as:** 接続詞とする辞書に合わせました（30）。節を取る前置詞とする文法書もあります。
+- **possible の it is:** as soon as possible は it is の省略と説明されますが、もとから形容詞だけの形だとする見方もあります。ここでは、省略として組み立てます。
 - **It is me:** be の補語の代名詞は、目的格にしています。It is I とする立場もあります。

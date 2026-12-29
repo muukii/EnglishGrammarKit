@@ -2,30 +2,30 @@
 
 // MARK: - 様子（動詞の前か、文の終わり）
 
-public struct Quickly: MannerAdverb {
+public struct Quickly: MannerAdverb, Gradable {
   public static let text = "quickly"
   public init() {}
 }
-public struct Slowly: MannerAdverb {
+public struct Slowly: MannerAdverb, Gradable {
   public static let text = "slowly"
   public init() {}
 }
-public struct Quietly: MannerAdverb {
+public struct Quietly: MannerAdverb, Gradable {
   public static let text = "quietly"
   public init() {}
 }
-public struct Carefully: MannerAdverb {
+public struct Carefully: MannerAdverb, Gradable {
   public static let text = "carefully"
   public init() {}
 }
 
 // MARK: - 様子（動詞と目的語の後ろだけ）
 
-public struct Well: FinalMannerAdverb {
+public struct Well: FinalMannerAdverb, Gradable {
   public static let text = "well"
   public init() {}
 }
-public struct Hard: FinalMannerAdverb {
+public struct Hard: FinalMannerAdverb, Gradable {
   public static let text = "hard"
   public init() {}
 }
@@ -40,8 +40,15 @@ public struct Usually: FrequencyAdverb {
   public static let text = "usually"
   public init() {}
 }
-public struct Often: FrequencyAdverb {
+public struct Often: FrequencyAdverb, Gradable {
   public static let text = "often"
+  public init() {}
+}
+
+// MARK: - 時（文の終わり。時制は決まらない）
+
+public struct Soon: TimeAdverb, Gradable {
+  public static let text = "soon"
   public init() {}
 }
 

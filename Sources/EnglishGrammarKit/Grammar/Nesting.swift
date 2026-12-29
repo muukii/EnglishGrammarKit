@@ -99,8 +99,12 @@ public enum _PredicateBuilder {
   public static func buildBlock<A: Antecedent, P: VerbHeaded>(_ phrase: P) -> _Predicated<Gap<A>, P, MissingSubject<A>>
   where A.Referent == Thing, P.Saturation: _GapPredicateState, P.Predicate._SubjectDemand: _FitsThing { _Predicated(phrase: phrase) }
 
-  public static func buildBlock<P: VerbHeaded>(_ phrase: P) -> _Predicated<FormalIt, P, Complete>
+  public static func buildBlock<P: VerbHeaded>(_ phrase: P) -> _Predicated<FormalIt, P, P.Saturation.WithSubject>
   where P.Saturation: _PredicateState, P.Predicate._SubjectDemand: _FitsFormalIt { _Predicated(phrase: phrase) }
+
+  // as quickly as he can
+  public static func buildBlock<S: Nominal, M: Modal>(_ modal: M) -> _Predicated<S, _ModalAlone<M>, OmitsVerbPhrase>
+  { _Predicated(phrase: _ModalAlone(modal: modal)) }
 
   @_disfavoredOverload
   @available(*, unavailable, message: "主語や .predicate の { } の中には、述語になる動詞句を書きます: She { Sleep() }")
@@ -147,7 +151,7 @@ public enum _PartsBuilder {
   // MARK: 1つ
 
   // be busy
-  public static func buildBlock<V: LinkingVerb, C: Adjective>(_ part: C) -> _Parts<V, SVC<C>, Subjectless>
+  public static func buildBlock<V: LinkingVerb, C: AdjectivePhrase>(_ part: C) -> _Parts<V, SVC<C>, Subjectless>
   { _Parts(SVC(complement: part)) }
 
   // be a teacher
@@ -230,15 +234,15 @@ public enum _PartsBuilder {
   where C.Referent == Thing { _Parts(SVOC(object: first, complement: second)) }
 
   // make him happy
-  public static func buildBlock<V: ComplexTransitiveVerb, O: NounPhrase, C: Adjective>(_ first: O, _ second: C) -> _Parts<V, SVOC<O, C>, Subjectless>
+  public static func buildBlock<V: ComplexTransitiveVerb, O: NounPhrase, C: AdjectivePhrase>(_ first: O, _ second: C) -> _Parts<V, SVOC<O, C>, Subjectless>
   { _Parts(SVOC(object: first, complement: second)) }
 
   // the man that she made ▢ happy
-  public static func buildBlock<V: ComplexTransitiveVerb, A: Antecedent, C: Adjective>(_ first: Gap<A>, _ second: C) -> _Parts<V, SVOC<Gap<A>, C>, SubjectlessMissingObject<A>>
+  public static func buildBlock<V: ComplexTransitiveVerb, A: Antecedent, C: AdjectivePhrase>(_ first: Gap<A>, _ second: C) -> _Parts<V, SVOC<Gap<A>, C>, SubjectlessMissingObject<A>>
   { _Parts(SVOC(object: first, complement: second)) }
 
   // make buying gifts stressful
-  public static func buildBlock<V: ComplexTransitiveVerb, O: VerbPhrase, C: Adjective>(_ first: Gerund<O>, _ second: C) -> _Parts<V, SVOC<Gerund<O>, C>, Subjectless>
+  public static func buildBlock<V: ComplexTransitiveVerb, O: VerbPhrase, C: AdjectivePhrase>(_ first: Gerund<O>, _ second: C) -> _Parts<V, SVOC<Gerund<O>, C>, Subjectless>
   { _Parts(SVOC(object: first, complement: second)) }
 
   // call buying gifts a problem
@@ -274,8 +278,12 @@ public enum _PartsBuilder {
   { _Parts(SVOA(object: first, phrase: Place(phrase: second))) }
 
   // It is great to watch movies.
-  public static func buildBlock<V: TakesFormalSubject, C: DescribesAction, R: VerbPhrase>(_ first: C, _ second: ToInfinitive<R>) -> _Parts<V, FormalSVC<C, R>, NeedsFormalSubject>
+  public static func buildBlock<V: TakesFormalSubject, C: _ActionDescription, R: VerbPhrase>(_ first: C, _ second: ToInfinitive<R>) -> _Parts<V, FormalSVC<C, R>, NeedsFormalSubject>
   where R.Saturation == Subjectless { _Parts(FormalSVC(complement: first, realSubject: second)) }
+
+  // as soon as it is possible
+  public static func buildBlock<V: TakesFormalSubject, C: DescribesPossibility>(_ first: C, _ second: OmittedToInfinitive) -> _Parts<V, FormalSVC<C, OmittedVerbPhrase>, SubjectlessOmittingRealSubject>
+  { _Parts(FormalSVC(complement: first, realSubject: ToInfinitive(modifier: VerbFrame(SV())))) }
 
   @available(*, unavailable, message: "可算名詞の単数には a / the / my などが必要です")
   public static func buildBlock<V: Verb, N: _BareSingular, X: Sendable>(_ first: N, _ second: X) -> _Parts<V, SV, Subjectless>
@@ -301,7 +309,7 @@ public enum _PartsBuilder {
 
   @_disfavoredOverload
   @available(*, unavailable, message: "この動詞は、第5文型 SVOC では使えません")
-  public static func buildBlock<V: Verb, O: _Argument, C: Adjective>(_ first: O, _ second: C) -> _Parts<V, SV, Subjectless> { fatalError() }
+  public static func buildBlock<V: Verb, O: _Argument, C: AdjectivePhrase>(_ first: O, _ second: C) -> _Parts<V, SV, Subjectless> { fatalError() }
 
   @_disfavoredOverload
   @available(*, unavailable, message: "この動詞の目的語のあとに、動詞の原形は続けられません。続けられるのは see や make などです")
