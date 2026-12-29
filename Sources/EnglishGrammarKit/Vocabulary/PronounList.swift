@@ -64,6 +64,11 @@ public struct Someone: IndefinitePronoun, RefersToPerson {
   public static let spelling = Spelling("someone")
   public init() {}
 }
+/// すべてのこと。後ろの節で説明すると、「〜はそれだけ」という意味になります: All he did was treat you.
+public struct All: IndefinitePronoun, RefersToThing {
+  public static let spelling = Spelling("all")
+  public init() {}
+}
 /// 何か。
 public struct Something: IndefinitePronoun, RefersToThing {
   public static let spelling = Spelling("something")

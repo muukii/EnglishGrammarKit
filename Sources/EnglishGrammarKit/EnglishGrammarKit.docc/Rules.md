@@ -109,6 +109,7 @@
 | 動詞句のままでは、主語や目的語になれない | ``VerbPhrase``, ``Nominal`` | `Verbal/VerbPhraseAsSubject` | |
 | to 不定詞や原形不定詞に、時制は付かない | ``Nonfinite`` | `Verbal/TenseInInfinitive`, `Verbal/TenseInBareInfinitive` | 18, 19 |
 | 知覚動詞や使役動詞の補語は、完了形にしない | ``TakesBareInfinitive``, ``SimpleAspect`` | `Verbal/PerfectBareInfinitive` | |
+| be の補語に動詞の原形を置けるのは、主語の中で do の目的語が空いているときだけ | ``SubjectWithDo``, ``NeedsSubjectWithDo`` | `Verbal/BareInfinitiveWithoutDo`, `Verbal/BareInfinitiveWithoutDoVerbFirst`, `Verbal/BareInfinitiveAfterAllHeLikes`, `Verbal/BareInfinitiveWhenDoHasObject`, `Verbal/BareInfinitiveAfterGap`, `Verbal/BareInfinitiveInInfinitive`, `Verbal/BareInfinitiveAfterLook`, `Verbal/TenseInActionComplement` | 34 |
 | 準動詞にする動詞に、主語は書かない | ``VerbPhrase``, ``Subjectless`` | `Verbal/SubjectInGerund` | |
 | 動名詞は、主語や目的語、前置詞の目的語になれる | ``Gerund``, ``Nominal`` | | 22 |
 | 前置詞の後ろの動詞は、to 不定詞ではなく動名詞にする | ``PrepositionObject`` | `Verbal/InfinitiveAfterPreposition` | |
@@ -186,6 +187,8 @@
 - **比べるものの重なり:** as tall as she is tall のように、省くはずの語を書いた節も通ります。
 - **省いた語の中身:** as he can の後ろに何が省かれているかは、木に出ますが、型では文の動詞と結び付いていません。
 - **時の句の組み合わせ:** this day や this night は、ふつう today や tonight と言いますが、弾けません。on last night のような、余計な前置詞も弾けません。
+- **1語だけの all:** all は、ふつう後ろの節と一緒に使います。She likes all. のように、all だけを置いた文も通ります。
+- **what で始まる分裂文:** What he did was … は、まだ書けません。All that he did was … は書けます。
 - **自分で足した単語:** 間違った protocol への準拠は防げません。単語の性質は、書く人が決めます。
 
 ### 分け方が分かれるところ
@@ -201,6 +204,7 @@
 - **主語と補語の数:** 多くの場合にそろいますが、明文の規則を確かめられる文献は見つけられませんでした。例外のない「人どうし」だけを規則にしました。
 - **不定詞の副詞:** to quietly open のように、to と動詞の間に入れます。避けるべきだとする立場もあります。
 - **be + 前置詞句:** 5文型では SV や SVC に入れる立場があります。ここでは必要な前置詞句として ``SVA`` にしています。
+- **分裂文の be:** All he did was treat you. の was は、学校文法では連結動詞です。助動詞に分類する文法書もあります。ここでは ``SVC`` にしています。
 - **last:** 限定詞の位置に入るので、限定詞にしました。限定詞のない形容詞とする見方もあります。the last phone（最後の電話）の last は形容詞で、まだ書けません。
 - **2つめの as:** 接続詞とする辞書に合わせました（30）。節を取る前置詞とする文法書もあります。
 - **possible の it is:** as soon as possible は it is の省略と説明されますが、もとから形容詞だけの形だとする見方もあります。ここでは、省略として組み立てます。

@@ -37,5 +37,6 @@
 31. [Comparative sentence, Wikipedia](https://en.wikipedia.org/wiki/Comparative_sentence)（than の節の省略として説明しています）
 32. [When (time and dates), British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/when-time-dates)（last や this の付いた時の句には、ふつう前置詞が付きません）
 33. [Adverbials, A Concise Guide to English Grammar](https://phil-a-sophist.github.io/concise-guide-english-grammar/ch-12-adverbials-sec-126.html)（時を表す名詞句が副詞の働きをすること）
+34. [Pseudo-cleft sentences, Grammaring](https://grammaring.com/node/356)（what で始まる分裂文の説明です。What I have done is (to) write … のように、to が要らない例があります）
 
 語順の規則は、[Where adverbials go in a sentence](https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/where-adverbials-go-sentence)、[How often](https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/how-often)、[Word order in phrasal verbs](https://learnenglish.britishcouncil.org/grammar/c1-grammar/word-order-phrasal-verbs) で確かめました。also の位置は [Adverbs for Focus](https://www.grammar-quizzes.com/adv_focus.html) で確かめました。

@@ -126,8 +126,8 @@ extension Noun_: TakesRelativeClause where N: NounPhrase, N.Form: DescribableFor
 }
 
 /// 主語を待っている、ほかは全部そろった動詞句。
-protocol ReadyPredicate: _VerbPhraseCore where Saturation == Subjectless {}
-extension VerbFrame: ReadyPredicate where Saturation == Subjectless {}
+protocol ReadyPredicate: _VerbPhraseCore where Saturation.WithSubject == Complete {}
+extension VerbFrame: ReadyPredicate where Saturation.WithSubject == Complete {}
 
 enum TwoObjects<V: DitransitiveVerb, O: NounPhrase> {}
 protocol TakesPersonAndNoun { static func apply(_ verb: Any, _ object: Any) -> any ReadyPredicate }
@@ -140,7 +140,12 @@ extension TwoObjects: TakesPersonAndNoun where V._TakesNounComplement == _No, O.
   }
 }
 
-enum Joining<S: Pronoun, P: ReadyPredicate> {}
+enum Joining<S: NounPhrase, P: ReadyPredicate> {}
+
+protocol JoinsSubjectWithDo { static func apply(_ subject: Any, _ predicate: Any) -> any PlainClause }
+extension Joining: JoinsSubjectWithDo where S: SubjectWithDo, P._SubjectDemand == _DoneAction {
+  static func apply(_ subject: Any, _ predicate: Any) -> any PlainClause { (subject as! S).predicate(predicate as! P) }
+}
 
 protocol JoinsOnePerson { static func apply(_ subject: Any, _ predicate: Any) -> any PlainClause }
 extension Joining: JoinsOnePerson where S.Referent == Person, S.Number == Singular, P._SubjectDemand: _FitsOnePerson {

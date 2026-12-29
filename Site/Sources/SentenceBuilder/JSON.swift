@@ -84,8 +84,10 @@ public enum Site {
     ("SVOO", "subject=I&verb=Give&frame=personNoun&determiner=A&noun=Book&adjective=Interesting&tense=Past(Yesterday())"),
     ("SVOC", "subject=It&verb=Make&frame=personAdjective&modal=Can"),
     ("疑問文", "subject=He&verb=Buy&frame=noun&noun=Apple&number=複数&question=question&tense=Past()"),
+    ("分裂文", "subject=All he has done&verb=Be&frame=action&tense=Past()"),
     ("間違い: 限定詞がない", "subject=She&verb=Buy&frame=noun&noun=Phone"),
     ("間違い: 自動詞に目的語", "subject=She&verb=Listen&frame=noun&noun=Music"),
+    ("間違い: 主語に do がない", "subject=She&verb=Be&frame=action"),
   ]
 
   /// 1つの文についての、すべての答え。

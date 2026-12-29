@@ -1,4 +1,4 @@
-// 動詞の一覧。34個あります。
+// 動詞の一覧。36個あります。
 //
 // 1行目が、その動詞について知っておくことのすべてです。
 //
@@ -78,6 +78,12 @@ public let Use = UseVerb()
 
 public struct WatchVerb: PerceptionVerb { public static let forms = VerbForms("watch") }
 public let Watch = WatchVerb()
+
+public struct DoVerb: TransitiveVerb { public static let forms = VerbForms("do", past: "did", pastParticiple: "done") }
+public let Do = DoVerb()
+
+public struct TreatVerb: TransitiveVerb, TakesTo { public static let forms = VerbForms("treat") }
+public let Treat = TreatVerb()
 
 public struct DiscussVerb: TakesGerund { public static let forms = VerbForms("discuss") }
 public let Discuss = DiscussVerb()

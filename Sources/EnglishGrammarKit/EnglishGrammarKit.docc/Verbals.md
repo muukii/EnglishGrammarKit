@@ -146,6 +146,57 @@ She {
 // error: 知覚動詞や使役動詞の補語は、完了形にしません
 ```
 
+### be の後ろの原形
+
+主語の中に do があると、be の後ろでも原形を使えます。
+
+```swift
+All().that(.omitted) { all in
+  He { Do { all } }.perfect().tense(Present())
+}
+.predicate {
+  Be {
+    Treat { You() }.to { A { Coffee().serving() } }
+  }
+}
+.tense(Past())
+// → All he has done was treat you to a coffee.
+```
+
+骨組みは、ふつうの第2文型 SVC です。主語は all he has done、補語は treat you to a coffee です。
+
+原形が来る理由は、主語の節にあります。he has done ▢ の空いた場所は「すること」で、その中身を be の後ろで言います。だから、do の後ろに来る形と同じ原形になります。型では、``SubjectWithDo`` がこの主語です。
+
+do のない主語では、原形は使えません。
+
+```swift
+She { Be { Treat { You() } } }
+// error: be の後ろに動詞の原形を置けるのは、主語の中に do があるときだけです
+
+All().that(.omitted) { all in
+  He { Like { all } }
+}
+.predicate { Be { Treat { You() } } }
+// error: be の後ろに動詞の原形を置けるのは、主語の中に do があるときだけです
+```
+
+to を付けても正しい文です。
+
+```swift
+All().that(.omitted) { all in
+  He { Do { all } }.tense(Past())
+}
+.predicate {
+  Be { ToInfinitive { Treat { You() } } }
+}
+.tense(Past())
+// → All he did was to treat you.
+```
+
+He treated you. を2つに割って、言いたい所を後ろに回した形なので、分裂文（cleft sentence）と呼びます。all で始めると「それだけ」という意味が加わります。
+
+この be は、学校文法では主語と補語をつなぐ連結動詞です。疑問文で前に出て wasn't にもなるので、助動詞に分類する文法書もあります。どちらの分類でも、原形が来る理由は be ではなく、主語の do です。
+
 ### 形式主語の it
 
 長い主語は後ろに回して、前に ``FormalIt`` を置きます。`It` とは別の型です。評価を表す形容詞だけが使えます（``DescribesAction``）。
@@ -178,6 +229,11 @@ FormalIt {
 - ``ToInfinitive``
 - ``Gerund``
 - ``BareInfinitive``
+
+### be の後ろの原形
+
+- ``SubjectWithDo``
+- ``NeedsSubjectWithDo``
 
 ### 動詞の分類
 

@@ -149,6 +149,8 @@ extension Gerund {
 
 /// 原形不定詞。to の付かない不定詞で、知覚動詞や使役動詞の補語になります: watch him **open** it
 ///
+/// 主語の中に do があれば、be の補語にもなります（``SubjectWithDo``）: All he did was **treat** you.
+///
 /// - 正: `She watched him open it.`
 /// - 誤: `She watched him to open it.`
 public struct BareInfinitive<Content: VerbPhrase>: VerbalPhrase, Complement {
@@ -159,7 +161,9 @@ public struct BareInfinitive<Content: VerbPhrase>: VerbalPhrase, Complement {
   }
 }
 
-extension VerbalPhrase { public typealias _SubjectDemand = _AnySubject }
+extension ToInfinitive { public typealias _SubjectDemand = _AnySubject }
+extension Gerund { public typealias _SubjectDemand = _AnySubject }
+extension BareInfinitive { public typealias _SubjectDemand = _DoneAction }
 
 // MARK: - 主語のある節は、準動詞にできない
 
