@@ -22,7 +22,15 @@
 
 ```swift
 She {
-  Want { ToInfinitive { Buy { A { Gift() } } } }
+  Want {
+    ToInfinitive {
+      Buy {
+        A {
+          Gift()
+        }
+      }
+    }
+  }
 }
 // → She wants to buy a gift.
 ```
@@ -34,15 +42,29 @@ She {
 ```swift
 She {
   Want {
-    A { Book() }.to { book in Read { book } }
+    A {
+      Book()
+    }
+    .to { book in
+      Read {
+        book
+      }
+    }
   }
 }
 // → She wants a book to read.
 
 She {
   Want {
-    A { Friend() }.to { friend in
-      friend { Help { She() } }
+    A {
+      Friend()
+    }
+    .to { friend in
+      friend {
+        Help {
+          She()
+        }
+      }
     }
   }
 }
@@ -54,7 +76,15 @@ She {
 目的を表します。
 
 ```swift
-She { Come() }.purpose(See { He() }).tense(.past)
+She {
+  Come()
+}
+.purpose {
+  See {
+    He()
+  }
+}
+.tense(.past)
 // → She came to see him.
 ```
 
@@ -63,16 +93,35 @@ She { Come() }.purpose(See { He() }).tense(.past)
 ```swift
 She {
   Want {
-    A { Book() }.to { _ in Read { It() } }
+    A {
+      Book()
+    }
+    .to { _ in
+      Read {
+        It()
+      }
+    }
   }
 }
 // error: 空いた場所がありません
 
-She { Go() }.purpose(Study().modal(.can))
+She {
+  Go()
+}
+.purpose {
+  Study().modal(.can)
+}
 // error: to 不定詞や動名詞の中に、助動詞は置けません
 
-She { Come() }
-  .purpose(See { He() }.tense(.past))
+She {
+  Come()
+}
+.purpose {
+  See {
+    He()
+  }
+  .tense(.past)
+}
 // error: to 不定詞、動名詞、原形不定詞に時制は付きません
 ```
 
@@ -81,14 +130,30 @@ She { Come() }
 名詞の働きだけをします。前置詞の後ろに動詞を続けるときは、to 不定詞ではなく動名詞です（``PrepositionObject``）。
 
 ```swift
-She { Talk() }
-  .about { Gerund { Buy { Gift().plural() } } }
+She {
+  Talk()
+}
+.about {
+  Gerund {
+    Buy {
+      Gift().plural()
+    }
+  }
+}
 // → She talks about buying gifts.
 ```
 
 ```swift
-She { Talk() }
-  .about { ToInfinitive { Buy { Gift().plural() } } }
+She {
+  Talk()
+}
+.about {
+  ToInfinitive {
+    Buy {
+      Gift().plural()
+    }
+  }
+}
 // error: 前置詞の後ろに to 不定詞は置けません。動名詞にします
 ```
 
@@ -104,7 +169,13 @@ She { Talk() }
 
 ```swift
 She {
-  Enjoy { Gerund { Buy { Gift().plural() } } }
+  Enjoy {
+    Gerund {
+      Buy {
+        Gift().plural()
+      }
+    }
+  }
 }
 // → She enjoys buying gifts.
 ```
@@ -112,12 +183,26 @@ She {
 ```swift
 She {
   Enjoy {
-    ToInfinitive { Buy { Gift().plural() } }
+    ToInfinitive {
+      Buy {
+        Gift().plural()
+      }
+    }
   }
 }
 // error: enjoy の後ろの動詞は、to 不定詞ではなく動名詞にします
 
-She { Want { Gerund { Buy { A { Gift() } } } } }
+She {
+  Want {
+    Gerund {
+      Buy {
+        A {
+          Gift()
+        }
+      }
+    }
+  }
+}
 // error: want の後ろの動詞は、動名詞ではなく to 不定詞にします
 ```
 
@@ -129,7 +214,11 @@ see や watch、make の補語になります。to は付きません。
 She {
   Make {
     He()
-    Open { The { Box() } }
+    Open {
+      The {
+        Box()
+      }
+    }
   }
 }
 .tense(.past)
@@ -140,7 +229,12 @@ She {
 She {
   Watch {
     He()
-    Open { The { Box() } }.perfect()
+    Open {
+      The {
+        Box()
+      }
+    }
+    .perfect()
   }
 }
 // error: 知覚動詞や使役動詞の補語は、完了形にしません
@@ -152,11 +246,24 @@ She {
 
 ```swift
 All().that(.omitted) { all in
-  He { Do { all } }.perfect().tense(.present)
+  He {
+    Do {
+      all
+    }
+  }
+  .perfect()
+  .tense(.present)
 }
 .predicate {
   Be {
-    Treat { You() }.to { A { Coffee().serving() } }
+    Treat {
+      You()
+    }
+    .to {
+      A {
+        Coffee().serving()
+      }
+    }
   }
 }
 .tense(.past)
@@ -170,13 +277,29 @@ All().that(.omitted) { all in
 do のない主語では、原形は使えません。
 
 ```swift
-She { Be { Treat { You() } } }
+She {
+  Be {
+    Treat {
+      You()
+    }
+  }
+}
 // error: be の後ろに動詞の原形を置けるのは、主語の中に do があるときだけです
 
 All().that(.omitted) { all in
-  He { Like { all } }
+  He {
+    Like {
+      all
+    }
+  }
 }
-.predicate { Be { Treat { You() } } }
+.predicate {
+  Be {
+    Treat {
+      You()
+    }
+  }
+}
 // error: be の後ろに動詞の原形を置けるのは、主語の中に do があるときだけです
 ```
 
@@ -184,10 +307,21 @@ to を付けても正しい文です。
 
 ```swift
 All().that(.omitted) { all in
-  He { Do { all } }.tense(.past)
+  He {
+    Do {
+      all
+    }
+  }
+  .tense(.past)
 }
 .predicate {
-  Be { ToInfinitive { Treat { You() } } }
+  Be {
+    ToInfinitive {
+      Treat {
+        You()
+      }
+    }
+  }
 }
 .tense(.past)
 // → All he did was to treat you.
@@ -205,7 +339,11 @@ He treated you. を2つに割って、言いたい所を後ろに回した形な
 FormalIt {
   Be {
     Great()
-    ToInfinitive { Watch { Movie().plural() } }
+    ToInfinitive {
+      Watch {
+        Movie().plural()
+      }
+    }
   }
 }
 // → It is great to watch movies.
@@ -215,7 +353,11 @@ FormalIt {
 FormalIt {
   Be {
     Happy()
-    ToInfinitive { See { You() } }
+    ToInfinitive {
+      See {
+        You()
+      }
+    }
   }
 }
 // error: happy は人の気持ちです

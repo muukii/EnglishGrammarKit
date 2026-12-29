@@ -1,6 +1,6 @@
 // 前置詞の一覧。準拠している protocol で、場所を表せるか、school の前で冠詞が要らないかが決まります。
 //
-// 1行目が単語、2行目がその前置詞句です。On(Table().the()) のように書きます。
+// 1行目が単語、2行目がその前置詞句です。On { The { Table() } } のように書きます。
 
 public enum OnPreposition: PlacePreposition { public static let text = "on" }
 /// on the table

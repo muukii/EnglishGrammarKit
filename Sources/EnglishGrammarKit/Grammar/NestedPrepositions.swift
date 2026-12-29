@@ -1,227 +1,244 @@
-// 前置詞の目的語を、入れ子で書く形。
+// 名詞や動詞にかかる前置詞句。前置詞の目的語は、{ } の中に書きます。
 //
-//     He { Leave { It() } }.on { The { Table() } }   // on the table は leave にかかる
-//     The { Phone() }.on { The { Table() } }         // on the table は phone にかかる
+//     // on the table は leave にかかる
+//     He {
+//       Leave {
+//         It()
+//       }
+//     }
+//     .on {
+//       The {
+//         Table()
+//       }
+//     }
 //
-// 型は、`.on(…)` と引数で書いたときと同じです。
+//     // on the table は phone にかかる
+//     The {
+//       Phone()
+//     }
+//     .on {
+//       The {
+//         Table()
+//       }
+//     }
 //
-// The result builder looks at the object and picks the type. The label `content` keeps these functions apart from
-// `.on(…)`. The functions return `SubjectPredicate<…>` and `ModifiedNoun<…>`, not just a type parameter: a bare
-// parameter would become `Any` inside `print(…)`, before the compiler has read the closure.
+// The result builder looks at the object and picks the type. The functions return
+// `SubjectPredicate<…>` and `ModifiedNoun<…>`, not just a type parameter: a bare parameter would become `Any` inside
+// `print(…)`, before the compiler has read the closure.
 
 // MARK: - 節にかかる
 
 extension Clause {
-  /// `.on(…)` の目的語を、中に書きます。
+  /// on the table。動詞にかかります。目的語は `{ }` の中に書きます。
   public func on<O: _Outcome>(
-    @_ObjectBuilder content object: () -> _Attached<Self, OnPreposition, O>
+    @_ObjectBuilder _ object: () -> _Attached<Self, OnPreposition, O>
   ) -> SubjectPredicate<Finiteness, Subject, O.Predicate, Polarity, Aspect, O.Saturation> { attaching(object()) }
 
-  /// `.in(…)` の目的語を、中に書きます。
+  /// in the room。動詞にかかります。目的語は `{ }` の中に書きます。
   public func `in`<O: _Outcome>(
-    @_ObjectBuilder content object: () -> _Attached<Self, InPreposition, O>
+    @_ObjectBuilder _ object: () -> _Attached<Self, InPreposition, O>
   ) -> SubjectPredicate<Finiteness, Subject, O.Predicate, Polarity, Aspect, O.Saturation> { attaching(object()) }
 
-  /// `.at(…)` の目的語を、中に書きます。
+  /// at school。動詞にかかります。目的語は `{ }` の中に書きます。
   public func at<O: _Outcome>(
-    @_ObjectBuilder content object: () -> _Attached<Self, AtPreposition, O>
+    @_ObjectBuilder _ object: () -> _Attached<Self, AtPreposition, O>
   ) -> SubjectPredicate<Finiteness, Subject, O.Predicate, Polarity, Aspect, O.Saturation> { attaching(object()) }
 
-  /// `.from(…)` の目的語を、中に書きます。
+  /// from school。動詞にかかります。目的語は `{ }` の中に書きます。
   public func from<O: _Outcome>(
-    @_ObjectBuilder content object: () -> _Attached<Self, FromPreposition, O>
+    @_ObjectBuilder _ object: () -> _Attached<Self, FromPreposition, O>
   ) -> SubjectPredicate<Finiteness, Subject, O.Predicate, Polarity, Aspect, O.Saturation> { attaching(object()) }
 
-  /// `.with(…)` の目的語を、中に書きます。
+  /// with him。動詞にかかります。目的語は `{ }` の中に書きます。
   public func with<O: _Outcome>(
-    @_ObjectBuilder content object: () -> _Attached<Self, WithPreposition, O>
+    @_ObjectBuilder _ object: () -> _Attached<Self, WithPreposition, O>
   ) -> SubjectPredicate<Finiteness, Subject, O.Predicate, Polarity, Aspect, O.Saturation> { attaching(object()) }
 
-  /// `.for(…)` の目的語を、中に書きます。
+  /// for him。動詞にかかります。目的語は `{ }` の中に書きます。
   public func `for`<O: _Outcome>(
-    @_ObjectBuilder content object: () -> _Attached<Self, ForPreposition, O>
+    @_ObjectBuilder _ object: () -> _Attached<Self, ForPreposition, O>
   ) -> SubjectPredicate<Finiteness, Subject, O.Predicate, Polarity, Aspect, O.Saturation> { attaching(object()) }
 }
 
 extension Clause where Head: TakesTo {
-  /// `.to(…)` の目的語を、中に書きます。
+  /// to school。動詞にかかります。目的語は `{ }` の中に書きます。
   public func to<O: _Outcome>(
-    @_ObjectBuilder content object: () -> _Attached<Self, ToPreposition, O>
+    @_ObjectBuilder _ object: () -> _Attached<Self, ToPreposition, O>
   ) -> SubjectPredicate<Finiteness, Subject, O.Predicate, Polarity, Aspect, O.Saturation> { attaching(object()) }
 }
 
 extension Clause where Head: TakesAbout {
-  /// `.about(…)` の目的語を、中に書きます。
+  /// about the movie。動詞にかかります。目的語は `{ }` の中に書きます。
   public func about<O: _Outcome>(
-    @_ObjectBuilder content object: () -> _Attached<Self, AboutPreposition, O>
+    @_ObjectBuilder _ object: () -> _Attached<Self, AboutPreposition, O>
   ) -> SubjectPredicate<Finiteness, Subject, O.Predicate, Polarity, Aspect, O.Saturation> { attaching(object()) }
 }
 
 // MARK: - 動詞句にかかる
 
 extension _VerbPhraseCore {
-  /// `.on(…)` の目的語を、中に書きます。
+  /// on the table。動詞にかかります。目的語は `{ }` の中に書きます。
   public func on<O: _Outcome>(
-    @_ObjectBuilder content object: () -> _Attached<Self, OnPreposition, O>
+    @_ObjectBuilder _ object: () -> _Attached<Self, OnPreposition, O>
   ) -> O.Predicate { object().predicate(self) }
 
-  /// `.in(…)` の目的語を、中に書きます。
+  /// in the room。動詞にかかります。目的語は `{ }` の中に書きます。
   public func `in`<O: _Outcome>(
-    @_ObjectBuilder content object: () -> _Attached<Self, InPreposition, O>
+    @_ObjectBuilder _ object: () -> _Attached<Self, InPreposition, O>
   ) -> O.Predicate { object().predicate(self) }
 
-  /// `.at(…)` の目的語を、中に書きます。
+  /// at school。動詞にかかります。目的語は `{ }` の中に書きます。
   public func at<O: _Outcome>(
-    @_ObjectBuilder content object: () -> _Attached<Self, AtPreposition, O>
+    @_ObjectBuilder _ object: () -> _Attached<Self, AtPreposition, O>
   ) -> O.Predicate { object().predicate(self) }
 
-  /// `.from(…)` の目的語を、中に書きます。
+  /// from school。動詞にかかります。目的語は `{ }` の中に書きます。
   public func from<O: _Outcome>(
-    @_ObjectBuilder content object: () -> _Attached<Self, FromPreposition, O>
+    @_ObjectBuilder _ object: () -> _Attached<Self, FromPreposition, O>
   ) -> O.Predicate { object().predicate(self) }
 
-  /// `.with(…)` の目的語を、中に書きます。
+  /// with him。動詞にかかります。目的語は `{ }` の中に書きます。
   public func with<O: _Outcome>(
-    @_ObjectBuilder content object: () -> _Attached<Self, WithPreposition, O>
+    @_ObjectBuilder _ object: () -> _Attached<Self, WithPreposition, O>
   ) -> O.Predicate { object().predicate(self) }
 
-  /// `.for(…)` の目的語を、中に書きます。
+  /// for him。動詞にかかります。目的語は `{ }` の中に書きます。
   public func `for`<O: _Outcome>(
-    @_ObjectBuilder content object: () -> _Attached<Self, ForPreposition, O>
+    @_ObjectBuilder _ object: () -> _Attached<Self, ForPreposition, O>
   ) -> O.Predicate { object().predicate(self) }
 }
 
 extension _VerbPhraseCore where Head: TakesTo {
-  /// `.to(…)` の目的語を、中に書きます。
+  /// to school。動詞にかかります。目的語は `{ }` の中に書きます。
   public func to<O: _Outcome>(
-    @_ObjectBuilder content object: () -> _Attached<Self, ToPreposition, O>
+    @_ObjectBuilder _ object: () -> _Attached<Self, ToPreposition, O>
   ) -> O.Predicate { object().predicate(self) }
 }
 
 extension _VerbPhraseCore where Head: TakesAbout {
-  /// `.about(…)` の目的語を、中に書きます。
+  /// about the movie。動詞にかかります。目的語は `{ }` の中に書きます。
   public func about<O: _Outcome>(
-    @_ObjectBuilder content object: () -> _Attached<Self, AboutPreposition, O>
+    @_ObjectBuilder _ object: () -> _Attached<Self, AboutPreposition, O>
   ) -> O.Predicate { object().predicate(self) }
 }
 
 // 否定や完了形の動詞句: not to go with him
 extension SubjectPredicate where Saturation: LacksSubject {
-  /// `.on(…)` の目的語を、中に書きます。
+  /// on the table。動詞にかかります。目的語は `{ }` の中に書きます。
   public func on<O: _Outcome>(
-    @_ObjectBuilder content object: () -> _Attached<Self, OnPreposition, O>
+    @_ObjectBuilder _ object: () -> _Attached<Self, OnPreposition, O>
   ) -> SubjectPredicate<Finiteness, Subject, O.Predicate, Polarity, Aspect, O.Saturation> { attaching(object()) }
 
-  /// `.in(…)` の目的語を、中に書きます。
+  /// in the room。動詞にかかります。目的語は `{ }` の中に書きます。
   public func `in`<O: _Outcome>(
-    @_ObjectBuilder content object: () -> _Attached<Self, InPreposition, O>
+    @_ObjectBuilder _ object: () -> _Attached<Self, InPreposition, O>
   ) -> SubjectPredicate<Finiteness, Subject, O.Predicate, Polarity, Aspect, O.Saturation> { attaching(object()) }
 
-  /// `.at(…)` の目的語を、中に書きます。
+  /// at school。動詞にかかります。目的語は `{ }` の中に書きます。
   public func at<O: _Outcome>(
-    @_ObjectBuilder content object: () -> _Attached<Self, AtPreposition, O>
+    @_ObjectBuilder _ object: () -> _Attached<Self, AtPreposition, O>
   ) -> SubjectPredicate<Finiteness, Subject, O.Predicate, Polarity, Aspect, O.Saturation> { attaching(object()) }
 
-  /// `.from(…)` の目的語を、中に書きます。
+  /// from school。動詞にかかります。目的語は `{ }` の中に書きます。
   public func from<O: _Outcome>(
-    @_ObjectBuilder content object: () -> _Attached<Self, FromPreposition, O>
+    @_ObjectBuilder _ object: () -> _Attached<Self, FromPreposition, O>
   ) -> SubjectPredicate<Finiteness, Subject, O.Predicate, Polarity, Aspect, O.Saturation> { attaching(object()) }
 
-  /// `.with(…)` の目的語を、中に書きます。
+  /// with him。動詞にかかります。目的語は `{ }` の中に書きます。
   public func with<O: _Outcome>(
-    @_ObjectBuilder content object: () -> _Attached<Self, WithPreposition, O>
+    @_ObjectBuilder _ object: () -> _Attached<Self, WithPreposition, O>
   ) -> SubjectPredicate<Finiteness, Subject, O.Predicate, Polarity, Aspect, O.Saturation> { attaching(object()) }
 
-  /// `.for(…)` の目的語を、中に書きます。
+  /// for him。動詞にかかります。目的語は `{ }` の中に書きます。
   public func `for`<O: _Outcome>(
-    @_ObjectBuilder content object: () -> _Attached<Self, ForPreposition, O>
+    @_ObjectBuilder _ object: () -> _Attached<Self, ForPreposition, O>
   ) -> SubjectPredicate<Finiteness, Subject, O.Predicate, Polarity, Aspect, O.Saturation> { attaching(object()) }
 }
 
 extension SubjectPredicate where Saturation: LacksSubject, Head: TakesTo {
-  /// `.to(…)` の目的語を、中に書きます。
+  /// to school。動詞にかかります。目的語は `{ }` の中に書きます。
   public func to<O: _Outcome>(
-    @_ObjectBuilder content object: () -> _Attached<Self, ToPreposition, O>
+    @_ObjectBuilder _ object: () -> _Attached<Self, ToPreposition, O>
   ) -> SubjectPredicate<Finiteness, Subject, O.Predicate, Polarity, Aspect, O.Saturation> { attaching(object()) }
 }
 
 extension SubjectPredicate where Saturation: LacksSubject, Head: TakesAbout {
-  /// `.about(…)` の目的語を、中に書きます。
+  /// about the movie。動詞にかかります。目的語は `{ }` の中に書きます。
   public func about<O: _Outcome>(
-    @_ObjectBuilder content object: () -> _Attached<Self, AboutPreposition, O>
+    @_ObjectBuilder _ object: () -> _Attached<Self, AboutPreposition, O>
   ) -> SubjectPredicate<Finiteness, Subject, O.Predicate, Polarity, Aspect, O.Saturation> { attaching(object()) }
 }
 
 // MARK: - 名詞にかかる
 
 extension NounHeaded where Form: TakesPrepositionalPhrase {
-  /// `.on(…)` の目的語を、中に書きます。
+  /// on the table。名詞にかかります。目的語は `{ }` の中に書きます。
   @_disfavoredOverload
   public func on<N>(
-    @_NounObjectBuilder content object: () -> _Object<OnPreposition, N>
+    @_NounObjectBuilder _ object: () -> _Object<OnPreposition, N>
   ) -> ModifiedNoun<Self, On<N>> { modified(object().phrase) }
 
-  /// `.in(…)` の目的語を、中に書きます。
+  /// in the room。名詞にかかります。目的語は `{ }` の中に書きます。
   @_disfavoredOverload
   public func `in`<N>(
-    @_NounObjectBuilder content object: () -> _Object<InPreposition, N>
+    @_NounObjectBuilder _ object: () -> _Object<InPreposition, N>
   ) -> ModifiedNoun<Self, In<N>> { modified(object().phrase) }
 
-  /// `.at(…)` の目的語を、中に書きます。
+  /// at school。名詞にかかります。目的語は `{ }` の中に書きます。
   @_disfavoredOverload
   public func at<N>(
-    @_NounObjectBuilder content object: () -> _Object<AtPreposition, N>
+    @_NounObjectBuilder _ object: () -> _Object<AtPreposition, N>
   ) -> ModifiedNoun<Self, At<N>> { modified(object().phrase) }
 
-  /// `.from(…)` の目的語を、中に書きます。
+  /// from school。名詞にかかります。目的語は `{ }` の中に書きます。
   @_disfavoredOverload
   public func from<N>(
-    @_NounObjectBuilder content object: () -> _Object<FromPreposition, N>
+    @_NounObjectBuilder _ object: () -> _Object<FromPreposition, N>
   ) -> ModifiedNoun<Self, From<N>> { modified(object().phrase) }
 
-  /// `.with(…)` の目的語を、中に書きます。
+  /// with him。名詞にかかります。目的語は `{ }` の中に書きます。
   @_disfavoredOverload
   public func with<N>(
-    @_NounObjectBuilder content object: () -> _Object<WithPreposition, N>
+    @_NounObjectBuilder _ object: () -> _Object<WithPreposition, N>
   ) -> ModifiedNoun<Self, With<N>> { modified(object().phrase) }
 
-  /// `.about(…)` の目的語を、中に書きます。
+  /// about the movie。名詞にかかります。目的語は `{ }` の中に書きます。
   @_disfavoredOverload
   public func about<N>(
-    @_NounObjectBuilder content object: () -> _Object<AboutPreposition, N>
+    @_NounObjectBuilder _ object: () -> _Object<AboutPreposition, N>
   ) -> ModifiedNoun<Self, About<N>> { modified(object().phrase) }
 }
 
 // 限定詞の内側に入ります: the [phone on the table]
 extension DeterminedNoun {
-  /// `.on(…)` の目的語を、中に書きます。
+  /// on the table。名詞にかかります。目的語は `{ }` の中に書きます。
   public func on<N>(
-    @_NounObjectBuilder content object: () -> _Object<OnPreposition, N>
+    @_NounObjectBuilder _ object: () -> _Object<OnPreposition, N>
   ) -> DeterminedNoun<ModifiedNoun<Content, On<N>>, D> { inserting(object().phrase) }
 
-  /// `.in(…)` の目的語を、中に書きます。
+  /// in the room。名詞にかかります。目的語は `{ }` の中に書きます。
   public func `in`<N>(
-    @_NounObjectBuilder content object: () -> _Object<InPreposition, N>
+    @_NounObjectBuilder _ object: () -> _Object<InPreposition, N>
   ) -> DeterminedNoun<ModifiedNoun<Content, In<N>>, D> { inserting(object().phrase) }
 
-  /// `.at(…)` の目的語を、中に書きます。
+  /// at school。名詞にかかります。目的語は `{ }` の中に書きます。
   public func at<N>(
-    @_NounObjectBuilder content object: () -> _Object<AtPreposition, N>
+    @_NounObjectBuilder _ object: () -> _Object<AtPreposition, N>
   ) -> DeterminedNoun<ModifiedNoun<Content, At<N>>, D> { inserting(object().phrase) }
 
-  /// `.from(…)` の目的語を、中に書きます。
+  /// from school。名詞にかかります。目的語は `{ }` の中に書きます。
   public func from<N>(
-    @_NounObjectBuilder content object: () -> _Object<FromPreposition, N>
+    @_NounObjectBuilder _ object: () -> _Object<FromPreposition, N>
   ) -> DeterminedNoun<ModifiedNoun<Content, From<N>>, D> { inserting(object().phrase) }
 
-  /// `.with(…)` の目的語を、中に書きます。
+  /// with him。名詞にかかります。目的語は `{ }` の中に書きます。
   public func with<N>(
-    @_NounObjectBuilder content object: () -> _Object<WithPreposition, N>
+    @_NounObjectBuilder _ object: () -> _Object<WithPreposition, N>
   ) -> DeterminedNoun<ModifiedNoun<Content, With<N>>, D> { inserting(object().phrase) }
 
-  /// `.about(…)` の目的語を、中に書きます。
+  /// about the movie。名詞にかかります。目的語は `{ }` の中に書きます。
   public func about<N>(
-    @_NounObjectBuilder content object: () -> _Object<AboutPreposition, N>
+    @_NounObjectBuilder _ object: () -> _Object<AboutPreposition, N>
   ) -> DeterminedNoun<ModifiedNoun<Content, About<N>>, D> { inserting(object().phrase) }
 }
 
@@ -256,14 +273,14 @@ public enum _ObjectBuilder {
   public static func buildBlock<H: VerbHeaded, P, N: PrepositionObject>(
     _ object: N
   ) -> _Attached<H, P, _Becomes<ModifiedVerb<H.Predicate, PrepositionalPhrase<P, N>>, H.Saturation>> {
-    _Attached { $0.modified(PrepositionalPhrase(object)) }
+    _Attached { $0.modified(PrepositionalPhrase(filledWith: object)) }
   }
 
   // to school
   public static func buildBlock<H: VerbHeaded, P: TakesActivityPlace, N: ActivityPlaceNoun>(
     _ place: N
   ) -> _Attached<H, P, _Becomes<ModifiedVerb<H.Predicate, PrepositionalPhrase<P, N>>, H.Saturation>> {
-    _Attached { $0.modified(PrepositionalPhrase(place)) }
+    _Attached { $0.modified(PrepositionalPhrase(filledWith: place)) }
   }
 
   // the table that he left it on ▢
@@ -305,7 +322,7 @@ public struct _Object<P: Preposition, N: PrepositionObject>: Sendable {
 @resultBuilder
 public enum _NounObjectBuilder {
   public static func buildBlock<P, N: PrepositionObject>(_ object: N) -> _Object<P, N> {
-    _Object(phrase: PrepositionalPhrase(object))
+    _Object(phrase: PrepositionalPhrase(filledWith: object))
   }
 
   @available(*, unavailable, message: "可算名詞の単数には a / the / my などが必要です")

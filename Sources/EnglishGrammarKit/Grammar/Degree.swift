@@ -1,8 +1,23 @@
 // 程度。形容詞と副詞に、「どのくらい」を足します。
 //
-//     Tall().degree { Very() }                      very tall
-//     Quickly().degree { As() }                     as quickly
-//     Quickly().degree { As { He { Can() } } }      as quickly as he can
+//     // very tall
+//     Tall().degree {
+//       Very()
+//     }
+//
+//     // as quickly
+//     Quickly().degree {
+//       As()
+//     }
+//
+//     // as quickly as he can
+//     Quickly().degree {
+//       As {
+//         He {
+//           Can()
+//         }
+//       }
+//     }
 //
 // 中心は、いつも形容詞か副詞です。程度の語が付いても、働きは変わりません。
 // だから、文に付ける場所（.adverb や補語）は、as があるかどうかを知りません。
@@ -87,9 +102,31 @@ extension Graded: Adverbial where Base: Adverb, Degree: _ComparesAdverb {
 extension Gradable {
   /// 程度の語を付けます。
   ///
-  /// - 正: `Quickly().degree { Very() }` → very quickly
-  /// - 正: `Quickly().degree { As { He { Can() } } }` → as quickly as he can
-  /// - 誤: `Married().degree { Very() }` → married には程度がない
+  /// - 正: very quickly
+  ///
+  ///   ```swift
+  ///   Quickly().degree {
+  ///     Very()
+  ///   }
+  ///   ```
+  /// - 正: as quickly as he can
+  ///
+  ///   ```swift
+  ///   Quickly().degree {
+  ///     As {
+  ///       He {
+  ///         Can()
+  ///       }
+  ///     }
+  ///   }
+  ///   ```
+  /// - 誤: married には程度がない
+  ///
+  ///   ```swift
+  ///   Married().degree {
+  ///     Very()
+  ///   }
+  ///   ```
   public func degree<D: DegreeWord>(_ word: () -> D) -> Graded<Self, D> { Graded(base: self, degree: word()) }
 }
 
@@ -132,7 +169,13 @@ public struct Very: DegreeWord, _BeforeNoun, _ComparesAdverb {
 }
 
 extension DegreeWord where Self == Very {
-  /// `Very()` と同じです: `Quickly().degree { .very }`
+  /// `Very()` と同じ:
+  ///
+  /// ```swift
+  /// Quickly().degree {
+  ///   .very
+  /// }
+  /// ```
   public static var very: Self { Very() }
 }
 
@@ -143,11 +186,19 @@ extension DegreeWord where Self == Very {
 /// 何と同じくらいかは、中に節で書きます。その節を連れてくるのが2つめの as で、型では ``ComparisonClause`` です。
 ///
 /// ```swift
-/// He { Run() }.adverb {
+/// He {
+///   Run()
+/// }
+/// .adverb {
 ///   Quickly().degree {
-///     As { He { Can() } }
+///     As {
+///       He {
+///         Can()
+///       }
+///     }
 ///   }
 /// }
+///
 /// // He runs as quickly as he can.
 /// ```
 ///
@@ -314,9 +365,36 @@ extension VerbHeaded {
   ///
   /// `very` や `as … as` が付いた副詞も、同じ場所に入ります。
   ///
-  /// - 正: `He { Run() }.adverb { Quickly() }` → He runs quickly.
-  /// - 正: `He { Run() }.adverb { Always() }` → He always runs.
-  /// - 誤: `He { Run() }.adverb { Tall() }` → 動詞にかかるのは副詞
+  /// - 正: He runs quickly.
+  ///
+  ///   ```swift
+  ///   He {
+  ///     Run()
+  ///   }
+  ///   .adverb {
+  ///     Quickly()
+  ///   }
+  ///   ```
+  /// - 正: He always runs.
+  ///
+  ///   ```swift
+  ///   He {
+  ///     Run()
+  ///   }
+  ///   .adverb {
+  ///     Always()
+  ///   }
+  ///   ```
+  /// - 誤: 動詞にかかるのは副詞
+  ///
+  ///   ```swift
+  ///   He {
+  ///     Run()
+  ///   }
+  ///   .adverb {
+  ///     Tall()
+  ///   }
+  ///   ```
   public func adverb<A: Adverbial>(
     @_AdverbBuilder content adverb: () -> _AttachedAdverb<Self, A>
   ) -> Modified<A> { modified(adverb().adverb) }

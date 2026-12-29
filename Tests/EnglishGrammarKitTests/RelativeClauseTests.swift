@@ -6,13 +6,12 @@ import Testing
   @Test func missingObject() {
     let sentence = She {
       PickUp {
-        Phone()
-          .the()
+        The { Phone() }
           .old()
           .that { phone in
             He { Leave { phone } }
               .tense(Past())
-              .on(Table().the())
+              .on { The { Table() } }
           }
       }
     }
@@ -39,13 +38,13 @@ import Testing
   }
 
   @Test func missingSubject() {
-    let sentence = I { See { Student().the().who { student in student { Study { English() } } } } }
+    let sentence = I { See { The { Student() }.who { student in student { Study { English() } } } } }
     #expect(sentence.render().text == "I see the student who studies English.")
   }
 
   @Test func missingPrepositionObject() {
-    let sentence = Table().the().that { table in
-      He { Leave { Phone().the() } }.tense(Past()).on(table)
+    let sentence = The { Table() }.that { table in
+      He { Leave { The { Phone() } } }.tense(Past()).on { table }
     }.predicate { Be { Old() } }
       .render()
 
@@ -58,7 +57,7 @@ import Testing
   }
 
   @Test func omittedPronoun() {
-    let sentence = Phone().the().that(.omitted) { phone in He { Leave { phone } }.tense(Past()) }.predicate {
+    let sentence = The { Phone() }.that(.omitted) { phone in He { Leave { phone } }.tense(Past()) }.predicate {
       Be { Old() }
     }
     .render()
@@ -70,39 +69,39 @@ import Testing
   }
 
   @Test func agreementReachesTheClause() {
-    let students = Student().plural().the().who { student in student { Study() } }
+    let students = The { Student().plural() }.who { student in student { Study() } }
     #expect(students { Be { Busy() } }.render().text == "The students who study are busy.")
 
-    let student = Student().the().who { student in student { Study() } }
+    let student = The { Student() }.who { student in student { Study() } }
     #expect(student { Be { Busy() } }.render().text == "The student who studies is busy.")
   }
 
   @Test func tenseFlowsIn() {
-    let leftPhone = Phone().the().that { phone in He { Leave { phone } } }
+    let leftPhone = The { Phone() }.that { phone in He { Leave { phone } } }
     #expect(She { PickUp { leftPhone } }.tense(Past()).render().text == "She picked up the phone that he left.")
 
     // The tense closest to the verb wins.
-    let own = Phone().the().that { phone in He { Like { phone } }.tense(Present()) }
+    let own = The { Phone() }.that { phone in He { Like { phone } }.tense(Present()) }
     #expect(She { PickUp { own } }.tense(Past()).render().text == "She picked up the phone that he likes.")
   }
 
   @Test func negationQuestionAndTimeStayOutside() {
-    let leftPhone = Phone().the().that { phone in He { Leave { phone } } }
+    let leftPhone = The { Phone() }.that { phone in He { Leave { phone } } }
     #expect(
       She { PickUp { leftPhone } }.negative().question().tense(Past(Yesterday())).render().text
         == "Did she not pick up the phone that he left yesterday?")
   }
 
   @Test func negationInside() {
-    let sentence = I { Like { Man().the().who { man in man { Like { Dog().plural() } }.negative(.contracted) } } }
+    let sentence = I { Like { The { Man() }.who { man in man { Like { Dog().plural() } }.negative(.contracted) } } }
     #expect(sentence.render().text == "I like the man who doesn't like dogs.")
   }
 
   @Test func nested() {
     let sentence = I {
       See {
-        Man().the().who { man in
-          man { Buy { Phone().the().that { phone in She { Leave { phone } } } } }
+        The { Man() }.who { man in
+          man { Buy { The { Phone() }.that { phone in She { Leave { phone } } } } }
         }
       }
     }
@@ -114,8 +113,8 @@ import Testing
   @Test func nestedGaps() {
     let sentence = I {
       See {
-        Phone().the().that { phone in
-          Man().the().who { man in man { Leave() } }.predicate {
+        The { Phone() }.that { phone in
+          The { Man() }.who { man in man { Leave() } }.predicate {
             Give {
               She()
               phone
@@ -133,7 +132,7 @@ import Testing
       He {
         Give {
           what
-          To { Friend().the().who { friend in friend { Come() } } }
+          To { The { Friend() }.who { friend in friend { Come() } } }
         }
       }
     }

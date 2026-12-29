@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  She { Watch { He(); Open { Box().the() }.perfect() } }
+  She { Watch { He(); Open { The { Box() } }.perfect() } }

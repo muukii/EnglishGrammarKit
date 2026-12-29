@@ -1,7 +1,20 @@
 // 動詞の枠。動詞は、目的語などを { } の中に受け取って、動詞句になります。
 //
-//     Buy { A { Gift() } }           動詞句
-//     She { Buy { A { Gift() } } }   主語の中に書くと、節
+//     // 動詞句
+//     Buy {
+//       A {
+//         Gift()
+//       }
+//     }
+//
+//     // 主語の中に書くと、節
+//     She {
+//       Buy {
+//         A {
+//           Gift()
+//         }
+//       }
+//     }
 //
 // どの部品を取れるかは、動詞の分類（VerbClasses.swift）で決まります。
 // { } の中から文型を選ぶ所は、Nesting.swift にあります。
@@ -57,7 +70,13 @@ extension VerbFrame: Nominal, SubjectPosition, _Argument where Saturation == Sub
 // MARK: - 目的語も補語も取らない動詞
 
 extension IntransitiveVerb {
-  /// 中に書くものがない動詞句です: `She { Sleep() }`
+  /// 中に書くものがない動詞句:
+  ///
+  /// ```swift
+  /// She {
+  ///   Sleep()
+  /// }
+  /// ```
   public func callAsFunction() -> VerbFrame<Self, SV, Subjectless> { VerbFrame(SV()) }
 }
 
@@ -73,21 +92,54 @@ extension Verb {
 extension DitransitiveVerb where Self: ComplexTransitiveVerb {
   /// 第4文型 SVOO です。彼に先生を作る。
   ///
-  /// - 正: `She { Make(indirectObject: .he, directObject: A { Teacher() }) }` → She makes him a teacher.
+  /// - 正: She makes him a teacher.
+  ///
+  ///   ```swift
+  ///   She {
+  ///     Make(
+  ///       indirectObject: .he,
+  ///       directObject: A {
+  ///         Teacher()
+  ///       }
+  ///     )
+  ///   }
+  ///   ```
   public func callAsFunction<I: NounPhrase, D: NounPhrase>(indirectObject: I, directObject: D)
     -> VerbFrame<Self, SVOO<I, D>, Subjectless>
   where D.Form: DirectObjectForm { VerbFrame(SVOO(indirectObject: indirectObject, directObject: directObject)) }
 
   /// 第5文型 SVOC です。彼を先生にする。補語が人なら、目的語と数をそろえます。
   ///
-  /// - 正: `She { Make(object: .he, complement: A { Teacher() }) }` → She makes him a teacher.
+  /// - 正: She makes him a teacher.
+  ///
+  ///   ```swift
+  ///   She {
+  ///     Make(
+  ///       object: .he,
+  ///       complement: A {
+  ///         Teacher()
+  ///       }
+  ///     )
+  ///   }
+  ///   ```
   public func callAsFunction<O: NounPhrase, C: NounPhrase>(object: O, complement: C)
     -> VerbFrame<Self, SVOC<O, C>, Subjectless>
   where C.Referent == Person, O.Number == C.Number { VerbFrame(SVOC(object: object, complement: complement)) }
 
   /// 第5文型 SVOC です。彼らをチームにする。
   ///
-  /// - 正: `She { Make(object: .they, complement: A { Team() }) }` → She makes them a team.
+  /// - 正: She makes them a team.
+  ///
+  ///   ```swift
+  ///   She {
+  ///     Make(
+  ///       object: .they,
+  ///       complement: A {
+  ///         Team()
+  ///       }
+  ///     )
+  ///   }
+  ///   ```
   public func callAsFunction<O: NounPhrase, C: NounPhrase>(object: O, complement: C)
     -> VerbFrame<Self, SVOC<O, C>, Subjectless>
   where C.Referent == Thing { VerbFrame(SVOC(object: object, complement: complement)) }

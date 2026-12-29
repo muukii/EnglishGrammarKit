@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  Phone().many()
+  Many { Phone() }

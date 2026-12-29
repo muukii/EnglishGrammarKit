@@ -59,12 +59,6 @@ extension _DoneAction: _FitsThing {}
 @available(*, unavailable, message: "be の後ろに動詞の原形を置けるのは、主語の中に do があるときだけです: All he did was treat you.")
 extension _DoneAction: _FitsFormalIt {}
 
-extension SubjectWithDo {
-  /// All he did was treat you. 主語の do が何をすることかを、原形で続けます。
-  public func predicate<P: VerbHeaded>(_ phrase: P) -> PredicateClause<Self, P, P.Saturation.WithSubject>
-  where P.Saturation: _PredicateState, P.Predicate._SubjectDemand == _DoneAction { joined(with: phrase) }
-}
-
 extension _PredicateBuilder {
   // all he did was treat you
   public static func buildBlock<S: SubjectWithDo, P: VerbHeaded>(_ phrase: P) -> _Predicated<S, P, P.Saturation.WithSubject>

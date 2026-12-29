@@ -89,7 +89,7 @@ private struct Emma: ProperNoun, RefersToPerson { static let spelling = Spelling
         She {
           Put {
             It()
-            On(Table().the())
+            On { The { Table() } }
           }
         }) == [
           "She puts it on the table.", "She put it on the table.", "She does not put it on the table.",
@@ -117,8 +117,8 @@ private struct Emma: ProperNoun, RefersToPerson { static let spelling = Spelling
     #expect(I { Be { Busy() } }.render().text == "I am busy.")
     #expect(You { Be { Busy() } }.render().text == "You are busy.")
     #expect(We { Be { Busy() } }.tense(Past()).render().text == "We were busy.")
-    #expect(Phone().plural().these().predicate { Be { Old() } }.render().text == "These phones are old.")
-    #expect(Water().the().predicate { Be { Good() } }.render().text == "The water is good.")
+    #expect(These { Phone().plural() }.predicate { Be { Old() } }.render().text == "These phones are old.")
+    #expect(The { Water() }.predicate { Be { Good() } }.render().text == "The water is good.")
   }
 
   @Test func negation() {
@@ -136,25 +136,25 @@ private struct Emma: ProperNoun, RefersToPerson { static let spelling = Spelling
     #expect(I { Be { Busy() } }.question().render().text == "Am I busy?")
     #expect(I { Be { Busy() } }.question().negative(.contracted).render().text == "Am I not busy?")
     #expect(
-      Phone().the().predicate { Be { Old() } }.question().negative(.contracted).render().text
+      The { Phone() }.predicate { Be { Old() } }.question().negative(.contracted).render().text
         == "Isn't the phone old?")
   }
 
   @Test func questionWords() {
     #expect(What { thing in She { PickUp { thing } } }.tense(Past()).render().text == "What did she pick up?")
     #expect(
-      Who { person in person { PickUp { Phone().the() } } }.tense(Past()).render().text == "Who picked up the phone?")
+      Who { person in person { PickUp { The { Phone() } } } }.tense(Past()).render().text == "Who picked up the phone?")
     #expect(Who { person in person { PickUp { It() } } }.negative().render().text == "Who does not pick it up?")
-    #expect(Who { person in She { Go() }.with(person) }.tense(Past()).render().text == "Who did she go with?")
-    #expect(What { thing in thing { Be { On(Table().the()) } } }.render().text == "What is on the table?")
-    #expect(What { thing in She { Talk() }.about(thing) }.render().text == "What does she talk about?")
+    #expect(Who { person in She { Go() }.with { person } }.tense(Past()).render().text == "Who did she go with?")
+    #expect(What { thing in thing { Be { On { The { Table() } } } } }.render().text == "What is on the table?")
+    #expect(What { thing in She { Talk() }.about { thing } }.render().text == "What does she talk about?")
     #expect(What { thing in It { Be { thing } } }.render().text == "What is it?")
     #expect(What { thing in They { Listen { To { thing } } } }.render().text == "What do they listen to?")
     #expect(What { thing in They { Read { thing } } }.render().text == "What do they read?")
   }
 
   @Test func particles() {
-    #expect(She { PickUp { Phone().the() } }.render().text == "She picks up the phone.")
+    #expect(She { PickUp { The { Phone() } } }.render().text == "She picks up the phone.")
     #expect(She { PickUp { Emma() } }.render().text == "She picks up Emma.")
     #expect(She { PickUp { He() } }.render().text == "She picks him up.")
   }

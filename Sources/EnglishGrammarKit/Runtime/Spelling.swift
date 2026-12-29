@@ -8,7 +8,8 @@ public enum InitialSound: Sendable, Hashable { case vowel, consonant }
 ///
 /// ```swift
 /// Spelling("advice")
-/// Spelling("honesty", sound: .vowel)   // つづりと違う音で始まる
+///
+/// Spelling("honesty", sound: .vowel)  // つづりと違う音で始まる
 /// ```
 public struct Spelling: Sendable, Hashable {
   let text: String
@@ -64,12 +65,16 @@ public struct AdjectiveForm: Sendable, Hashable {
 /// 規則動詞は原形だけを書きます。不規則な形だけ、足して書きます。
 ///
 /// ```swift
-/// VerbForms("work")                                      // works, worked
-/// VerbForms("buy", past: "bought")                       // 過去分詞も bought
+/// VerbForms("work")  // works, worked
+///
+/// VerbForms("buy", past: "bought")  // 過去分詞も bought
+///
 /// VerbForms("go", past: "went", pastParticiple: "gone")  // 過去形と過去分詞が違う動詞
-/// VerbForms("stop", past: "stopped", ing: "stopping")    // 子音を重ねる動詞
+///
+/// VerbForms("stop", past: "stopped", ing: "stopping")  // 子音を重ねる動詞
 /// VerbForms("have", thirdSingular: "has", past: "had")
-/// VerbForms("pick", particle: "up")                      // 句動詞 pick up
+///
+/// VerbForms("pick", particle: "up")  // 句動詞 pick up
 /// ```
 public struct VerbForms: Sendable, Hashable {
   let base: String

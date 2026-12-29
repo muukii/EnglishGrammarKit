@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  She { Give { He(); Book().a() } }.to(She())
+  She { Give { He(); A { Book() } } }.to { She() }

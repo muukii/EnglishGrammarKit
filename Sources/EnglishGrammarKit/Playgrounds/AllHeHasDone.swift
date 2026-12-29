@@ -7,11 +7,24 @@ internal import Playgrounds
 
 #Playground("All he has done was treat you to a coffee") {
   let sentence = All().that(.omitted) { all in
-    He { Do { all } }.perfect().tense(.present)
+    He {
+      Do {
+        all
+      }
+    }
+    .perfect()
+    .tense(.present)
   }
   .predicate {
     Be {
-      Treat { You() }.to { A { Coffee().serving() } }
+      Treat {
+        You()
+      }
+      .to {
+        A {
+          Coffee().serving()
+        }
+      }
     }
   }
   .tense(.past)
@@ -24,10 +37,21 @@ internal import Playgrounds
 // to を付けた形。この補語は名詞の働きをするので、主語に do がなくても書けます
 #Playground("All he did was to treat you") {
   let sentence = All().that(.omitted) { all in
-    He { Do { all } }.tense(.past)
+    He {
+      Do {
+        all
+      }
+    }
+    .tense(.past)
   }
   .predicate {
-    Be { ToInfinitive { Treat { You() } } }
+    Be {
+      ToInfinitive {
+        Treat {
+          You()
+        }
+      }
+    }
   }
   .tense(.past)
   .render()
@@ -37,11 +61,27 @@ internal import Playgrounds
 
 // 間違いの例。// を外すと「主語の中に do があるときだけです」というエラーになります。
 #Playground("without do") {
-  // _ = She { Be { Treat { You() } } }
+  // _ = She {
+  //   Be {
+  //     Treat {
+  //       You()
+  //     }
+  //   }
+  // }
 
   // _ = All().that(.omitted) { all in
-  //   He { Like { all } }
+  //   He {
+  //     Like {
+  //       all
+  //     }
+  //   }
   // }
-  // .predicate { Be { Treat { You() } } }
+  // .predicate {
+  //   Be {
+  //     Treat {
+  //       You()
+  //     }
+  //   }
+  // }
 }
 #endif

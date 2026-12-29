@@ -33,8 +33,7 @@ func require<T>(
 
 /// protocolではなく、関数に付いている説明。鍵は、囲んでいる型と宣言です。
 enum Explanation {
-  static let bareSingular = member("_BareSingular / public func predicate<P: VerbHeaded>(_ phrase: P)")
-  static let nounBeforeClause = member("_BareSingular / public func that<C: VerbHeaded>(_ clause: (Gap<Self>)")
+  static let bareSingular = member("_BareSingular / public func that<C: VerbHeaded>(_ clause: (Gap<Self>)")
   static let part = member("_PartsBuilder / public static func buildBlock<V: Verb, X>(_ part: X)")
   static let noParts = member("Verb / public func callAsFunction()")
   static let twoNouns = member("_PartsBuilder / public static func buildBlock<V: Verb, O: _Argument, X: NounPhrase>(_ first: O, _ second: X)")
@@ -46,7 +45,7 @@ enum Explanation {
   static let elliptical = member("VerbHeaded where Saturation: Elliptical / public func render()")
 
   static let all = [
-    bareSingular, nounBeforeClause, part, noParts, twoNouns, ambiguousNouns, nounAndAdjective, twoParts, modalAfterTense,
+    bareSingular, part, noParts, twoNouns, ambiguousNouns, nounAndAdjective, twoParts, modalAfterTense,
     elliptical,
   ]
 
@@ -76,7 +75,7 @@ extension Noun_: TakesAnyAdjective where N.Form: TakesAdjective {
 
 protocol TakesOn { static func apply(_ noun: Any) -> any NounHeaded }
 extension Noun_: TakesOn where N.Form: TakesPrepositionalPhrase {
-  static func apply(_ noun: Any) -> any NounHeaded { (noun as! N).on(The { Table() }) }
+  static func apply(_ noun: Any) -> any NounHeaded { (noun as! N).on { The { Table() } } }
 }
 
 protocol TakesGeneralDeterminer { static func apply(_ noun: Any, _ determiner: any _GeneralDeterminer) -> any NounHeaded }
@@ -144,22 +143,22 @@ enum Joining<S: NounPhrase, P: ReadyPredicate> {}
 
 protocol JoinsSubjectWithDo { static func apply(_ subject: Any, _ predicate: Any) -> any PlainClause }
 extension Joining: JoinsSubjectWithDo where S: SubjectWithDo, P._SubjectDemand == _DoneAction {
-  static func apply(_ subject: Any, _ predicate: Any) -> any PlainClause { (subject as! S).predicate(predicate as! P) }
+  static func apply(_ subject: Any, _ predicate: Any) -> any PlainClause { (subject as! S).predicate { predicate as! P } }
 }
 
 protocol JoinsOnePerson { static func apply(_ subject: Any, _ predicate: Any) -> any PlainClause }
 extension Joining: JoinsOnePerson where S.Referent == Person, S.Number == Singular, P._SubjectDemand: _FitsOnePerson {
-  static func apply(_ subject: Any, _ predicate: Any) -> any PlainClause { (subject as! S).predicate(predicate as! P) }
+  static func apply(_ subject: Any, _ predicate: Any) -> any PlainClause { (subject as! S).predicate { predicate as! P } }
 }
 
 protocol JoinsManyPeople { static func apply(_ subject: Any, _ predicate: Any) -> any PlainClause }
 extension Joining: JoinsManyPeople where S.Referent == Person, S.Number == Plural, P._SubjectDemand: _FitsManyPeople {
-  static func apply(_ subject: Any, _ predicate: Any) -> any PlainClause { (subject as! S).predicate(predicate as! P) }
+  static func apply(_ subject: Any, _ predicate: Any) -> any PlainClause { (subject as! S).predicate { predicate as! P } }
 }
 
 protocol JoinsThing { static func apply(_ subject: Any, _ predicate: Any) -> any PlainClause }
 extension Joining: JoinsThing where S.Referent == Thing, P._SubjectDemand: _FitsThing {
-  static func apply(_ subject: Any, _ predicate: Any) -> any PlainClause { (subject as! S).predicate(predicate as! P) }
+  static func apply(_ subject: Any, _ predicate: Any) -> any PlainClause { (subject as! S).predicate { predicate as! P } }
 }
 
 enum Moving<C: PlainClause> {}

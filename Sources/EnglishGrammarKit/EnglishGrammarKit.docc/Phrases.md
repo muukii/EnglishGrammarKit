@@ -23,26 +23,40 @@ phone は語で、the phone は句です。限定詞を付けると、型も変�
 Phone()
 // 型: Phone
 
-The { Phone() }
+The {
+  Phone()
+}
 // 型: DeterminedNoun<Phone, The>
 
-The { Phone().old() }
+The {
+  Phone().old()
+}
 // 型: DeterminedNoun<ModifiedNoun<Phone, Old>, The>
 ```
 
 the は [old phone] というまとまりの外側に付きます。`{ }` の入れ子が、そのまとまりです。
 
-`Phone().the().old()` のように、ドットでも書けます。the と old のどちらを先に書いても、同じ型になります。
+`The { Phone() }.old()` のように、ドットでも書けます。the と old のどちらを先に書いても、同じ型になります。
 
 形容詞を付けただけでは、まだ名詞句になりません。old phone は、名詞と名詞句の途中の形です。
 
 ```swift
-She { Buy { The { Phone().old() } } }
+She {
+  Buy {
+    The {
+      Phone().old()
+    }
+  }
+}
 // → She buys the old phone.
 ```
 
 ```swift
-She { Buy { Phone().old() } }
+She {
+  Buy {
+    Phone().old()
+  }
+}
 // error: 可算名詞の単数には a / the / my などが必要です
 ```
 
@@ -61,21 +75,53 @@ a / the / my / this は同じ場所に入るので、2つは付けられませ�
 | the, my | どれにも |
 
 ```swift
-She { Buy { Many { Phone().plural() } } }
+She {
+  Buy {
+    Many {
+      Phone().plural()
+    }
+  }
+}
 // → She buys many phones.
 
-She { Like { This { Water() } } }
+She {
+  Like {
+    This {
+      Water()
+    }
+  }
+}
 // → She likes this water.
 ```
 
 ```swift
-She { Buy { The { My { Phone() } } } }
+She {
+  Buy {
+    The {
+      My {
+        Phone()
+      }
+    }
+  }
+}
 // error: a / the / my / this などは、1つの名詞に1つだけです
 
-She { Buy { A { Water() } } }
+She {
+  Buy {
+    A {
+      Water()
+    }
+  }
+}
 // error: 不可算名詞に a / every は付きません
 
-She { Buy { Much { Phone().plural() } } }
+She {
+  Buy {
+    Much {
+      Phone().plural()
+    }
+  }
+}
 // error: 可算名詞には much ではなく many を使います
 ```
 
@@ -84,7 +130,11 @@ She { Buy { Much { Phone().plural() } } }
 ``PluralNoun`` と ``UncountableNoun`` は、そのままで名詞句です。the や my を付けることもできます。
 
 ```swift
-She { Like { Dog().plural().big() } }
+She {
+  Like {
+    Dog().plural().big()
+  }
+}
 // → She likes big dogs.
 ```
 
@@ -93,10 +143,32 @@ She { Like { Dog().plural().big() } }
 ``PrepositionalPhrase`` は、前置詞と目的語のまとまりです。名詞に付けると形容詞の働き、節に付けると副詞の働きをします。英文が同じでも、型は違います。
 
 ```swift
-I { See { The { Man() }.in { The { Room() } } } }
+I {
+  See {
+    The {
+      Man()
+    }
+    .in {
+      The {
+        Room()
+      }
+    }
+  }
+}
 // → I see the man in the room.
 
-I { See { The { Man() } } }.in { The { Room() } }
+I {
+  See {
+    The {
+      Man()
+    }
+  }
+}
+.in {
+  The {
+    Room()
+  }
+}
 // → I see the man in the room.
 ```
 
@@ -105,14 +177,24 @@ I { See { The { Man() } } }.in { The { Room() } }
 前置詞の後ろにも名詞句が要ります。
 
 ```swift
-She { Go() }.to { City() }
+She {
+  Go()
+}
+.to {
+  City()
+}
 // error: 可算名詞の単数には a / the / my などが必要です
 ```
 
 go to school のように、本来の目的で行く場所だけは、冠詞が要りません（``ActivityPlaceNoun``）。
 
 ```swift
-She { Go() }.to { School() }
+She {
+  Go()
+}
+.to {
+  School()
+}
 // → She goes to school.
 ```
 

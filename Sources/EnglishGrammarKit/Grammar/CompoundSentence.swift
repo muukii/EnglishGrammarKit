@@ -44,48 +44,48 @@ where Second.Saturation: Independent {
 // つなぐ文の前は平叙文です。最後の文だけは、疑問文にもできます。
 extension Clause where Saturation: Statement {
   /// 〜、そして…
-  public func and<C: Clause>(_ clause: C) -> CompoundSentence<Self, And, C> where C.Saturation: Independent {
-    CompoundSentence(first: self, second: clause)
+  public func and<C: Clause>(_ clause: () -> C) -> CompoundSentence<Self, And, C> where C.Saturation: Independent {
+    CompoundSentence(first: self, second: clause())
   }
   /// 〜、しかし…
-  public func but<C: Clause>(_ clause: C) -> CompoundSentence<Self, But, C> where C.Saturation: Independent {
-    CompoundSentence(first: self, second: clause)
+  public func but<C: Clause>(_ clause: () -> C) -> CompoundSentence<Self, But, C> where C.Saturation: Independent {
+    CompoundSentence(first: self, second: clause())
   }
   /// 〜、または…
-  public func or<C: Clause>(_ clause: C) -> CompoundSentence<Self, Or, C> where C.Saturation: Independent {
-    CompoundSentence(first: self, second: clause)
+  public func or<C: Clause>(_ clause: () -> C) -> CompoundSentence<Self, Or, C> where C.Saturation: Independent {
+    CompoundSentence(first: self, second: clause())
   }
   /// 〜、だから…
-  public func so<C: Clause>(_ clause: C) -> CompoundSentence<Self, So, C> where C.Saturation: Independent {
-    CompoundSentence(first: self, second: clause)
+  public func so<C: Clause>(_ clause: () -> C) -> CompoundSentence<Self, So, C> where C.Saturation: Independent {
+    CompoundSentence(first: self, second: clause())
   }
 }
 
 extension CompoundSentence where Second.Saturation: Statement {
-  public func and<N: Clause>(_ clause: N) -> CompoundSentence<Self, And, N> where N.Saturation: Independent {
-    CompoundSentence<Self, And, N>(first: self, second: clause)
+  public func and<N: Clause>(_ clause: () -> N) -> CompoundSentence<Self, And, N> where N.Saturation: Independent {
+    CompoundSentence<Self, And, N>(first: self, second: clause())
   }
-  public func but<N: Clause>(_ clause: N) -> CompoundSentence<Self, But, N> where N.Saturation: Independent {
-    CompoundSentence<Self, But, N>(first: self, second: clause)
+  public func but<N: Clause>(_ clause: () -> N) -> CompoundSentence<Self, But, N> where N.Saturation: Independent {
+    CompoundSentence<Self, But, N>(first: self, second: clause())
   }
-  public func or<N: Clause>(_ clause: N) -> CompoundSentence<Self, Or, N> where N.Saturation: Independent {
-    CompoundSentence<Self, Or, N>(first: self, second: clause)
+  public func or<N: Clause>(_ clause: () -> N) -> CompoundSentence<Self, Or, N> where N.Saturation: Independent {
+    CompoundSentence<Self, Or, N>(first: self, second: clause())
   }
-  public func so<N: Clause>(_ clause: N) -> CompoundSentence<Self, So, N> where N.Saturation: Independent {
-    CompoundSentence<Self, So, N>(first: self, second: clause)
+  public func so<N: Clause>(_ clause: () -> N) -> CompoundSentence<Self, So, N> where N.Saturation: Independent {
+    CompoundSentence<Self, So, N>(first: self, second: clause())
   }
 }
 
 extension VerbHeaded where Saturation == Subjectless {
   @available(*, unavailable, message: "but や and でつなぐのは、主語のある文どうしです")
-  public func and<C: Clause>(_ clause: C) -> Self { self }
+  public func and<C: Clause>(_ clause: () -> C) -> Self { self }
   @available(*, unavailable, message: "but や and でつなぐのは、主語のある文どうしです")
-  public func but<C: Clause>(_ clause: C) -> Self { self }
+  public func but<C: Clause>(_ clause: () -> C) -> Self { self }
 }
 
 extension VerbHeaded where Saturation == Asked {
   @available(*, unavailable, message: "疑問文の後ろに文はつなげません。疑問文は最後に置きます")
-  public func and<C: Clause>(_ clause: C) -> Self { self }
+  public func and<C: Clause>(_ clause: () -> C) -> Self { self }
   @available(*, unavailable, message: "疑問文の後ろに文はつなげません。疑問文は最後に置きます")
-  public func but<C: Clause>(_ clause: C) -> Self { self }
+  public func but<C: Clause>(_ clause: () -> C) -> Self { self }
 }

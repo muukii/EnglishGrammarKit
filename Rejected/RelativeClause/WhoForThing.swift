@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  Phone().the().who { phone in He { Leave { phone } } }
+  The { Phone() }.who { phone in He { Leave { phone } } }

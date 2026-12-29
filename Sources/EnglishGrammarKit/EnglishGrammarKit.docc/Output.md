@@ -7,11 +7,19 @@
 ```swift
 let sentence = She {
   Buy {
-    A { Book() }.to { book in Read { book } }
+    A {
+      Book()
+    }
+    .to { book in
+      Read {
+        book
+      }
+    }
   }
 }
 .tense(.past)
 .render()
+
 print(sentence.text)
 print(sentence.tree.treeDescription)
 ```

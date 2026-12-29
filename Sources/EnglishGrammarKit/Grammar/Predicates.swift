@@ -1,6 +1,14 @@
 // 主語から文を書く形。主語を決めてから、述語を続けます。
 //
-//     She { Buy { A { Phone().old() } } }.tense(.past)
+//     She {
+//       Buy {
+//         A {
+//           Phone().old()
+//         }
+//       }
+//     }
+//     .tense(.past)
+//
 //     // She bought an old phone.
 
 /// 主語の場所に置けるもの。名詞の働きをするもの（``Nominal``）か、空いた場所（``Gap``）です。
@@ -69,68 +77,4 @@ extension SubjectPosition {
   func joined<P: VerbHeaded, State: Saturation>(with phrase: P) -> PredicateClause<Self, P, State> {
     SubjectPredicate(finiteness: UnstatedTense(), subject: self, predicate: phrase._structure.predicate)
   }
-}
-
-// There is one overload for each kind of subject, and the rules are conformances instead of more overloads.
-// The overloads of nested predicates multiply, and with too many of them the compiler can't explain a mistake
-// in a long sentence anymore.
-
-extension Nominal {
-  /// 述語を続けて、節にします。主語から文を書き始めるときの形です。
-  ///
-  /// 述語は、主語を書かない動詞句です。`She { … }` と書いても、同じ型になります。
-  ///
-  /// - 正: `She().predicate(Buy { A { Gift() } })` → She buys a gift.
-  /// - 誤: `Phone().predicate(Be { Old() })` → 可算名詞の単数は、まだ主語になれない
-  @_disfavoredOverload
-  public func predicate<P: VerbHeaded>(_ phrase: P) -> PredicateClause<Self, P, P.Saturation.WithSubject>
-  where P.Saturation: _PredicateState, P.Predicate._SubjectDemand == _AnySubject { joined(with: phrase) }
-}
-
-extension Nominal where Referent == Person, Number == Singular {
-  /// She is a teacher. 人が人であると言うときは、単数・複数をそろえます。
-  public func predicate<P: VerbHeaded>(_ phrase: P) -> PredicateClause<Self, P, P.Saturation.WithSubject>
-  where P.Saturation: _PredicateState, P.Predicate._SubjectDemand: _FitsOnePerson { joined(with: phrase) }
-}
-
-extension Nominal where Referent == Person, Number == Plural {
-  /// They are teachers. / They are a team.
-  public func predicate<P: VerbHeaded>(_ phrase: P) -> PredicateClause<Self, P, P.Saturation.WithSubject>
-  where P.Saturation: _PredicateState, P.Predicate._SubjectDemand: _FitsManyPeople { joined(with: phrase) }
-}
-
-extension Nominal where Referent == Thing {
-  /// The problem is my friends. 主語が物なら、数はそろわなくてもかまいません。
-  public func predicate<P: VerbHeaded>(_ phrase: P) -> PredicateClause<Self, P, P.Saturation.WithSubject>
-  where P.Saturation: _PredicateState, P.Predicate._SubjectDemand: _FitsThing { joined(with: phrase) }
-}
-
-extension Gap where Missing.Referent == Person, Missing.Number == Singular {
-  /// 主語が空いた節にします: the man who `▢ left`
-  public func predicate<P: VerbHeaded>(_ phrase: P) -> PredicateClause<Self, P, MissingSubject<Missing>>
-  where P.Saturation: _GapPredicateState, P.Predicate._SubjectDemand: _FitsOnePerson { joined(with: phrase) }
-}
-
-extension Gap where Missing.Referent == Person, Missing.Number == Plural {
-  /// 主語が空いた節にします: the men who `▢ are teachers`
-  public func predicate<P: VerbHeaded>(_ phrase: P) -> PredicateClause<Self, P, MissingSubject<Missing>>
-  where P.Saturation: _GapPredicateState, P.Predicate._SubjectDemand: _FitsManyPeople { joined(with: phrase) }
-}
-
-extension Gap where Missing.Referent == Thing {
-  /// 主語が空いた節にします: the phone that `▢ is old`
-  public func predicate<P: VerbHeaded>(_ phrase: P) -> PredicateClause<Self, P, MissingSubject<Missing>>
-  where P.Saturation: _GapPredicateState, P.Predicate._SubjectDemand: _FitsThing { joined(with: phrase) }
-}
-
-extension FormalIt {
-  /// It is great to watch movies. 形式主語の後ろには、本当の主語まで書いた述語を続けます。
-  public func predicate<P: VerbHeaded>(_ phrase: P) -> PredicateClause<Self, P, P.Saturation.WithSubject>
-  where P.Saturation: _PredicateState, P.Predicate._SubjectDemand: _FitsFormalIt { joined(with: phrase) }
-}
-
-extension _BareSingular {
-  @available(*, unavailable, message: "可算名詞の単数には a / the / my などが必要です")
-  public func predicate<P: VerbHeaded>(_ phrase: P) -> PredicateClause<FormalIt, P, P.Saturation.WithSubject>
-  where P.Saturation: _PredicateState { fatalError() }
 }

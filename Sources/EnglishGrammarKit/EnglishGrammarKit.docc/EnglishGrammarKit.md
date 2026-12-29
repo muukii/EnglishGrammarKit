@@ -9,7 +9,9 @@ Swiftの型で読む、英語の文法書です。
 ```swift
 She {
   Buy {
-    A { Phone().old() }
+    A {
+      Phone().old()
+    }
   }
 }
 .tense(.past)
@@ -19,7 +21,11 @@ She {
 `{ }` の中は、ないと成り立たない部品です。ドットは、外せる修飾語と、時制や否定です。
 
 ```swift
-She { Buy { Phone().old() } }
+She {
+  Buy {
+    Phone().old()
+  }
+}
 // error: 可算名詞の単数には a / the / my などが必要です
 ```
 

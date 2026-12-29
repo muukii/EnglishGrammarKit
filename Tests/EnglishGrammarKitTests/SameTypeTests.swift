@@ -20,66 +20,56 @@ private func same<T: NounPhrase>(
   }
 }
 
+/// The words of a noun phrase as the object of a sentence.
+private func words(_ phrase: some NounPhrase) -> String {
+  String(I { See { phrase } }.render().text.dropFirst("I see ".count).dropLast())
+}
+
 @Suite struct SameTypeTests {
 
   @Test func subjectFirst() {
     same(
-      She().predicate(Buy { Phone().a().old() }).tense(Past()),
-      She { Buy { Phone().old().a() } }.tense(Past()),
+      She { Buy { A { Phone() }.old() } }.tense(Past()),
+      She { Buy { A { Phone().old() } } }.tense(Past()),
       "She bought an old phone.")
-    same(She().predicate(Sleep()), She { Sleep() }, "She sleeps.")
-    same(
-      They().predicate(Be { Teacher().plural() }), They { Be { Teacher().plural() } },
-      "They are teachers.")
-    same(
-      She().predicate(
-        Give {
-          He()
-          Book().a()
-        }),
+    #expect(She { Sleep() }.render().text == "She sleeps.")
+    #expect(They { Be { Teacher().plural() } }.render().text == "They are teachers.")
+    #expect(
       She {
         Give {
           He()
-          Book().a()
+          A { Book() }
         }
-      }, "She gives him a book.")
-    same(
-      She().predicate(Listen { To { Music() } }), She { Listen { To { Music() } } }, "She listens to music.")
-    same(
-      FormalIt().predicate(
-        Be {
-          Great()
-          ToInfinitive { Watch { Movie().plural() } }
-        }),
+      }.render().text == "She gives him a book.")
+    #expect(She { Listen { To { Music() } } }.render().text == "She listens to music.")
+    #expect(
       FormalIt {
         Be {
           Great()
           ToInfinitive { Watch { Movie().plural() } }
         }
-      },
-      "It is great to watch movies.")
-    same(
-      Gerund { Buy { Gift().plural() } }.predicate(Be { Stressful() }),
-      Gerund { Buy { Gift().plural() } }.predicate { Be { Stressful() } }, "Buying gifts is stressful.")
+      }.render().text == "It is great to watch movies.")
+    #expect(
+      Gerund { Buy { Gift().plural() } }.predicate { Be { Stressful() } }.render().text == "Buying gifts is stressful.")
   }
 
   @Test func modifiersOfThePredicate() {
     same(
-      She().predicate(Buy { Phone().a() }.manner(Quickly())).tense(Past()),
-      She { Buy { Phone().a() } }.tense(Past()).manner(Quickly()),
+      She { Buy { A { Phone() } }.manner(Quickly()) }.tense(Past()),
+      She { Buy { A { Phone() } } }.tense(Past()).manner(Quickly()),
       "She quickly bought a phone.")
     same(
-      She().predicate(Come().purpose(See { He() })).tense(Past()),
-      She { Come() }.tense(Past()).purpose(See { He() }), "She came to see him.")
+      She { Come().purpose { See { He() } } }.tense(Past()),
+      She { Come() }.tense(Past()).purpose { See { He() } }, "She came to see him.")
     same(
-      She().predicate(Eat().at(School()).negative()).tense(Past()),
-      She { Eat() }.tense(Past()).negative().at(School()), "She did not eat at school.")
+      She { Eat().at { School() }.negative() }.tense(Past()),
+      She { Eat() }.tense(Past()).negative().at { School() }, "She did not eat at school.")
     same(
-      She().predicate(Eat().perfect()), She { Eat() }.perfect(), "She has eaten.")
+      She { Eat().perfect() }, She { Eat() }.perfect(), "She has eaten.")
   }
 
   @Test func auxiliaries() {
-    let eat = She().predicate(Eat())
+    let eat = She { Eat() }
     same(eat.negative().perfect().tense(Past()), eat.tense(Past()).perfect().negative(), "She had not eaten.")
     same(eat.perfect().modal(Can()).negative(), eat.negative().modal(Can()).perfect(), "She cannot have eaten.")
     same(eat.question().tense(Past()).negative(), eat.negative().tense(Past()).question(), "Did she not eat?")
@@ -90,51 +80,50 @@ private func same<T: NounPhrase>(
   }
 
   @Test func wordsAroundANoun() {
-    same(Phone().a().old(), Phone().old().a(), "an old phone")
-    same(Phone().the().old().black(), Phone().old().the().black(), "the old black phone")
-    same(Phone().the().old().black(), Phone().old().black().the(), "the old black phone")
-    same(Phone().old().plural().the(), Phone().plural().the().old(), "the old phones")
-    same(Phone().the().on(Table().the()), Phone().on(Table().the()).the(), "the phone on the table")
-    same(Phone().on(Table().the()).plural().the(), Phone().plural().the().on(Table().the()), "the phones on the table")
-    same(Coffee().the().good(), Coffee().good().the(), "the good coffee")
+    same(A { Phone() }.old(), A { Phone().old() }, "an old phone")
+    same(The { Phone() }.old().black(), The { Phone().old() }.black(), "the old black phone")
+    same(The { Phone() }.old().black(), The { Phone().old().black() }, "the old black phone")
+    same(The { Phone().old().plural() }, The { Phone().plural() }.old(), "the old phones")
+    same(The { Phone() }.on { The { Table() } }, The { Phone().on { The { Table() } } }, "the phone on the table")
+    same(
+      The { Phone().on { The { Table() } }.plural() }, The { Phone().plural() }.on { The { Table() } },
+      "the phones on the table")
+    same(The { Coffee() }.good(), The { Coffee().good() }, "the good coffee")
   }
 
   @Test func insideRelativeClauses() {
     same(
-      Phone().the().old().that { phone in He().predicate(Leave { phone }).tense(Past()) },
-      Phone().old().the().that { phone in He { Leave { phone } }.tense(Past()) },
+      The { Phone() }.old().that { phone in He { Leave { phone } }.tense(Past()) },
+      The { Phone().old() }.that { phone in He { Leave { phone } }.tense(Past()) },
       "the old phone that he left")
+    #expect(words(The { Man() }.who { man in man { Leave() }.tense(Past()) }) == "the man who left")
     same(
-      Man().the().who { man in man.predicate(Leave()).tense(Past()) },
-      Man().the().who { man in man { Leave() }.tense(Past()) },
-      "the man who left")
-    same(
-      Table().the().that { table in He().predicate(Leave { It() }.on(table)).tense(Past()) },
-      Table().the().that { table in He { Leave { It() } }.tense(Past()).on(table) },
+      The { Table() }.that { table in He { Leave { It() }.on { table } }.tense(Past()) },
+      The { Table() }.that { table in He { Leave { It() } }.tense(Past()).on { table } },
       "the table that he left it on")
     same(
-      Woman().the().who { woman in woman.predicate(Buy { Phone().a().old() }).tense(Past()) },
-      Woman().the().who { woman in woman { Buy { Phone().old().a() } }.tense(Past()) },
+      The { Woman() }.who { woman in woman { Buy { A { Phone() }.old() } }.tense(Past()) },
+      The { Woman() }.who { woman in woman { Buy { A { Phone().old() } } }.tense(Past()) },
       "the woman who bought an old phone")
   }
 
   @Test func questionsWithAGap() {
     same(
-      What { thing in She().predicate(PickUp { thing }) }.tense(Past()),
+      What { thing in She { PickUp { thing } } }.tense(Past()),
       What { thing in She { PickUp { thing } }.tense(Past()) }, "What did she pick up?")
     same(
-      Who { person in person.predicate(Leave()) }.tense(Past()), Who { person in person { Leave() }.tense(Past()) },
+      Who { person in person { Leave() } }.tense(Past()), Who { person in person { Leave() }.tense(Past()) },
       "Who left?")
   }
 
   /// Subject first, then the predicate, with the tense in front of both.
   @Test func theTypeReadsInOrder() {
     #expect(
-      String(describing: type(of: She().predicate(Buy { Phone().a().old() }).tense(Past())))
+      String(describing: type(of: She { Buy { A { Phone() }.old() } }.tense(Past())))
         == "SubjectPredicate<Past<NoTime>, She, VerbFrame<BuyVerb, SVO<DeterminedNoun<ModifiedNoun<Phone, Old>, IndefiniteArticle>>, Subjectless>, Affirmative, SimpleAspect, Complete>"
     )
     #expect(
-      String(describing: type(of: Buy { Gift().a() }))
+      String(describing: type(of: Buy { A { Gift() } }))
         == "VerbFrame<BuyVerb, SVO<DeterminedNoun<Gift, IndefiniteArticle>>, Subjectless>")
   }
 }

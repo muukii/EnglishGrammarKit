@@ -5,4 +5,4 @@ import EnglishGrammarKit
 struct Emma: ProperNoun, RefersToPerson { static let spelling = Spelling("Emma") }
 
 let sentence =
-  Emma().my()
+  My { Emma() }

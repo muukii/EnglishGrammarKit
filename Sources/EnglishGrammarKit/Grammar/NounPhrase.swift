@@ -1,9 +1,18 @@
 // 名詞と名詞句。
 //
-//     Phone()              語（Noun）        まだ文に入れられない
-//     Phone().old()        名詞と形容詞       まだ文に入れられない
-//     Phone().the()        句（NounPhrase）   主語や目的語になれる
-//     Phone().the().old()  句（NounPhrase）
+//     Phone()  // 語（Noun）。まだ文に入れられない
+//     Phone().old()  // 名詞と形容詞。まだ文に入れられない
+//
+//     // 句（NounPhrase）。主語や目的語になれる
+//     The {
+//       Phone()
+//     }
+//
+//     // 句（NounPhrase）
+//     The {
+//       Phone()
+//     }
+//     .old()
 
 /// 名詞を中心にしたまとまり。名詞1語か、名詞句か、その途中（old phone）です。
 ///
@@ -16,11 +25,25 @@
 /// 書いたことは、すべて型に残ります。
 ///
 /// ```swift
-/// Phone()                 // Phone
-/// Phone().the()           // DeterminedNoun<Phone, The>
-/// Phone().the().old()     // DeterminedNoun<ModifiedNoun<Phone, Old>, The>
-/// Phone().old().the()     // DeterminedNoun<ModifiedNoun<Phone, Old>, The>
-/// Phone().plural()        // PluralNoun<Phone>
+/// Phone()  // Phone
+///
+/// // DeterminedNoun<Phone, The>
+/// The {
+///   Phone()
+/// }
+///
+/// // DeterminedNoun<ModifiedNoun<Phone, Old>, The>
+/// The {
+///   Phone()
+/// }
+/// .old()
+///
+/// // DeterminedNoun<ModifiedNoun<Phone, Old>, The>
+/// The {
+///   Phone().old()
+/// }
+///
+/// Phone().plural()  // PluralNoun<Phone>
 /// ```
 ///
 /// 書く順は自由ですが、型は文法のまとまりの順になります。内側から、複数形、形容詞や前置詞句、限定詞、
@@ -198,7 +221,13 @@ extension UncountableNoun {
 /// 飲み物。量で言うときは不可算名詞で、1杯ずつ数えるときは可算名詞です。
 ///
 /// - 正: `She drinks coffee.` / `He treated her to a coffee.`
-/// - 誤: `A { Coffee() }` → 1杯分にしてから数える: `A { Coffee().serving() }`
+/// - 誤: coffee は不可算名詞。1杯分にしてから数える: `A { Coffee().serving() }`
+///
+///   ```swift
+///   A {
+///     Coffee()
+///   }
+///   ```
 ///
 /// 用語: このパッケージの名前です。不可算名詞を、1杯の意味で可算名詞に使うこと（two coffees）をもとにしています。
 ///
@@ -265,7 +294,15 @@ public protocol Pronoun: Word, _PrimitiveNounPhrase {}
 ///
 /// 主格と目的格は、置く場所から自動で決まります。`She()` を目的語に渡せば her になります。
 ///
-/// - 正: `She likes him.` ← `She { Like { He() } }`
+/// - 正: She likes him.
+///
+///   ```swift
+///   She {
+///     Like {
+///       He()
+///     }
+///   }
+///   ```
 /// - 誤: `Old she left.`
 ///
 /// 用語: personal pronoun（人称代名詞）。文法の用語です。
@@ -335,8 +372,16 @@ public protocol RefersToPerson: NounHeaded where Referent == Person {}
 /// 限定詞は、この外側に付きます。a を先に書いても、型は a [old phone] の順です。
 ///
 /// ```swift
-/// Phone().a().old()  // DeterminedNoun<ModifiedNoun<Phone, Old>, IndefiniteArticle>
-/// Phone().old().a()  // DeterminedNoun<ModifiedNoun<Phone, Old>, IndefiniteArticle>
+/// // DeterminedNoun<ModifiedNoun<Phone, Old>, IndefiniteArticle>
+/// A {
+///   Phone()
+/// }
+/// .old()
+///
+/// // DeterminedNoun<ModifiedNoun<Phone, Old>, IndefiniteArticle>
+/// A {
+///   Phone().old()
+/// }
 /// ```
 ///
 /// いくつも付けたときは、書いた順に外側へ重なります。
@@ -383,8 +428,36 @@ extension NounHeaded {
 /// 節の中の空いた場所（``Gap``）は、説明されている名詞句（先行詞）の型を覚えています。
 /// だから、形容詞や限定詞は、節より先に付けます。
 ///
-/// - 正: `Phone().the().old().that { phone in He { Leave { phone } } }`
-/// - 誤: `Phone().the().that { phone in He { Leave { phone } } }.old()`
+/// - 正:
+///
+///   ```swift
+///   The {
+///     Phone()
+///   }
+///   .old()
+///   .that { phone in
+///     He {
+///       Leave {
+///         phone
+///       }
+///     }
+///   }
+///   ```
+/// - 誤:
+///
+///   ```swift
+///   The {
+///     Phone()
+///   }
+///   .that { phone in
+///     He {
+///       Leave {
+///         phone
+///       }
+///     }
+///   }
+///   .old()
+///   ```
 ///
 /// 用語: このパッケージの名前です。後ろから説明する修飾語（postmodifier）の付いた名詞句です。
 ///

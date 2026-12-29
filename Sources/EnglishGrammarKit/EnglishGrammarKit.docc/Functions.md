@@ -23,22 +23,49 @@
 主語や目的語になります。名詞句だけでなく、動名詞や to 不定詞も主語になれます。
 
 ```swift
-The { Movie() }.predicate { Be { Great() } }
+The {
+  Movie()
+}
+.predicate {
+  Be {
+    Great()
+  }
+}
 // → The movie is great.
 
-Gerund { Watch { Movie().plural() } }
-  .predicate { Be { Great() } }
+Gerund {
+  Watch {
+    Movie().plural()
+  }
+}
+.predicate {
+  Be {
+    Great()
+  }
+}
 // → Watching movies is great.
 
-ToInfinitive { See { She() } }
-  .predicate { Be { Great() } }
+ToInfinitive {
+  See {
+    She()
+  }
+}
+.predicate {
+  Be {
+    Great()
+  }
+}
 // → To see her is great.
 ```
 
 語としては名詞でも、限定詞のない phone には、まだこの働きがありません。
 
 ```swift
-Phone { Be { Old() } }
+Phone {
+  Be {
+    Old()
+  }
+}
 // error: 可算名詞の単数には a / the / my などが必要です
 ```
 
@@ -47,18 +74,40 @@ Phone { Be { Old() } }
 名詞にかかります。1語なら前から、句や節なら後ろからです。
 
 ```swift
-She { Read { The { Book().old() } } }
+She {
+  Read {
+    The {
+      Book().old()
+    }
+  }
+}
 // → She reads the old book.
 
 She {
-  Read { The { Book() }.on { The { Table() } } }
+  Read {
+    The {
+      Book()
+    }
+    .on {
+      The {
+        Table()
+      }
+    }
+  }
 }
 // → She reads the book on the table.
 
 She {
   Read {
-    The { Book() }.that { book in
-      He { Buy { book } }
+    The {
+      Book()
+    }
+    .that { book in
+      He {
+        Buy {
+          book
+        }
+      }
     }
   }
 }
@@ -66,7 +115,14 @@ She {
 
 She {
   Want {
-    A { Book() }.to { book in Read { book } }
+    A {
+      Book()
+    }
+    .to { book in
+      Read {
+        book
+      }
+    }
   }
 }
 // → She wants a book to read.
@@ -77,16 +133,40 @@ She {
 動詞にかかります。外しても、文は成り立ちます。
 
 ```swift
-She { Come() }.manner(.quietly)
+She {
+  Come()
+}
+.manner(.quietly)
 // → She quietly comes.
 
-She { Come() }.with { He() }
+She {
+  Come()
+}
+.with {
+  He()
+}
 // → She comes with him.
 
-She { Come() }.purpose(See { He() })
+She {
+  Come()
+}
+.purpose {
+  See {
+    He()
+  }
+}
 // → She comes to see him.
 
-She { Come() }.tense(.past(Last { Night() }))
+She {
+  Come()
+}
+.tense(
+  .past {
+    Last {
+      Night()
+    }
+  }
+)
 // → She came last night.
 ```
 
@@ -95,7 +175,13 @@ She { Come() }.tense(.past(Last { Night() }))
 主語か目的語が、何であるか、どうであるかを説明します。副詞は補語になりません。
 
 ```swift
-She { Be { A { Teacher() } } }
+She {
+  Be {
+    A {
+      Teacher()
+    }
+  }
+}
 // → She is a teacher.
 
 She {
@@ -106,8 +192,20 @@ She {
 }
 // → She makes him happy.
 
-The { Problem() }
-  .predicate { Be { ToInfinitive { Buy { A { Gift() } } } } }
+The {
+  Problem()
+}
+.predicate {
+  Be {
+    ToInfinitive {
+      Buy {
+        A {
+          Gift()
+        }
+      }
+    }
+  }
+}
 // → The problem is to buy a gift.
 ```
 

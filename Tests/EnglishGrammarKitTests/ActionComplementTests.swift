@@ -13,9 +13,9 @@ private func text(_ sentence: some Sentence) -> String { sentence.render().text 
         All().that(.omitted) { all in He { Do { all } }.perfect().tense(Present()) }
           .predicate { Be { Treat { You() }.to { A { Coffee().serving() } } } }
           .tense(Past())) == "All he has done was treat you to a coffee.")
-    #expect(text(allHeDid.predicate { Be { Treat { You() } } }.tense(Past())) == "All he did was treat you.")
+    #expect(text(allHeDid { Be { Treat { You() } } }.tense(Past())) == "All he did was treat you.")
     #expect(
-      text(allHeDid.predicate { Be { ToInfinitive { Treat { You() } } } }.tense(Past()))
+      text(allHeDid { Be { ToInfinitive { Treat { You() } } } }.tense(Past()))
         == "All he did was to treat you.")
     #expect(
       text(
@@ -27,20 +27,20 @@ private func text(_ sentence: some Sentence) -> String { sentence.render().text 
   }
 
   @Test func questionsAndNegatives() {
-    #expect(text(allHeDid.predicate { Be { Treat { You() } } }.tense(Past()).question()) == "Was all he did treat you?")
+    #expect(text(allHeDid { Be { Treat { You() } } }.tense(Past()).question()) == "Was all he did treat you?")
     #expect(
-      text(allHeDid.predicate { Be { Treat { You() } } }.negative().tense(Past())) == "All he did was not treat you.")
+      text(allHeDid { Be { Treat { You() } } }.negative().tense(Past())) == "All he did was not treat you.")
   }
 
   @Test func everyWayOfWritingHasTheSameType() {
-    let nested = allHeDid.predicate { Be { Treat { You() } } }
+    let nested = allHeDid { Be { Treat { You() } } }
     #expect(type(of: nested) == type(of: allHeDid { Be { Treat { You() } } }))
     #expect(type(of: nested) == type(of: allHeDid { Be { Treat { You() } } }))
     #expect(MemoryLayout.size(ofValue: nested) == 0)
   }
 
   @Test func allIsAnOrdinarySubjectToo() {
-    #expect(text(allHeDid.predicate { Be { Great() } }.tense(Past())) == "All he did was great.")
+    #expect(text(allHeDid { Be { Great() } }.tense(Past())) == "All he did was great.")
     #expect(text(She { Do { All().that(.omitted) { all in She { Want { all } } } } }) == "She does all she wants.")
   }
 
@@ -51,7 +51,7 @@ private func text(_ sentence: some Sentence) -> String { sentence.render().text 
 
   @Test func theTreeShowsWhatDoLeavesOpen() {
     #expect(
-      allHeDid.predicate { Be { Treat { You() } } }.tense(Past()).render().tree.treeDescription == """
+      allHeDid { Be { Treat { You() } } }.tense(Past()).render().tree.treeDescription == """
         was  … 文の中心
         ├─ All  … was の主語
         │  └─ did  … どの All かを説明する節

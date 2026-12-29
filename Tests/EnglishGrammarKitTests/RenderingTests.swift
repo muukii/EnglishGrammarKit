@@ -41,10 +41,10 @@ import Testing
         in: She {
           Put {
             It()
-            On(Table().the())
+            On { The { Table() } }
           }
         }.render()) == .place)
-    #expect(role(of: "on", in: It { Be { On(Table().the()) } }.render()) == .place)
+    #expect(role(of: "on", in: It { Be { On { The { Table() } } } }.render()) == .place)
     #expect(role(of: "to", in: She { Listen { To { Music() } } }.render()) == .prepositionalPhrase)
     #expect(
       role(

@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  Phone().plural().every()
+  Every { Phone().plural() }

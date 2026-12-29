@@ -19,7 +19,7 @@ private struct ForgottenPhone<Owner: NounPhrase>: NounPhrase {
   let owner: Owner
 
   var body: some NounPhrase<Described, Singular, Thing> {
-    Phone().the().old().that { phone in owner { Leave { phone } }.tense(Past()) }
+    The { Phone() }.old().that { phone in owner { Leave { phone } }.tense(Past()) }
   }
 }
 
@@ -27,16 +27,16 @@ private struct MorningRoutine<Drinker: NounPhrase>: Clause, Sentence {
   let drinker: Drinker
 
   var body: some PlainClause<DrinkVerb> {
-    drinker { Drink { Coffee() } }.frequency(Always()).at(School())
+    drinker { Drink { Coffee() } }.frequency(Always()).at { School() }
   }
 }
 
 @Suite struct ExtensionTests {
 
   @Test func newWords() {
-    #expect(I { Buy { Keyboard().a().new() } }.tense(Past()).render().text == "I bought a new keyboard.")
-    #expect(I { Like { Keyboard().the().adjective(Heavy()) } }.render().text == "I like the heavy keyboard.")
-    #expect(I { Buy { Hour().a() } }.render().text == "I buy an hour.")
+    #expect(I { Buy { A { Keyboard() }.new() } }.tense(Past()).render().text == "I bought a new keyboard.")
+    #expect(I { Like { The { Keyboard() }.adjective(Heavy()) } }.render().text == "I like the heavy keyboard.")
+    #expect(I { Buy { A { Hour() } } }.render().text == "I buy an hour.")
     #expect(Emma { Drink { Coffee() } }.manner(Loudly()).render().text == "Emma loudly drinks coffee.")
     #expect(
       Emma {
@@ -46,7 +46,7 @@ private struct MorningRoutine<Drinker: NounPhrase>: Clause, Sentence {
         }
       }.render().text == "Emma gives advice to him.")
     #expect(
-      Coffee().the().that { coffee in He { Drink { coffee } } }.predicate { Be { Good() } }.render().text
+      The { Coffee() }.that { coffee in He { Drink { coffee } } }.predicate { Be { Good() } }.render().text
         == "The coffee that he drinks is good.")
   }
 

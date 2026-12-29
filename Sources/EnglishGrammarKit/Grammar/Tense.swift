@@ -85,7 +85,17 @@ extension Tense {
 
 /// 現在形。主語が三人称単数なら、動詞に s が付きます。何も付けない節も現在形です。
 ///
-/// - 正: `She works every day.` ← `.tense(.present(Every { Day() }))`
+/// - 正: She works every day.
+///
+///   ```swift
+///   .tense(
+///     .present {
+///       Every {
+///         Day()
+///       }
+///     }
+///   )
+///   ```
 ///
 /// 用語: present tense（現在時制）。文法の用語です。
 ///
@@ -94,13 +104,24 @@ public struct Present<Time: PresentTime>: Tense {
   public static var _tense: _Tense { .present }
   public let _time: Time
 
-  public init(_ time: Time) { _time = time }
+  public init(_ time: Time) where Time: Adverb { _time = time }
+  public init(_ time: () -> Time) where Time: NounPhrase { _time = time() }
   public init() where Time == NoTime { _time = NoTime() }
 }
 
 /// 過去形。
 ///
-/// - 正: `She worked last night.` ← `.tense(.past(Last { Night() }))`
+/// - 正: She worked last night.
+///
+///   ```swift
+///   .tense(
+///     .past {
+///       Last {
+///         Night()
+///       }
+///     }
+///   )
+///   ```
 ///
 /// 用語: past tense（過去時制）。文法の用語です。
 ///
@@ -109,7 +130,8 @@ public struct Past<Time: PastTime>: Tense {
   public static var _tense: _Tense { .past }
   public let _time: Time
 
-  public init(_ time: Time) { _time = time }
+  public init(_ time: Time) where Time: Adverb { _time = time }
+  public init(_ time: () -> Time) where Time: NounPhrase { _time = time() }
   public init() where Time == NoTime { _time = NoTime() }
 }
 
@@ -128,11 +150,41 @@ extension Tense where Self == Past<NoTime> {
 }
 
 extension Tense {
-  /// 時を表す語句の付いた現在形。`Present(…)` と同じです: `.tense(.present(Every { Day() }))`
-  public static func present<T: PresentTime>(_ time: T) -> Self where Self == Present<T> { Present(time) }
+  /// 時の副詞の付いた現在形: `.tense(.present(.today))`
+  public static func present<T: PresentTime & Adverb>(_ time: T) -> Self where Self == Present<T> { Present(time) }
 
-  /// 時を表す語句の付いた過去形。`Past(…)` と同じです: `.tense(.past(Yesterday()))`
-  public static func past<T: PastTime>(_ time: T) -> Self where Self == Past<T> { Past(time) }
+  /// 時を表す句の付いた現在形です。句は `{ }` の中に書きます。
+  ///
+  /// - 正: She works every day.
+  ///
+  ///   ```swift
+  ///   .tense(
+  ///     .present {
+  ///       Every {
+  ///         Day()
+  ///       }
+  ///     }
+  ///   )
+  ///   ```
+  public static func present<T: PresentTime & NounPhrase>(_ time: () -> T) -> Self where Self == Present<T> { Present(time) }
+
+  /// 時の副詞の付いた過去形: `.tense(.past(.yesterday))`
+  public static func past<T: PastTime & Adverb>(_ time: T) -> Self where Self == Past<T> { Past(time) }
+
+  /// 時を表す句の付いた過去形です。句は `{ }` の中に書きます。
+  ///
+  /// - 正: She worked last night.
+  ///
+  ///   ```swift
+  ///   .tense(
+  ///     .past {
+  ///       Last {
+  ///         Night()
+  ///       }
+  ///     }
+  ///   )
+  ///   ```
+  public static func past<T: PastTime & NounPhrase>(_ time: () -> T) -> Self where Self == Past<T> { Past(time) }
 }
 
 extension VerbHeaded where Finiteness == UnstatedTense {
@@ -143,10 +195,18 @@ extension VerbHeaded where Finiteness == UnstatedTense {
   /// 節に自分の `tense` があれば、そちらが勝ちます。
   ///
   /// ```swift
-  /// She { Leave() }.tense(.past)
+  /// She {
+  ///   Leave()
+  /// }
+  /// .tense(.past)
+  ///
   /// // SubjectPredicate<Past<NoTime>, She, …>
   ///
-  /// She { Leave() }.tense(Past())
+  /// She {
+  ///   Leave()
+  /// }
+  /// .tense(Past())
+  ///
   /// // 同じ型
   /// ```
   public func tense<T: Tense>(

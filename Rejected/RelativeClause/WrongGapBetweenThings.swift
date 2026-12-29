@@ -3,6 +3,6 @@
 import EnglishGrammarKit
 
 let sentence =
-  Table().the().that { table in
-    She { Leave { Phone().the().that { phone in He { Use { table } } } } }.on(table)
+  The { Table() }.that { table in
+    She { Leave { The { Phone() }.that { phone in He { Use { table } } } } }.on { table }
   }

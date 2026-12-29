@@ -12,10 +12,10 @@ private func text(_ sentence: some Sentence) -> String { sentence.render().text 
     #expect(
       text(He { Run() }.adverb { Quickly().degree { As { He { Can() } } } }) == "He runs as quickly as he can.")
     #expect(
-      text(She { Work() }.adverb { Hard().degree { Very() } }.at { School().the() })
+      text(She { Work() }.adverb { Hard().degree { Very() } }.at { The { School() } })
         == "She works very hard at the school.")
     #expect(
-      text(She { Work() }.adverb { Hard().degree { As { She { Could() } } } }.tense(Past()).at { School().the() })
+      text(She { Work() }.adverb { Hard().degree { As { She { Could() } } } }.tense(Past()).at { The { School() } })
         == "She worked at the school as hard as she could.")
     #expect(
       text(She { Go() }.adverb { Often().degree { As { She { Can() } } } }.to { School() })
@@ -54,7 +54,7 @@ private func text(_ sentence: some Sentence) -> String { sentence.render().text 
           }
         }) == "It is very good to see her.")
     #expect(
-      text(She { Buy { A { Phone().adjective(Old().degree { Very() }) } } }.tense(Past()))
+      text(She { Buy { A { Phone().adjective { Old().degree { Very() } } } } }.tense(Past()))
         == "She bought a very old phone.")
   }
 

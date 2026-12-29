@@ -4,10 +4,18 @@ import EnglishGrammarKit
 
 // The compiler has to find the reason before it gives up on a sentence of this length.
 let sentence =
-  Gerund { Buy { Gift().plural() } }
-  .predicate { Be { Stressful() } }
+  Gerund {
+    Buy {
+      Gift().plural()
+    }
+  }
+  .predicate {
+    Be {
+      Stressful()
+    }
+  }
   .modal(Can())
-  .but(
+  .but {
     FormalIt {
       Be {
         Great()
@@ -15,7 +23,10 @@ let sentence =
           Watch {
             Phone()
             Open {
-              A { Gift() }.that(.omitted) { gift in
+              A {
+                Gift()
+              }
+              .that(.omitted) { gift in
                 You {
                   Buy {
                     TheySingular()
@@ -26,10 +37,16 @@ let sentence =
               }
             }
           }
-          .purpose(See { Their { Reaction() } })
+          .purpose {
+            See {
+              Their {
+                Reaction()
+              }
+            }
+          }
         }
       }
     }
     .modal(Can())
     .focus(Also())
-  )
+  }

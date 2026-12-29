@@ -1,8 +1,19 @@
 // 時を表す名詞句。限定詞と名詞から組み立てます。
 //
-//     Every { Day() }        every day
-//     Last { Night() }       last night
-//     This { Morning() }     this morning
+//     // every day
+//     Every {
+//       Day()
+//     }
+//
+//     // last night
+//     Last {
+//       Night()
+//     }
+//
+//     // this morning
+//     This {
+//       Morning()
+//     }
 //
 // 形はふつうの名詞句なので、主語にもなれます: Last night was great.
 // 時を表す名詞に last / this / every が付いたときだけ、前置詞なしで副詞の働きもします: She left last night.
@@ -61,7 +72,7 @@ extension IndefiniteArticle: TimeDeterminer {}
 public protocol _PresentTimeDeterminer: TimeDeterminer {}
 extension Every: _PresentTimeDeterminer {}
 extension This: _PresentTimeDeterminer {}
-@available(*, unavailable, message: "last が付いた時は、過去形と一緒に使います: .past(Last { Night() })")
+@available(*, unavailable, message: "last が付いた時は、過去形と一緒に使います: .past { Last { Night() } }")
 extension Last: _PresentTimeDeterminer {}
 
 // 名詞句のまま、副詞の働きが加わります。
@@ -75,14 +86,21 @@ extension DeterminedNoun: PresentTime where Content: RefersToTime, D: _PresentTi
 
 // MARK: - last
 
-extension NounHeaded where Self: TakesLast, Form: SingularCountForm {
-  /// last night
-  public func last() -> DeterminedNoun<Self, Last> { determined(by: Last.self) }
-}
-
 extension Last {
-  /// - 正: `Last { Night() }` → last night
-  /// - 誤: `Last { Day() }` → yesterday
+  /// - 正: last night
+  ///
+  ///   ```swift
+  ///   Last {
+  ///     Night()
+  ///   }
+  ///   ```
+  /// - 誤: last day。「昨日」は yesterday と言う
+  ///
+  ///   ```swift
+  ///   Last {
+  ///     Day()
+  ///   }
+  ///   ```
   public func callAsFunction<N: TakesLast>(_ noun: () -> N) -> DeterminedNoun<N, Self>
   where N.Form: SingularCountForm { noun().determined(by: Self.self) }
 
@@ -96,37 +114,49 @@ extension Last {
 extension Past where Time == NoTime {
   @_disfavoredOverload
   @available(*, unavailable, message: "時を表す語句ではありません。yesterday などの副詞か、every / last / this の付いた時の名詞を渡します")
-  public init(_ noun: some NounHeaded) { fatalError() }
+  public init<N: NounHeaded>(_ noun: () -> N) { fatalError() }
 
   @available(*, unavailable, message: "時を表す名詞には、last や every などの限定詞が必要です: Last { Night() }")
-  public init(_ noun: some _BareSingular) { fatalError() }
+  public init<N: _BareSingular>(_ noun: () -> N) { fatalError() }
+
+  @available(*, unavailable, message: "時を表す句は、{ } の中に書きます: .past { Last { Night() } }")
+  public init(_ noun: some NounHeaded) { fatalError() }
 }
 
 extension Present where Time == NoTime {
   @_disfavoredOverload
   @available(*, unavailable, message: "時を表す語句ではありません。yesterday などの副詞か、every / last / this の付いた時の名詞を渡します")
-  public init(_ noun: some NounHeaded) { fatalError() }
+  public init<N: NounHeaded>(_ noun: () -> N) { fatalError() }
 
   @available(*, unavailable, message: "時を表す名詞には、every や this などの限定詞が必要です: Every { Day() }")
-  public init(_ noun: some _BareSingular) { fatalError() }
+  public init<N: _BareSingular>(_ noun: () -> N) { fatalError() }
+
+  @available(*, unavailable, message: "時を表す句は、{ } の中に書きます: .present { Every { Day() } }")
+  public init(_ noun: some NounHeaded) { fatalError() }
 }
 
-// The same explanations for `.past(…)` and `.present(…)`.
+// The same explanations for `.past { … }` and `.present { … }`.
 
 extension Tense where Self == Past<NoTime> {
   @_disfavoredOverload
   @available(*, unavailable, message: "時を表す語句ではありません。yesterday などの副詞か、every / last / this の付いた時の名詞を渡します")
-  public static func past(_ noun: some NounHeaded) -> Self { fatalError() }
+  public static func past<N: NounHeaded>(_ noun: () -> N) -> Self { fatalError() }
 
   @available(*, unavailable, message: "時を表す名詞には、last や every などの限定詞が必要です: Last { Night() }")
-  public static func past(_ noun: some _BareSingular) -> Self { fatalError() }
+  public static func past<N: _BareSingular>(_ noun: () -> N) -> Self { fatalError() }
+
+  @available(*, unavailable, message: "時を表す句は、{ } の中に書きます: .past { Last { Night() } }")
+  public static func past(_ noun: some NounHeaded) -> Self { fatalError() }
 }
 
 extension Tense where Self == Present<NoTime> {
   @_disfavoredOverload
   @available(*, unavailable, message: "時を表す語句ではありません。yesterday などの副詞か、every / last / this の付いた時の名詞を渡します")
-  public static func present(_ noun: some NounHeaded) -> Self { fatalError() }
+  public static func present<N: NounHeaded>(_ noun: () -> N) -> Self { fatalError() }
 
   @available(*, unavailable, message: "時を表す名詞には、every や this などの限定詞が必要です: Every { Day() }")
-  public static func present(_ noun: some _BareSingular) -> Self { fatalError() }
+  public static func present<N: _BareSingular>(_ noun: () -> N) -> Self { fatalError() }
+
+  @available(*, unavailable, message: "時を表す句は、{ } の中に書きます: .present { Every { Day() } }")
+  public static func present(_ noun: some NounHeaded) -> Self { fatalError() }
 }

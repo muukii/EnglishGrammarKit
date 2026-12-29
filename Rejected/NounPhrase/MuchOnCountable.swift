@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  Phone().plural().much()
+  Much { Phone().plural() }

@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  She { Buy { Phone().the().that { phone in He { Leave { phone } } }.on(Table().the()) } }
+  She { Buy { The { Phone() }.that { phone in He { Leave { phone } } }.on { The { Table() } } } }

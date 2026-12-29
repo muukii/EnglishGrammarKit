@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  She { Go() }.question().but(He { Be { Busy() } })
+  She { Go() }.question().but { He { Be { Busy() } } }
