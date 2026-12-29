@@ -120,8 +120,8 @@ extension Noun_: TakesRelativeClause where N: NounPhrase, N.Form: DescribableFor
   static func apply(_ noun: Any, omitted: Bool) -> any NounHeaded {
     let noun = noun as! N
     return omitted
-      ? noun.that(.omitted) { gap in He { Leave { gap } }.tense(Past()) }
-      : noun.that { gap in He { Leave { gap } }.tense(Past()) }
+      ? noun.that(.omitted) { gap in He { Leave { gap } }.tense(.past) }
+      : noun.that { gap in He { Leave { gap } }.tense(.past) }
   }
 }
 

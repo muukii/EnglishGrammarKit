@@ -42,7 +42,7 @@ He { Run() }.adverb { Quickly().degree { As() }.degree { Very() } }
 He { Be { Tall().degree { Very() } } }
 // → He is very tall.
 
-She { Buy { A { Phone().adjective(Old().degree { Very() }) } } }.tense(Past())
+She { Buy { A { Phone().adjective(Old().degree { Very() }) } } }.tense(.past)
 // → She bought a very old phone.
 ```
 
@@ -51,7 +51,7 @@ He { Run() }.adverb { Tall().degree { Very() } }
 // error: 形容詞は動詞にかかりません
 ```
 
-`.adverb { }` は、副詞を文に付けるドットです。英文には何も足しません。語の位置は、副詞の種類で決まります。様子を表す副詞は文の終わりに入ります。動詞の前に置きたいときは、`.manner(Quickly())` と書きます。
+`.adverb { }` は、副詞を文に付けるドットです。英文には何も足しません。語の位置は、副詞の種類で決まります。様子を表す副詞は文の終わりに入ります。動詞の前に置きたいときは、`.manner(.quickly)` と書きます。
 
 ### as … as は、2つの違う語
 
@@ -187,10 +187,10 @@ She { Reply() }.adverb { Soon().degree { As { Possible() } } }
 部品を入れ替えると、同じ文法の別の文になります。
 
 ```swift
-She { Reply() }.adverb { Quickly().degree { As { Possible() } } }.modal(Should())
+She { Reply() }.adverb { Quickly().degree { As { Possible() } } }.modal(.should)
 // → She should reply as quickly as possible.
 
-She { Reply() }.adverb { Soon().degree { As { She { Can() } } } }.modal(Will())
+She { Reply() }.adverb { Soon().degree { As { She { Can() } } } }.modal(.will)
 // → She will reply as soon as she can.
 ```
 

@@ -12,7 +12,7 @@ She {
     A { Phone().old() }
   }
 }
-.tense(Past())
+.tense(.past)
 // → She bought an old phone.
 ```
 

@@ -10,7 +10,7 @@ let sentence = She {
     A { Book() }.to { book in Read { book } }
   }
 }
-.tense(Past())
+.tense(.past)
 .render()
 print(sentence.text)
 print(sentence.tree.treeDescription)

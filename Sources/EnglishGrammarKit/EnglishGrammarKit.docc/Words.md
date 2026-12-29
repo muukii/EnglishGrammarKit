@@ -100,7 +100,7 @@ The { Child() }.predicate { Be { Asleep() } }
 
 ```swift
 I {
-  See { The { Child().adjective(Asleep()) } }
+  See { The { Child().adjective(.asleep) } }
 }
 // error: asleep は名詞の前に置けません。be などの補語にします
 ```
@@ -110,24 +110,24 @@ I {
 ``Adverb`` は動詞を説明します。様子を表す副詞は動詞の前か文の終わりに、頻度を表す副詞は一般動詞の前か be の後ろに入ります。場所はライブラリが選びます。
 
 ```swift
-She { Go() }.frequency(Always())
+She { Go() }.frequency(.always)
 // → She always goes.
 
-She { Be { Busy() } }.frequency(Always())
+She { Be { Busy() } }.frequency(.always)
 // → She is always busy.
 
-She { Work() }.manner(Hard())
+She { Work() }.manner(.hard)
 // → She works hard.
 ```
 
 ```swift
-She { Work() }.manner(Good())
+She { Work() }.manner(.good)
 // error: good は形容詞です。動詞を説明するのは副詞の well です
 ```
 
-### 1語なら、ドットでも書ける
+### 1語なら、ドットで書ける
 
-`( )` に語を1つだけ渡す所では、`She()` や `Quickly()` の代わりに、ドットで書けます。SwiftUIの `.buttonStyle(.plain)` と同じ仕組みで、できる型も同じです。
+`( )` に語を1つだけ渡す所は、ドットで書けます。SwiftUIの `.buttonStyle(.plain)` と同じ仕組みです。この本の例も、この書き方です。`.always` は `Always()` を短く書いたもので、`.frequency(Always())` と書いても同じ型になります。
 
 ```swift
 She { Go() }.frequency(.always)

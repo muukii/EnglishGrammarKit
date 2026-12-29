@@ -19,7 +19,7 @@ public protocol RefersToTime: NounHeaded where Referent == Thing {}
 /// - 誤: `last day` / `last morning` → yesterday / yesterday morning
 public protocol TakesLast: RefersToTime {}
 
-@available(*, unavailable, message: "last day とは言いません。「昨日」は yesterday です: Past(Yesterday())")
+@available(*, unavailable, message: "last day とは言いません。「昨日」は yesterday です: .past(.yesterday)")
 extension Day: TakesLast {}
 
 @available(*, unavailable, message: "last morning とは言いません。「昨日の朝」は yesterday morning です")
@@ -49,7 +49,7 @@ extension IndefiniteArticle: TimeDeterminer {}
 public protocol _PresentTimeDeterminer: TimeDeterminer {}
 extension Every: _PresentTimeDeterminer {}
 extension This: _PresentTimeDeterminer {}
-@available(*, unavailable, message: "last が付いた時は、過去形と一緒に使います: Past(Last { Night() })")
+@available(*, unavailable, message: "last が付いた時は、過去形と一緒に使います: .past(Last { Night() })")
 extension Last: _PresentTimeDeterminer {}
 
 // 名詞句のまま、副詞の働きが加わります。

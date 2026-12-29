@@ -77,7 +77,7 @@ She {
 動詞にかかります。外しても、文は成り立ちます。
 
 ```swift
-She { Come() }.manner(Quietly())
+She { Come() }.manner(.quietly)
 // → She quietly comes.
 
 She { Come() }.with { He() }
@@ -86,7 +86,7 @@ She { Come() }.with { He() }
 She { Come() }.purpose(See { He() })
 // → She comes to see him.
 
-She { Come() }.tense(Past(Last { Night() }))
+She { Come() }.tense(.past(Last { Night() }))
 // → She came last night.
 ```
 

@@ -4,7 +4,7 @@
 //
 //     助動詞 + have + 動詞     can have bought
 //
-// 書く順番は自由です。.modal(Can()).perfect() でも .perfect().modal(Can()) でも、同じ文になり、同じ型になります。
+// 書く順番は自由です。.modal(.can).perfect() でも .perfect().modal(.can) でも、同じ文になり、同じ型になります。
 
 // MARK: - 助動詞
 
@@ -26,7 +26,7 @@ extension Modal {
 extension VerbHeaded where Finiteness == UnstatedTense {
   /// 助動詞を付けます。
   ///
-  /// - 正: `She().predicate(Go()).modal(Can())` → She can go.
+  /// - 正: `She().predicate(Go()).modal(.can)` → She can go.
   public func modal<M: Modal>(
     _ modal: M
   ) -> SubjectPredicate<M, Subject, Predicate, Polarity, Aspect, Saturation> {

@@ -37,7 +37,7 @@ public protocol VerbalPhrase: Phrase {}
 /// // 形容詞的用法
 /// She().predicate(Buy(object: Book().a().to { Read(object: $0) }))
 /// // 副詞的用法
-/// She().predicate(Come()).purpose(See(object: He()))
+/// She().predicate(Come()).purpose(See(object: .he))
 /// ```
 ///
 /// - 正: `She wants to buy a gift.`
@@ -80,7 +80,7 @@ extension ToInfinitive: PrepositionObject {}
 extension VerbHeaded {
   /// 目的を表す to 不定詞を付けます（副詞的用法）: She came **to see him**.
   ///
-  /// - 正: `She().predicate(Come()).purpose(See(object: He()))`
+  /// - 正: `She().predicate(Come()).purpose(See(object: .he))`
   public func purpose<C: VerbPhrase>(_ phrase: C) -> Modified<ToInfinitive<C>> where C.Saturation == Subjectless {
     modified(ToInfinitive(phrase))
   }
@@ -97,7 +97,7 @@ extension NounPhrase where Form: DescribableForm {
   /// クロージャが受け取る ``Gap`` は、前の名詞が抜けたあとの場所です。目的語にも主語にもできます。
   ///
   /// - 正: `Book().a().to { Read(object: $0) }` → a book to read
-  /// - 誤: `Book().a().to { _ in Read(object: It()) }` → a book to read it
+  /// - 誤: `Book().a().to { _ in Read(object: .it) }` → a book to read it
   public func to<C: VerbHeaded>(_ phrase: (Gap<Self>) -> C) -> DescribedNoun<Self, ToInfinitive<C>>
   where C.Saturation: IncompleteInfinitive, C.Saturation.Missing == Self, C.Finiteness: _NoStatedTense {
     described(ToInfinitive(modifier: phrase(Gap())))
