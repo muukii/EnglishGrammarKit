@@ -39,6 +39,31 @@ She { Go() }.tense(Present()).tense(Past())
 // error: 時制は1つの節に1回だけ付けます
 ```
 
+### ドットでも書ける
+
+`Past()` の代わりに `.past`、`Can()` の代わりに `.can` と書けます。どちらで書いても、同じ型です。
+
+```swift
+She { Leave() }.tense(.past)
+// 型: SubjectPredicate<Past<NoTime>, She, VerbFrame<LeaveVerb, SV, Subjectless>, Affirmative, SimpleAspect, Complete>
+
+She { Leave() }.tense(.past(.yesterday))
+// → She left yesterday.
+
+She { Leave() }.tense(.past(Last { Night() }))
+// → She left last night.
+
+She { Buy { It() } }.modal(.can).question()
+// → Can she buy it?
+```
+
+```swift
+She { Work() }.tense(.present(.yesterday))
+// error: yesterday は過去形と一緒に使います
+```
+
+ほかの語のドットは <doc:Words> にあります。
+
 ### 時を表す語は、時制と一緒に渡す
 
 yesterday は過去形とだけ使います。現在完了とも使えません。

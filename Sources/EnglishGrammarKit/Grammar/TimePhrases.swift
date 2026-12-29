@@ -98,3 +98,23 @@ extension Present where Time == NoTime {
   @available(*, unavailable, message: "時を表す名詞には、every や this などの限定詞が必要です: Every { Day() }")
   public init(_ noun: some _BareSingular) { fatalError() }
 }
+
+// The same explanations for `.past(…)` and `.present(…)`.
+
+extension Tense where Self == Past<NoTime> {
+  @_disfavoredOverload
+  @available(*, unavailable, message: "時を表す語句ではありません。yesterday などの副詞か、every / last / this の付いた時の名詞を渡します")
+  public static func past(_ noun: some NounHeaded) -> Self { fatalError() }
+
+  @available(*, unavailable, message: "時を表す名詞には、last や every などの限定詞が必要です: Last { Night() }")
+  public static func past(_ noun: some _BareSingular) -> Self { fatalError() }
+}
+
+extension Tense where Self == Present<NoTime> {
+  @_disfavoredOverload
+  @available(*, unavailable, message: "時を表す語句ではありません。yesterday などの副詞か、every / last / this の付いた時の名詞を渡します")
+  public static func present(_ noun: some NounHeaded) -> Self { fatalError() }
+
+  @available(*, unavailable, message: "時を表す名詞には、every や this などの限定詞が必要です: Every { Day() }")
+  public static func present(_ noun: some _BareSingular) -> Self { fatalError() }
+}

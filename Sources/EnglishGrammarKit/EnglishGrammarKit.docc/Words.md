@@ -125,6 +125,36 @@ She { Work() }.manner(Good())
 // error: good は形容詞です。動詞を説明するのは副詞の well です
 ```
 
+### 1語なら、ドットでも書ける
+
+`( )` に語を1つだけ渡す所では、`She()` や `Quickly()` の代わりに、ドットで書けます。SwiftUIの `.buttonStyle(.plain)` と同じ仕組みで、できる型も同じです。
+
+```swift
+She { Go() }.frequency(.always)
+// → She always goes.
+
+She { Work() }.with(.he)
+// → She works with him.
+
+Be(subject: .she, complement: .happy)
+// → She is happy.
+
+Listen(subject: .she, to: .music)
+// → She listens to music.
+```
+
+場所に合わない語は、ドットで書いても弾かれます。
+
+```swift
+She { Work() }.manner(.always)
+// error: always は頻度を表す副詞です
+
+She().predicate(Like(object: .phone))
+// error: 可算名詞の単数には a / the / my などが必要です
+```
+
+`{ }` の中では使えません。`{ .she }` だけでは、どの種類の語を探せばよいか、Swiftが決められないからです。中に書く部品は `Buy { It() }` のように書きます。1つだけ例外があり、`.degree { .very }` とは書けます。
+
 ### 単語を足す
 
 単語の性質は、準拠するprotocolで書きます。
@@ -148,6 +178,17 @@ struct DrinkVerb: IntransitiveVerb, TransitiveVerb {
 }
 let Drink = DrinkVerb()
 ```
+
+足した単語もドットで書きたいときは、その語を渡す場所のprotocolに、staticなプロパティを足します。
+
+```swift
+struct Loudly: MannerAdverb { static let text = "loudly" }
+extension MannerAdverb where Self == Loudly { static var loudly: Self { Loudly() } }
+
+// She { Work() }.manner(.loudly)
+```
+
+形容詞は ``AdjectivePhrase``、代名詞と、1語で名詞句になる名詞は ``SubjectPosition``、助動詞は ``Modal``、時の語は ``TimeExpression`` に足します。
 
 ## Topics
 

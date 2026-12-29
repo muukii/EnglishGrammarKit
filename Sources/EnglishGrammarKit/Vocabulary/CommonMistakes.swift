@@ -165,3 +165,34 @@ extension Tired: DescribesAction {}
 
 @available(*, unavailable, message: "afraid は人の気持ちです。it is ではなく I am afraid to … とします")
 extension Afraid: DescribesAction {}
+
+// ドットで書いたとき、.manner に合わない語の説明です。
+
+extension MannerAdverb where Self == Quickly {
+  @available(*, unavailable, message: "good は形容詞です。動詞を説明するのは副詞の well です")
+  public static var good: Self { Quickly() }
+
+  @available(*, unavailable, message: "always は頻度を表す副詞です。.frequency(.always) と書きます")
+  public static var always: Self { Quickly() }
+
+  @available(*, unavailable, message: "usually は頻度を表す副詞です。.frequency(.usually) と書きます")
+  public static var usually: Self { Quickly() }
+
+  @available(*, unavailable, message: "often は頻度を表す副詞です。.frequency(.often) と書きます")
+  public static var often: Self { Quickly() }
+
+  @available(*, unavailable, message: "also は焦点を当てる副詞です。.focus(.also) と書きます")
+  public static var also: Self { Quickly() }
+
+  @available(*, unavailable, message: "here は場所を表す副詞です。.place(.here) と書きます")
+  public static var here: Self { Quickly() }
+
+  @available(*, unavailable, message: "there は場所を表す副詞です。.place(.there) と書きます")
+  public static var there: Self { Quickly() }
+
+  @available(*, unavailable, message: "home は行き先を表す副詞です。.place(.home) と書きます")
+  public static var home: Self { Quickly() }
+
+  @available(*, unavailable, message: "soon は時を表す副詞です。.adverb { Soon() } と書きます")
+  public static var soon: Self { Quickly() }
+}

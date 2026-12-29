@@ -270,6 +270,23 @@ She { Reply() }.adverb { Soon().degree { As { Possible() } } }.modal(Should())
 
 外側の `.tense(Past())` は、関係代名詞の節にも届きます。節に自分の `.tense` があれば、そちらが勝ちます。
 
+### ドットでも書ける
+
+`( )` に語を1つだけ渡す所は、`.buttonStyle(.plain)` のようにドットで書けます。型は同じです。
+
+```swift
+She { Work() }.tense(.past(.yesterday))
+// → She worked yesterday.
+
+She { Work() }.modal(.can).manner(.quickly, at: .end)
+// → She can work quickly.
+
+Be(subject: .she, complement: .happy)
+// → She is happy.
+```
+
+`{ }` の中の部品は、今までどおり `Buy { It() }` と書きます。
+
 ## 単語を足す
 
 1語が1つの型です。その単語の文法は、準拠する protocol で決まります。

@@ -160,6 +160,18 @@
 | be で終わる節と比べられるのは、形容詞だけ | ``OmitsComplement`` | `Degree/AdverbComparedWithBe` | |
 | it is を省いて残せるのは、可能や必要を言う形容詞 | ``ReducedClause``, ``DescribesPossibility`` | `Degree/AsSoonAsHappy`, `Degree/ReducedAlone`, `Degree/AdverbBeforeReduction`, `Degree/AdverbAfterReduction`, `Degree/FormalItWithoutRealSubject` | |
 
+### 12. ドットで書く形
+
+ドットで書いても、規則とエラーの説明は同じです。
+
+| 規則 | 型 | 弾かれる例 | 出典 |
+|---|---|---|---|
+| `.past` と `.present` に渡せるのは、その時制と使える時の語句だけ | ``PastTime``, ``PresentTime`` | `DotSyntax/PresentWithYesterday`, `DotSyntax/PresentWithLastNight`, `DotSyntax/NightAsTime`, `DotSyntax/PhoneAsTime` | 32, 33 |
+| 時制は1つの節に1回で、助動詞とは一緒に付かない | ``Finiteness``, ``UnstatedTense`` | `DotSyntax/TenseTwice`, `DotSyntax/TenseAfterModal` | 21 |
+| 副詞は、種類に合う場所にだけ書ける | ``MannerAdverb``, ``PlaceAdverb``, ``DirectionAdverb`` | `DotSyntax/FrequencyAsManner`, `DotSyntax/AdjectiveOnVerb`, `DotSyntax/HomeWithoutMotion` | |
+| asleep などは、名詞の前に置けない | ``AttributiveAdjective`` | `DotSyntax/AsleepBeforeNoun` | 5, 6 |
+| 可算名詞の単数は、1語では名詞句にならない | ``CountableNoun``, ``NounPhrase`` | `DotSyntax/BareNoun` | 1 |
+
 ### runtimeが自動で直すこと
 
 次の規則は間違えようがないので、エラーにはなりません。書いた構造から、正しい形を選びます。
