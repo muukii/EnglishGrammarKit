@@ -14,7 +14,7 @@ extension SleepVerb: TransitiveVerb {}
 @available(*, unavailable, message: "run は「走る」の意味では自動詞です。行き先は .to { … } か .place(.home) で書きます")
 extension RunVerb: TransitiveVerb {}
 
-@available(*, unavailable, message: "arrive は自動詞です。着いた場所は .at(…) か .in(…) で書きます")
+@available(*, unavailable, message: "arrive は自動詞です。着いた場所は .at { … } か .in { … } で書きます")
 extension ArriveVerb: TransitiveVerb {}
 
 @available(*, unavailable, message: "talk は自動詞です。話題は .about { … }、相手は .to { … } で書きます")
@@ -35,7 +35,7 @@ extension LookVerb: TransitiveVerb {}
 @available(*, unavailable, message: "come は自動詞です。来る場所は .to { … } か .place(.home) で書きます")
 extension ComeVerb: TransitiveVerb {}
 
-@available(*, unavailable, message: "work は自動詞です。働く場所は .at(…) か .in(…) で書きます")
+@available(*, unavailable, message: "work は自動詞です。働く場所は .at { … } か .in { … } で書きます")
 extension WorkVerb: TransitiveVerb {}
 
 // MARK: - 前置詞を取り違えてしまう

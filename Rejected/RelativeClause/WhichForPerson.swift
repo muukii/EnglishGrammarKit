@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  Man().the().which { man in man { Leave() } }
+  The { Man() }.which { man in man { Leave() } }

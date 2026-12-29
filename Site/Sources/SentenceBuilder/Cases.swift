@@ -56,9 +56,6 @@ extension Selection {
           for question in ids(.question) {
             for tense in ids(.tense) {
               for modal in [Choices.none, "Can", "May"] {
-                // 主語も述語も長い文に時制と助動詞を両方付けると、コンパイラが時間切れになり、説明が出ないことがあります。
-                // 同じ間違いは、ほかの2つの文で確かめています。
-                if verb.contains("frame=action"), tense != Choices.none, modal != Choices.none { continue }
                 queries.append(
                   "\(verb)&perfect=\(perfect)&negative=\(negative)&question=\(question)&tense=\(tense)&modal=\(modal)")
               }

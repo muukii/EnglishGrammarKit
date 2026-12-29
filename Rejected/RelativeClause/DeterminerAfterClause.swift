@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  She { Buy { Phone().plural().that { phone in He { Leave { phone } } }.the() } }
+  She { Buy { The { Phone().plural().that { phone in He { Leave { phone } } } } } }

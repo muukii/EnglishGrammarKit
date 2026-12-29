@@ -2,10 +2,32 @@
 //
 //     let gifts = Gift().plural()
 //
-//     Buy { gifts }                   動詞句      まだ形が決まっていない
-//     Gerund { Buy { gifts } }        動名詞      buying gifts
-//     ToInfinitive { Buy { gifts } }  to 不定詞   to buy gifts
-//     Watch { He(); Buy { gifts } }   原形不定詞  watch him buy gifts
+//     // 動詞句。まだ形が決まっていない
+//     Buy {
+//       gifts
+//     }
+//
+//     // 動名詞: buying gifts
+//     Gerund {
+//       Buy {
+//         gifts
+//       }
+//     }
+//
+//     // to 不定詞: to buy gifts
+//     ToInfinitive {
+//       Buy {
+//         gifts
+//       }
+//     }
+//
+//     // 原形不定詞: watch him buy gifts
+//     Watch {
+//       He()
+//       Buy {
+//         gifts
+//       }
+//     }
 
 /// 準動詞の句。動詞句を、ほかの品詞の働きができる形に変えたものです。
 ///
@@ -37,11 +59,41 @@ public protocol VerbalPhrase: Phrase {}
 ///
 /// ```swift
 /// // 名詞的用法
-/// She { Want { ToInfinitive { Buy { Gift().a() } } } }
+/// She {
+///   Want {
+///     ToInfinitive {
+///       Buy {
+///         A {
+///           Gift()
+///         }
+///       }
+///     }
+///   }
+/// }
+///
 /// // 形容詞的用法
-/// She { Buy { Book().a().to { book in Read { book } } } }
+/// She {
+///   Buy {
+///     A {
+///       Book()
+///     }
+///     .to { book in
+///       Read {
+///         book
+///       }
+///     }
+///   }
+/// }
+///
 /// // 副詞的用法
-/// She { Come() }.purpose(See { He() })
+/// She {
+///   Come()
+/// }
+/// .purpose {
+///   See {
+///     He()
+///   }
+/// }
 /// ```
 ///
 /// - 正: `She wants to buy a gift.`
@@ -56,10 +108,15 @@ public struct ToInfinitive<Content: VerbHeaded>: VerbalPhrase, Nominal, Adjectiv
 
   let content: Content
 
-  /// 動詞句を to 不定詞にします: to buy gifts
-  public init(_ content: Content) where Content: VerbPhrase, Content.Saturation == Subjectless { self.content = content }
-
-  /// 動詞句を中に書く形です: `ToInfinitive { Buy { Gift().plural() } }`
+  /// 動詞句を中に書く形:
+  ///
+  /// ```swift
+  /// ToInfinitive {
+  ///   Buy {
+  ///     Gift().plural()
+  ///   }
+  /// }
+  /// ```
   public init(_ content: () -> Content) where Content: VerbPhrase, Content.Saturation == Subjectless { self.content = content() }
 
   /// 名詞にかかる to 不定詞。どこか1か所が空いています。
@@ -88,15 +145,26 @@ extension ToInfinitive: PrepositionObject {}
 extension VerbHeaded {
   /// 目的を表す to 不定詞を付けます（副詞的用法）: She came **to see him**.
   ///
-  /// - 正: `She { Come() }.purpose(See { He() })`
-  public func purpose<C: VerbPhrase>(_ phrase: C) -> Modified<ToInfinitive<C>> where C.Saturation == Subjectless {
-    modified(ToInfinitive(phrase))
+  /// - 正:
+  ///
+  ///   ```swift
+  ///   She {
+  ///     Come()
+  ///   }
+  ///   .purpose {
+  ///     See {
+  ///       He()
+  ///     }
+  ///   }
+  ///   ```
+  public func purpose<C: VerbPhrase>(_ phrase: () -> C) -> Modified<ToInfinitive<C>> where C.Saturation == Subjectless {
+    modified(ToInfinitive(modifier: phrase()))
   }
 }
 
 extension _VerbPhraseCore {
-  public func purpose<C: VerbPhrase>(_ phrase: C) -> ModifiedVerb<Self, ToInfinitive<C>>
-  where C.Saturation == Subjectless { modified(ToInfinitive(phrase)) }
+  public func purpose<C: VerbPhrase>(_ phrase: () -> C) -> ModifiedVerb<Self, ToInfinitive<C>>
+  where C.Saturation == Subjectless { modified(ToInfinitive(modifier: phrase())) }
 }
 
 extension NounPhrase where Form: DescribableForm {
@@ -104,8 +172,30 @@ extension NounPhrase where Form: DescribableForm {
   ///
   /// クロージャが受け取る ``Gap`` は、前の名詞が抜けたあとの場所です。目的語にも主語にもできます。
   ///
-  /// - 正: `Book().a().to { book in Read { book } }` → a book to read
-  /// - 誤: `Book().a().to { _ in Read { It() } }` → a book to read it
+  /// - 正: a book to read
+  ///
+  ///   ```swift
+  ///   A {
+  ///     Book()
+  ///   }
+  ///   .to { book in
+  ///     Read {
+  ///       book
+  ///     }
+  ///   }
+  ///   ```
+  /// - 誤: a book to read it
+  ///
+  ///   ```swift
+  ///   A {
+  ///     Book()
+  ///   }
+  ///   .to { _ in
+  ///     Read {
+  ///       It()
+  ///     }
+  ///   }
+  ///   ```
   public func to<C: VerbHeaded>(_ phrase: (Gap<Self>) -> C) -> DescribedNoun<Self, ToInfinitive<C>>
   where C.Saturation: IncompleteInfinitive, C.Saturation.Missing == Self, C.Finiteness: _NoStatedTense {
     described(ToInfinitive(modifier: phrase(Gap())))
@@ -136,10 +226,15 @@ public struct Gerund<Content: VerbPhrase>: VerbalPhrase, PrepositionObject, Nomi
 
   let content: Content
 
-  /// 動詞句を動名詞にします: buying gifts
-  public init(_ content: Content) where Content.Saturation == Subjectless { self.content = content }
-
-  /// 動詞句を中に書く形です: `Gerund { Buy { Gift().plural() } }`
+  /// 動詞句を中に書く形:
+  ///
+  /// ```swift
+  /// Gerund {
+  ///   Buy {
+  ///     Gift().plural()
+  ///   }
+  /// }
+  /// ```
   public init(_ content: () -> Content) where Content.Saturation == Subjectless { self.content = content() }
 
   public func _resolveArgument(
@@ -150,11 +245,14 @@ public struct Gerund<Content: VerbPhrase>: VerbalPhrase, PrepositionObject, Nomi
   }
 }
 
-extension Gerund {
+extension _GeneralDeterminer {
   @available(*, unavailable, message: "目的語などを取る動名詞に、冠詞は付きません")
-  public func the() -> Self { self }
+  public func callAsFunction<C: VerbPhrase>(_ gerund: () -> Gerund<C>) -> Gerund<C> { gerund() }
+}
+
+extension _SingularDeterminer {
   @available(*, unavailable, message: "目的語などを取る動名詞に、冠詞は付きません")
-  public func a() -> Self { self }
+  public func callAsFunction<C: VerbPhrase>(_ gerund: () -> Gerund<C>) -> Gerund<C> { gerund() }
 }
 
 // MARK: - 原形不定詞
@@ -188,19 +286,15 @@ public typealias _NoPhrase = VerbFrame<BeVerb, SV, Subjectless>
 
 extension ToInfinitive where Content == _NoPhrase {
   @available(*, unavailable, message: "to 不定詞や動名詞、原形不定詞にする動詞に、主語は書きません。動詞句だけを渡します")
-  public init<C: Clause>(_ clause: C) { fatalError() }
-  @available(*, unavailable, message: "to 不定詞や動名詞、原形不定詞にする動詞に、主語は書きません。動詞句だけを渡します")
   public init<C: Clause>(_ clause: () -> C) { fatalError() }
 }
 
 extension Gerund where Content == _NoPhrase {
-  @available(*, unavailable, message: "to 不定詞や動名詞、原形不定詞にする動詞に、主語は書きません。動詞句だけを渡します")
-  public init<C: Clause>(_ clause: C) { fatalError() }
   @available(*, unavailable, message: "to 不定詞や動名詞、原形不定詞にする動詞に、主語は書きません。動詞句だけを渡します")
   public init<C: Clause>(_ clause: () -> C) { fatalError() }
 }
 
 extension VerbHeaded {
   @available(*, unavailable, message: "to 不定詞や動名詞、原形不定詞にする動詞に、主語は書きません。動詞句だけを渡します")
-  public func purpose<C: Clause>(_ clause: C) -> Self { self }
+  public func purpose<C: Clause>(_ clause: () -> C) -> Self { self }
 }

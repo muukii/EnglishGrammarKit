@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  Phone().these()
+  These { Phone() }

@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  What { thing in She { Talk() }.question().about(thing) }
+  What { thing in She { Talk() }.question().about { thing } }

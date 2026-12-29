@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  She { Go() }.place(Home()).purpose(Sleep().tense(Past()))
+  She { Go() }.place(Home()).purpose { Sleep().tense(Past()) }

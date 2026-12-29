@@ -112,9 +112,9 @@ enum Choices {
 
   /// 節の付いた主語の、`{ all in` と `}` の間に書くコード。上の値と同じものです。
   static let subjectClauses = [
-    "All he has done": ["He { Do { all } }", ".perfect().tense(.present)"],
-    "All he did": ["He { Do { all } }.tense(.past)"],
-    "All he likes": ["He { Like { all } }", ".tense(.present)"],
+    "All he has done": "He {\n  Do {\n    all\n  }\n}\n.perfect()\n.tense(.present)",
+    "All he did": "He {\n  Do {\n    all\n  }\n}\n.tense(.past)",
+    "All he likes": "He {\n  Like {\n    all\n  }\n}\n.tense(.present)",
   ]
 
   static let verbs: [Choice<any Verb>] = [

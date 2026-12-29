@@ -10,8 +10,8 @@ import Testing
     #expect(first.text == "She cannot have gone.")
     #expect(second.text == first.text)
 
-    let before = Someone().to { Talk().perfect().to($0) }
-    let after = Someone().to { Talk().to($0).perfect() }
+    let before = Someone().to { someone in Talk().perfect().to { someone } }
+    let after = Someone().to { someone in Talk().to { someone }.perfect() }
     #expect(I { Want { before } }.render().text == "I want someone to have talked to.")
     #expect(I { Want { after } }.render().text == "I want someone to have talked to.")
   }
@@ -47,19 +47,19 @@ import Testing
   }
 
   @Test func modalsStayInTheirClause() {
-    let phone = Phone().the().that { phone in He { Leave { phone } }.tense(Past()) }
+    let phone = The { Phone() }.that { phone in He { Leave { phone } }.tense(Past()) }
     #expect(She { Use { phone } }.modal(Can()).render().text == "She can use the phone that he left.")
 
-    let own = Phone().the().that { phone in He { Use { phone } }.modal(Can()) }
+    let own = The { Phone() }.that { phone in He { Use { phone } }.modal(Can()) }
     #expect(She { Buy { own } }.tense(Past()).render().text == "She bought the phone that he can use.")
-    let omitted = Phone().the().that(.omitted) { phone in He { Use { phone } }.modal(Can()) }
+    let omitted = The { Phone() }.that(.omitted) { phone in He { Use { phone } }.modal(Can()) }
     #expect(She { Buy { omitted } }.tense(Past()).render().text == "She bought the phone he can use.")
   }
 }
 
 @Suite struct PerfectTests {
 
-  private let bought = She { Buy { Gift().a() } }
+  private let bought = She { Buy { A { Gift() } } }
 
   @Test func haveAndHas() {
     #expect(bought.perfect().render().text == "She has bought a gift.")
@@ -73,7 +73,7 @@ import Testing
     #expect(You { Go() }.perfect(.contracted).render().text == "You've gone.")
     #expect(You { Go() }.perfect(.contracted).tense(Past()).render().text == "You'd gone.")
     // Only after a personal pronoun, and never twice.
-    #expect(Man().the().predicate { Go() }.perfect(.contracted).render().text == "The man has gone.")
+    #expect(The { Man() }.predicate { Go() }.perfect(.contracted).render().text == "The man has gone.")
     #expect(You { Go() }.perfect(.contracted).question().render().text == "Have you gone?")
     #expect(You { Go() }.perfect(.contracted).negative(.contracted).render().text == "You haven't gone.")
   }
@@ -91,6 +91,6 @@ import Testing
     #expect(I { See { It() } }.perfect().render().text == "I have seen it.")
     #expect(I { Eat() }.perfect().render().text == "I have eaten.")
     #expect(I { Write { To { He() } } }.perfect().render().text == "I have written to him.")
-    #expect(She { Become { Teacher().a() } }.perfect().render().text == "She has become a teacher.")
+    #expect(She { Become { A { Teacher() } } }.perfect().render().text == "She has become a teacher.")
   }
 }

@@ -5,7 +5,13 @@ public struct IndefiniteArticle: _SingularDeterminer {
   public static let _determiner = _Determiner.indefinite
   public init() {}
 }
-/// 不定冠詞の、文を書くときの名前: `A { Phone() }`
+/// 不定冠詞の、文を書くときの名前:
+///
+/// ```swift
+/// A {
+///   Phone()
+/// }
+/// ```
 public typealias A = IndefiniteArticle
 public struct The: _GeneralDeterminer {
   public static let _determiner = _Determiner.word("the")
@@ -58,6 +64,7 @@ public struct Last: Determiner {
   public init() {}
 }
 
+/// どの〜も。意味は「すべて」でも、文法では単数です: every phone is …
 public struct Every: _SingularDeterminer {
   public static let _determiner = _Determiner.word("every")
   public init() {}

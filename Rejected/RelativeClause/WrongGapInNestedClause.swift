@@ -3,6 +3,6 @@
 import EnglishGrammarKit
 
 let sentence =
-  Phone().the().that { phone in
-    Man().the().that { _ in He { Leave { phone } } }.predicate { See { phone } }
+  The { Phone() }.that { phone in
+    The { Man() }.that { _ in He { Leave { phone } } }.predicate { See { phone } }
   }

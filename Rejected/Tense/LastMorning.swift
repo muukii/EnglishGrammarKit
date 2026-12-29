@@ -2,4 +2,4 @@
 // expect: last morning とは言いません
 import EnglishGrammarKit
 
-let sentence = She { Leave() }.tense(Past(Last { Morning() }))
+let sentence = She { Leave() }.tense(Past { Last { Morning() } })

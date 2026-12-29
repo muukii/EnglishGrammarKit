@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  Friend().a().to { friend in friend { Help { I() } }.tense(Past()) }
+  A { Friend() }.to { friend in friend { Help { I() } }.tense(Past()) }

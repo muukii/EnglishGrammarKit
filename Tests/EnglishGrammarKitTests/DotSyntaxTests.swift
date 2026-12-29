@@ -20,10 +20,10 @@ private func same<S: Sentence>(_ dot: S, _ word: S) -> Bool { text(dot) == text(
   @Test func tensesWithATime() {
     #expect(text(She { Work() }.tense(.past(.yesterday))) == "She worked yesterday.")
     #expect(text(She { Work() }.tense(.present(.today))) == "She works today.")
-    #expect(text(She { Work() }.tense(.past(Last { Night() }))) == "She worked last night.")
+    #expect(text(She { Work() }.tense(.past { Last { Night() } })) == "She worked last night.")
     #expect(same(She { Work() }.tense(.past(.yesterday)), She { Work() }.tense(Past(Yesterday()))))
     #expect(same(She { Work() }.tense(.past(.today)), She { Work() }.tense(Past(Today()))))
-    #expect(same(She { Work() }.tense(.present(Every { Day() })), She { Work() }.tense(Present(Every { Day() }))))
+    #expect(same(She { Work() }.tense(.present { Every { Day() } }), She { Work() }.tense(Present { Every { Day() } })))
   }
 
   @Test func modals() {
@@ -86,31 +86,44 @@ private func same<S: Sentence>(_ dot: S, _ word: S) -> Bool { text(dot) == text(
     #expect(type(of: Phone().adjective(.necessary)) == type(of: Phone().adjective(Necessary())))
   }
 
+  /// `Make` is the one verb whose parts have names, and there a word can be a dot.
   @Test func pronouns() {
-    #expect(text(She { Work() }.with(.he)) == "She works with him.")
     #expect(text(She { Make(object: .he, complement: A { Teacher() }) }) == "She makes him a teacher.")
-    #expect(same(She { Work() }.with(.i), She { Work() }.with(I())))
-    #expect(same(She { Work() }.with(.you), She { Work() }.with(You())))
-    #expect(same(She { Work() }.with(.he), She { Work() }.with(He())))
-    #expect(same(She { Work() }.with(.she), She { Work() }.with(She())))
-    #expect(same(She { Work() }.with(.it), She { Work() }.with(It())))
-    #expect(same(She { Work() }.with(.we), She { Work() }.with(We())))
-    #expect(same(She { Work() }.with(.they), She { Work() }.with(They())))
-    #expect(same(She { Work() }.with(.youPlural), She { Work() }.with(YouPlural())))
-    #expect(same(She { Work() }.with(.theySingular), She { Work() }.with(TheySingular())))
-    #expect(same(She { Work() }.with(.theyThings), She { Work() }.with(TheyThings())))
-    #expect(same(She { Work() }.with(.someone), She { Work() }.with(Someone())))
-    #expect(same(She { Work() }.with(.all), She { Work() }.with(All())))
-    #expect(same(She { Work() }.with(.something), She { Work() }.with(Something())))
+    let team = A { Team() }
+    #expect(type(of: Make(object: .i, complement: team)) == type(of: Make(object: I(), complement: team)))
+    #expect(type(of: Make(object: .you, complement: team)) == type(of: Make(object: You(), complement: team)))
+    #expect(type(of: Make(object: .he, complement: team)) == type(of: Make(object: He(), complement: team)))
+    #expect(type(of: Make(object: .she, complement: team)) == type(of: Make(object: She(), complement: team)))
+    #expect(type(of: Make(object: .it, complement: team)) == type(of: Make(object: It(), complement: team)))
+    #expect(type(of: Make(object: .we, complement: team)) == type(of: Make(object: We(), complement: team)))
+    #expect(type(of: Make(object: .they, complement: team)) == type(of: Make(object: They(), complement: team)))
+    #expect(
+      type(of: Make(object: .youPlural, complement: team)) == type(of: Make(object: YouPlural(), complement: team)))
+    #expect(
+      type(of: Make(object: .theySingular, complement: team))
+        == type(of: Make(object: TheySingular(), complement: team)))
+    #expect(
+      type(of: Make(object: .theyThings, complement: team)) == type(of: Make(object: TheyThings(), complement: team)))
+    #expect(type(of: Make(object: .someone, complement: team)) == type(of: Make(object: Someone(), complement: team)))
+    #expect(type(of: Make(object: .all, complement: team)) == type(of: Make(object: All(), complement: team)))
+    #expect(
+      type(of: Make(object: .something, complement: team)) == type(of: Make(object: Something(), complement: team)))
   }
 
   @Test func nounsThatStandAlone() {
-    #expect(text(She { Go() }.to(.school)) == "She goes to school.")
     #expect(text(She { Make(indirectObject: .he, directObject: .coffee) }) == "She makes him coffee.")
-    #expect(same(She { Work() }.with(.water), She { Work() }.with(Water())))
-    #expect(same(She { Work() }.with(.coffee), She { Work() }.with(Coffee())))
-    #expect(same(She { Work() }.with(.music), She { Work() }.with(Music())))
-    #expect(same(She { Work() }.with(.english), She { Work() }.with(English())))
+    #expect(
+      type(of: Make(indirectObject: .he, directObject: .water))
+        == type(of: Make(indirectObject: He(), directObject: Water())))
+    #expect(
+      type(of: Make(indirectObject: .he, directObject: .coffee))
+        == type(of: Make(indirectObject: He(), directObject: Coffee())))
+    #expect(
+      type(of: Make(indirectObject: .he, directObject: .music))
+        == type(of: Make(indirectObject: He(), directObject: Music())))
+    #expect(
+      type(of: Make(indirectObject: .he, directObject: .english))
+        == type(of: Make(indirectObject: He(), directObject: English())))
   }
 
   @Test func wordsFromOutside() {

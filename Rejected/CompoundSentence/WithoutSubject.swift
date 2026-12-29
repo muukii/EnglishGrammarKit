@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  Buy { Gift().plural() }.but(She { Be { Busy() } })
+  Buy { Gift().plural() }.but { She { Be { Busy() } } }

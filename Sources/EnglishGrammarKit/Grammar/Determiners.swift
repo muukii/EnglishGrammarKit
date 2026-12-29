@@ -168,7 +168,13 @@ extension BarePlural: MassForm {}
 
 /// 複数形にできる形。可算名詞だけです。
 ///
-/// - 正: `Phone().plural().the()` → the phones
+/// - 正: the phones
+///
+///   ```swift
+///   The {
+///     Phone().plural()
+///   }
+///   ```
 /// - 誤: `Water().plural()`
 ///
 /// 用語: このパッケージの名前です。名詞の種類と限定詞の組み合わせの規則を、形の名前にしました。
@@ -231,89 +237,90 @@ extension _BareSingular {
   public func plural() -> _Plural { _plural() }
 }
 
-extension NounHeaded where Form: SingularCountForm {
-  /// 不定冠詞: a phone, an old phone。a と an は、すぐ後ろの単語の音で決まります。
-  public func a() -> DeterminedNoun<Self, IndefiniteArticle> { determined(by: IndefiniteArticle.self) }
-  /// every phone。意味は「すべて」でも、文法では単数です。
-  public func every() -> DeterminedNoun<Self, Every> { determined(by: Every.self) }
-}
-
-extension NounHeaded where Form: PluralCountForm {
-  /// many phones
-  public func many() -> DeterminedNoun<Self, Many> { determined(by: Many.self) }
-}
-
-extension NounHeaded where Form: MassForm {
-  /// much water
-  public func much() -> DeterminedNoun<Self, Much> { determined(by: Much.self) }
-}
-
-extension NounHeaded where Form: UndeterminedForm, Number: TakesThis {
-  /// this phone
-  public func this() -> DeterminedNoun<Self, This> { determined(by: This.self) }
-}
-
-extension NounHeaded where Form: UndeterminedForm, Number: TakesThese {
-  /// these phones
-  public func these() -> DeterminedNoun<Self, These> { determined(by: These.self) }
-}
-
-extension NounHeaded where Form: UndeterminedForm {
-  /// 定冠詞: the phone, the phones, the water
-  public func the() -> DeterminedNoun<Self, The> { determined(by: The.self) }
-  public func my() -> DeterminedNoun<Self, My> { determined(by: My.self) }
-  public func your() -> DeterminedNoun<Self, Your> { determined(by: Your.self) }
-  public func his() -> DeterminedNoun<Self, His> { determined(by: His.self) }
-  public func her() -> DeterminedNoun<Self, Her> { determined(by: Her.self) }
-  public func its() -> DeterminedNoun<Self, Its> { determined(by: Its.self) }
-  public func our() -> DeterminedNoun<Self, Our> { determined(by: Our.self) }
-  public func their() -> DeterminedNoun<Self, Their> { determined(by: Their.self) }
-}
-
-// MARK: - 名詞を、限定詞の中に書く形
-
 /// A determiner that goes with every kind of noun: the, my.
 public protocol _GeneralDeterminer: Determiner {}
 /// A determiner that needs a singular countable noun: a, every.
 public protocol _SingularDeterminer: Determiner {}
 
 extension _GeneralDeterminer {
-  /// 名詞に限定詞を付けます。`Phone().the()` と同じ型です。
+  /// 名詞に限定詞を付けて、名詞句にします。
   ///
-  /// - 正: `The { Phone().old() }` → the old phone
+  /// - 正: the old phone
+  ///
+  ///   ```swift
+  ///   The {
+  ///     Phone().old()
+  ///   }
+  ///   ```
   public func callAsFunction<N: NounHeaded>(_ noun: () -> N) -> DeterminedNoun<N, Self>
   where N.Form: UndeterminedForm { noun().determined(by: Self.self) }
 }
 
 extension _SingularDeterminer {
-  /// 可算名詞の単数に付けます。`Phone().a()` と同じ型です。
+  /// 可算名詞の単数に付けて、名詞句にします。
   ///
-  /// - 正: `A { Phone().old() }` → an old phone
-  /// - 誤: `A { Water() }`
+  /// - 正: an old phone
+  ///
+  ///   ```swift
+  ///   A {
+  ///     Phone().old()
+  ///   }
+  ///   ```
+  /// - 誤:
+  ///
+  ///   ```swift
+  ///   A {
+  ///     Water()
+  ///   }
+  ///   ```
   public func callAsFunction<N: NounHeaded>(_ noun: () -> N) -> DeterminedNoun<N, Self>
   where N.Form: SingularCountForm { noun().determined(by: Self.self) }
 }
 
 extension Many {
-  /// - 正: `Many { Phone().plural() }` → many phones
+  /// - 正: many phones
+  ///
+  ///   ```swift
+  ///   Many {
+  ///     Phone().plural()
+  ///   }
+  ///   ```
   public func callAsFunction<N: NounHeaded>(_ noun: () -> N) -> DeterminedNoun<N, Self>
   where N.Form: PluralCountForm { noun().determined(by: Self.self) }
 }
 
 extension Much {
-  /// - 正: `Much { Water() }` → much water
+  /// - 正: much water
+  ///
+  ///   ```swift
+  ///   Much {
+  ///     Water()
+  ///   }
+  ///   ```
   public func callAsFunction<N: NounHeaded>(_ noun: () -> N) -> DeterminedNoun<N, Self>
   where N.Form: MassForm { noun().determined(by: Self.self) }
 }
 
 extension This {
-  /// - 正: `This { Phone() }` → this phone
+  /// - 正: this phone
+  ///
+  ///   ```swift
+  ///   This {
+  ///     Phone()
+  ///   }
+  ///   ```
   public func callAsFunction<N: NounHeaded>(_ noun: () -> N) -> DeterminedNoun<N, Self>
   where N.Form: UndeterminedForm, N.Number: TakesThis { noun().determined(by: Self.self) }
 }
 
 extension These {
-  /// - 正: `These { Phone().plural() }` → these phones
+  /// - 正: these phones
+  ///
+  ///   ```swift
+  ///   These {
+  ///     Phone().plural()
+  ///   }
+  ///   ```
   public func callAsFunction<N: NounHeaded>(_ noun: () -> N) -> DeterminedNoun<N, Self>
   where N.Form: UndeterminedForm, N.Number: TakesThese { noun().determined(by: Self.self) }
 }

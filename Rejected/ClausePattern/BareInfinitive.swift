@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  She { Use { He(); Open { Box().the() } } }
+  She { Use { He(); Open { The { Box() } } } }

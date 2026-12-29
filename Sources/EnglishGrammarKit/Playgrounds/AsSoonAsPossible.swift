@@ -6,36 +6,45 @@
 internal import Playgrounds
 
 #Playground("as quickly as he can") {
-  let sentence = He { Run() }
-    .adverb {
-      Quickly().degree {
-        As { He { Can() } }
+  let sentence = He {
+    Run()
+  }
+  .adverb {
+    Quickly().degree {
+      As {
+        He {
+          Can()
+        }
       }
     }
-    .render()
+  }
+  .render()
 
   print(sentence.text)
   print(sentence.tree.treeDescription)
 }
 
-// 書き方1: もとの節をすべて書いてから、it is を省く
+// 書き方1: もとの節をすべて書いてから、it is を省く。
+// .subjectAndBe(.omitted) を消すと、as soon as it is possible になります。
 #Playground("as soon as (it is) possible") {
-  let sentence = She { Reply() }
-    .adverb {
-      Soon().degree {
-        As {
-          FormalIt {
-            Be {
-              Possible()
-              OmittedToInfinitive()
-            }
+  let sentence = She {
+    Reply()
+  }
+  .adverb {
+    Soon().degree {
+      As {
+        FormalIt {
+          Be {
+            Possible()
+            OmittedToInfinitive()
           }
-          .subjectAndBe(.omitted)  // 消すと as soon as it is possible
         }
+        .subjectAndBe(.omitted)
       }
     }
-    .modal(.should)
-    .render()
+  }
+  .modal(.should)
+  .render()
 
   print(sentence.text)
   print(sentence.tree.treeDescription)
@@ -43,14 +52,18 @@ internal import Playgrounds
 
 // 書き方2: 残る語だけを書く。型と木は、書き方1と同じ
 #Playground("as soon as possible") {
-  let sentence = She { Reply() }
-    .adverb {
-      Soon().degree {
-        As { Possible() }
+  let sentence = She {
+    Reply()
+  }
+  .adverb {
+    Soon().degree {
+      As {
+        Possible()
       }
     }
-    .modal(.should)
-    .render()
+  }
+  .modal(.should)
+  .render()
 
   print(sentence.text)
   print(sentence.tree.treeDescription)

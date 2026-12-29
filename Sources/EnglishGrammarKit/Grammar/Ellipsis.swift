@@ -1,10 +1,31 @@
 // 省略。前に出たのと同じ部分は、言わずに済ませます。
 //
-//     He { Can() }                                  he can ▢        動詞句の省略
-//     She { Be() }                                  she is ▢        補語の省略
-//     FormalIt { Be { Possible(); OmittedToInfinitive() } }
-//                                                   it is possible ▢   本当の主語の省略
-//       .subjectAndBe(.omitted)                     possible        主語と be の省略
+//     // he can ▢ 動詞句の省略
+//     He {
+//       Can()
+//     }
+//
+//     // she is ▢ 補語の省略
+//     She {
+//       Be()
+//     }
+//
+//     // it is possible ▢ 本当の主語の省略
+//     FormalIt {
+//       Be {
+//         Possible()
+//         OmittedToInfinitive()
+//       }
+//     }
+//
+//     // possible 主語と be の省略
+//     FormalIt {
+//       Be {
+//         Possible()
+//         OmittedToInfinitive()
+//       }
+//     }
+//     .subjectAndBe(.omitted)
 //
 // 省いた部分は、英文には出ませんが、型と木には残ります。
 
@@ -13,7 +34,14 @@
 /// いまは、比べる節（``ComparisonClause``）の中だけで使えます。
 ///
 /// - 正: `He runs as quickly as he can.`
-/// - 誤: `He { Can() }.render()` → 何ができるのか、分からない
+/// - 誤: 何ができるのか、分からない
+///
+///   ```swift
+///   He {
+///     Can()
+///   }
+///   .render()
+///   ```
 ///
 /// 用語: ellipsis（省略）。文法の用語です。
 ///
@@ -149,20 +177,23 @@ public struct _ModalAlone<M: Modal>: _VerbPhraseCore {
 /// 言わない to 不定詞。``FormalIt`` の本当の主語が、文の動詞と同じときに書きます。
 ///
 /// ```swift
+/// // (to reply)
 /// She {
 ///   Reply()
-/// }.adverb {
+/// }
+/// .adverb {
 ///   Soon().degree {
 ///     As {
 ///       FormalIt {
 ///         Be {
 ///           Possible()
-///           OmittedToInfinitive()  // (to reply)
+///           OmittedToInfinitive()
 ///         }
 ///       }
 ///     }
 ///   }
 /// }
+///
 /// // She replies as soon as it is possible.
 /// ```
 ///

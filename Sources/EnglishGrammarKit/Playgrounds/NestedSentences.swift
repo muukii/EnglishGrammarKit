@@ -9,10 +9,21 @@ internal import Playgrounds
 #Playground("the old phone that he left") {
   let sentence = She {
     PickUp {
-      The { Phone().old() }.that { phone in
-        He { Leave { phone } }
-          .tense(.past)
-          .on { The { Table() } }
+      The {
+        Phone().old()
+      }
+      .that { phone in
+        He {
+          Leave {
+            phone
+          }
+        }
+        .tense(.past)
+        .on {
+          The {
+            Table()
+          }
+        }
       }
     }
   }
@@ -25,36 +36,53 @@ internal import Playgrounds
 }
 
 #Playground("Buying gifts can be stressful, but …") {
-  let sentence = Gerund { Buy { Gift().plural() } }
-    .predicate { Be { Stressful() } }
-    .modal(.can)
-    .but(
-      FormalIt {
-        Be {
-          Great()
-          ToInfinitive {
-            Watch {
-              Someone()
-              Open {
-                A { Gift() }.that(.omitted) { gift in
-                  You {
-                    Buy {
-                      TheySingular()
-                      gift
-                    }
+  let sentence = Gerund {
+    Buy {
+      Gift().plural()
+    }
+  }
+  .predicate {
+    Be {
+      Stressful()
+    }
+  }
+  .modal(.can)
+  .but {
+    FormalIt {
+      Be {
+        Great()
+        ToInfinitive {
+          Watch {
+            Someone()
+            Open {
+              A {
+                Gift()
+              }
+              .that(.omitted) { gift in
+                You {
+                  Buy {
+                    TheySingular()
+                    gift
                   }
-                  .perfect(.contracted)
                 }
+                .perfect(.contracted)
               }
             }
-            .purpose(See { Their { Reaction() } })
+          }
+          .purpose {
+            See {
+              Their {
+                Reaction()
+              }
+            }
           }
         }
       }
-      .modal(.can)
-      .focus(.also)
-    )
-    .render()
+    }
+    .modal(.can)
+    .focus(.also)
+  }
+  .render()
 
   print(sentence.text)
   print(sentence.tree.treeDescription)

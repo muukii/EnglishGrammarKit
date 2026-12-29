@@ -7,10 +7,16 @@
 動詞の `{ }` に目的語などを書くと、動詞句（``VerbPhrase``）ができます。主語の `{ }` に動詞句を書くと、節（``Clause``）になります。文法では、主語に続く動詞句を述語（predicate）と呼びます。
 
 ```swift
-Buy { It() }
+Buy {
+  It()
+}
 // 型: VerbFrame<BuyVerb, SVO<It>, Subjectless>
 
-She { Buy { It() } }
+She {
+  Buy {
+    It()
+  }
+}
 // 型: SubjectPredicate<UnstatedTense, She, VerbFrame<BuyVerb, SVO<It>, Subjectless>, Affirmative, SimpleAspect, Complete>
 ```
 
@@ -36,11 +42,17 @@ She { Buy { It() } }
 ```swift
 She {
   PickUp {
-    The { Phone() }
+    The {
+      Phone()
+    }
   }
 }
 .manner(.quickly)
-.in { The { Room() } }
+.in {
+  The {
+    Room()
+  }
+}
 // → She quickly picks up the phone in the room.
 ```
 
@@ -50,7 +62,9 @@ She {
 She {
   Give {
     He()
-    A { Gift() }
+    A {
+      Gift()
+    }
   }
 }
 .tense(.past)
@@ -63,16 +77,42 @@ She {
 - **makeに名詞が2つ並ぶとき:** make him a teacher は「彼に先生を作る」とも「彼を先生にする」とも読めます。どちらかは `indirectObject:directObject:` か `object:complement:` で書き分けます。部品に名前を付けるのは、ここだけです。
 
 ```swift
-The { Phone() }.predicate { Be { Old() } }
+The {
+  Phone()
+}
+.predicate {
+  Be {
+    Old()
+  }
+}
 // → The phone is old.
 
-The { Man() }
-  .who { man in man { Leave() } }
-  .predicate { Buy { A { Gift() } } }
-  .tense(.past)
+The {
+  Man()
+}
+.who { man in
+  man {
+    Leave()
+  }
+}
+.predicate {
+  Buy {
+    A {
+      Gift()
+    }
+  }
+}
+.tense(.past)
 // → The man who left bought a gift.
 
-She { Make(object: .he, complement: A { Teacher() }) }
+She {
+  Make(
+    object: .he,
+    complement: A {
+      Teacher()
+    }
+  )
+}
 // → She makes him a teacher.
 ```
 
@@ -80,7 +120,9 @@ She { Make(object: .he, complement: A { Teacher() }) }
 She {
   Make {
     He()
-    A { Teacher() }
+    A {
+      Teacher()
+    }
   }
 }
 // error: 名詞が2つ並ぶと、SVOO（彼に先生を作る）か SVOC（彼を先生にする）か決まりません
@@ -93,10 +135,27 @@ She {
 次の2つは、限定詞と形容詞、時制と副詞の順が違うだけで、同じ型です。
 
 ```swift
-She { Buy { A { Phone().old() } } }.tense(.past).manner(.quickly)
+She {
+  Buy {
+    A {
+      Phone().old()
+    }
+  }
+}
+.tense(.past)
+.manner(.quickly)
 // → She quickly bought an old phone.
 
-She { Buy { A { Phone() }.old() } }.manner(.quickly).tense(.past)
+She {
+  Buy {
+    A {
+      Phone()
+    }
+    .old()
+  }
+}
+.manner(.quickly)
+.tense(.past)
 // → She quickly bought an old phone.
 ```
 
@@ -124,22 +183,42 @@ She { Buy { A { Phone() }.old() } }.manner(.quickly).tense(.past)
 動詞句は節ではないので、文になれません。時制も助動詞も付けられません。
 
 ```swift
-Buy { Gift().plural() }.render()
+Buy {
+  Gift().plural()
+}
+.render()
 // error: 主語がないので、文になりません
 
-Buy { Gift().plural() }.tense(.past)
+Buy {
+  Gift().plural()
+}
+.tense(.past)
 // error: to 不定詞、動名詞、原形不定詞に時制は付きません
 
-Buy { Gift().plural() }
-  .predicate { Be { Stressful() } }
+Buy {
+  Gift().plural()
+}
+.predicate {
+  Be {
+    Stressful()
+  }
+}
 // error: 動詞句のままでは、主語や目的語になれません
 ```
 
 動詞句は、準動詞（<doc:Verbals>）にすると、ほかの文の部品になれます。
 
 ```swift
-Gerund { Buy { Gift().plural() } }
-  .predicate { Be { Stressful() } }
+Gerund {
+  Buy {
+    Gift().plural()
+  }
+}
+.predicate {
+  Be {
+    Stressful()
+  }
+}
 // → Buying gifts is stressful.
 ```
 

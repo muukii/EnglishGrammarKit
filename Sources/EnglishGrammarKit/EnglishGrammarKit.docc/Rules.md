@@ -11,7 +11,7 @@
 
 | 規則 | 型 | 弾かれる例 | 出典 |
 |---|---|---|---|
-| 可算名詞の単数は、限定詞が付いて初めて名詞句になる | ``CountableNoun``, ``NounPhrase`` | `NounPhrase/SingularNeedsDeterminer`, `NounPhrase/SingularSubject`, `ClausePattern/PredicateOfBareNoun`, `NounPhrase/SingularComplement` | 1 |
+| 可算名詞の単数は、限定詞が付いて初めて名詞句になる | ``CountableNoun``, ``NounPhrase`` | `NounPhrase/SingularNeedsDeterminer`, `NounPhrase/SingularSubject`, `NounPhrase/SingularComplement` | 1 |
 | 形容詞を付けただけでは、名詞句にならない | ``ModifiedNoun`` | `NounPhrase/AdjectiveIsNotDeterminer` | 1 |
 | 複数形、不可算名詞、代名詞は、1語で名詞句になる | ``PluralNoun``, ``UncountableNoun``, ``Pronoun`` | | 1, 28 |
 | 前置詞の後ろでも同じ | ``PrepositionObject`` | `NounPhrase/SingularNeedsDeterminerAfterPreposition` | 1 |
@@ -48,7 +48,7 @@
 | 目的語の補語が人なら、目的語と数をそろえる | ``ComplexTransitiveVerb`` | `ClausePattern/ObjectComplementNumber` | |
 | 目的語のあとに原形を続けられるのは、知覚動詞と使役動詞だけ | ``TakesBareInfinitive``, ``PerceptionVerb``, ``CausativeVerb`` | `ClausePattern/BareInfinitive` | 18, 19 |
 | put には場所も要る | ``PlacementVerb`` | `ClausePattern/MissingPlace` | 11 |
-| 人が人であると言うとき、主語と補語の数をそろえる | ``NominalLinkingVerb`` | `ClausePattern/SingularComplementForPlural`, `ClausePattern/PluralComplementForSingular`, `ClausePattern/SingularComplementInPredicate`, `ClausePattern/PluralComplementInPredicate` | |
+| 人が人であると言うとき、主語と補語の数をそろえる | ``NominalLinkingVerb`` | `ClausePattern/SingularComplementForPlural`, `ClausePattern/PluralComplementForSingular` | |
 
 ### 4. 前置詞
 
@@ -74,9 +74,9 @@
 | 現在完了は、yesterday のような終わった時の語と使わない | ``PresentTime``, ``PerfectAspect`` | `Tense/PerfectWithYesterday` | 20 |
 | 時制を持てるのは、動詞のまとまりの先頭だけ。時制は1つの節に1回 | ``Finiteness``, ``UnstatedTense`` | `Tense/TenseTwice`, `Tense/TenseTwiceInQuestion` | 21 |
 | 助動詞の後ろは原形で、時制は付かない | ``Modal``, ``DecidedFiniteness`` | `Modal/TenseAfterModal`, `Modal/ModalAfterTense` | 21 |
-| 完了形は1つの節に1つだけ | ``SimpleAspect``, ``PerfectAspect`` | `Modal/RepeatedPerfect`, `Modal/RepeatedPerfectAfterQuestion`, `Modal/PerfectInAndAfterPredicate` | |
+| 完了形は1つの節に1つだけ | ``SimpleAspect``, ``PerfectAspect`` | `Modal/RepeatedPerfect`, `Modal/RepeatedPerfectAfterQuestion` | |
 | 短縮形の 've や 's は、主語に付く | ``ContractedHave`` | `Modal/ContractedPerfectWithoutSubject` | |
-| 否定は1つの節に1つだけ | ``Affirmative``, ``Negative`` | `Modal/RepeatedNegative`, `Modal/RepeatedNegativeAfterQuestion`, `Modal/NegativeInAndAfterPredicate` | |
+| 否定は1つの節に1つだけ | ``Affirmative``, ``Negative`` | `Modal/RepeatedNegative`, `Modal/RepeatedNegativeAfterQuestion` | |
 | 助動詞は2つ重ねられない | ``Modal``, ``Finiteness`` | `Modal/TwoModals` | 21 |
 | to や -ing の中に助動詞は置けない | ``Nonfinite`` | `Modal/InsideInfinitive` | 21 |
 
@@ -118,7 +118,7 @@
 | 名詞にかかる to 不定詞では、名詞にあたる場所が空く | ``ToInfinitive``, ``IncompleteInfinitive`` | `Verbal/InfinitiveFilledTwice`, `Verbal/SubjectInInfinitive`, `Verbal/ModalInNounInfinitive`, `Verbal/TenseInNounInfinitive` | 23 |
 | 目的語を取る動名詞に、冠詞は付かない | ``Gerund`` | `Verbal/ArticleOnGerund` | |
 | 目的は to 不定詞で表せる | ``ToInfinitive`` | | 23 |
-| 本当の主語を後ろに回すとき、前に置くのは形式主語の it | ``FormalIt``, ``TakesFormalSubject`` | `Verbal/RealItAsFormalSubject`, `Verbal/RealItAsFormalSubjectInPredicate` | 24 |
+| 本当の主語を後ろに回すとき、前に置くのは形式主語の it | ``FormalIt``, ``TakesFormalSubject`` | `Verbal/RealItAsFormalSubject` | 24 |
 | 形式主語の it には、本当の主語が要る | ``FormalIt``, ``NeedsFormalSubject`` | `Verbal/FormalItWithoutRealSubject` | |
 | it is … to の … には、行為の評価を表す形容詞が入る。人の気持ちは入らない | ``DescribesAction`` | `Verbal/FeelingWithFormalSubject` | 23 |
 
@@ -136,12 +136,10 @@
 | 規則 | 型 | 弾かれる例 | 出典 |
 |---|---|---|---|
 | 主語の中には、述語を1つだけ書く | ``SubjectPosition``, ``VerbPhrase`` | `Nesting/ObjectAsPredicate`, `Nesting/ObjectAsLongPredicate`, `Nesting/TwoPredicates`, `Nesting/TwoSubjects`, `Nesting/SubjectInLongPredicate` | |
-| 動詞の中には、その動詞が必要とするものを書く。多くても2つ | ``SentencePattern`` | `Nesting/MissingObject`, `Nesting/ObjectOnIntransitive`, `Nesting/ThreeParts` | |
+| 動詞の中には、その動詞が必要とするものを書く。多くても2つ | ``SentencePattern`` | `Nesting/MissingObject`, `Nesting/ThreeParts` | |
 | 名詞が2つ並んで、文型が決まらない make は、名前を付けて書き分ける | ``SVOO``, ``SVOC`` | `Nesting/AmbiguousNouns`, `ClausePattern/NamedPartNeedsDeterminer` | |
 | 可算名詞の単数は、`{ }` の中でも限定詞が要る | ``CountableNoun``, ``NounPhrase`` | `Nesting/LongSubjectNeedsDeterminer`, `Nesting/SecondObjectNeedsDeterminer`, `Nesting/NounAfterPreposition`, `Nesting/PrepositionNeedsDeterminer`, `Nesting/DeepInLongSentence` | 1 |
 | 前置詞の中には、目的語になる名詞句か動名詞を書く | ``PrepositionObject`` | `Nesting/VerbAfterPreposition` | |
-| どの前置詞を取れるかは、ドットでも動詞で決まる | ``TakesTo`` | `Nesting/PrepositionOfVerb` | 13, 14 |
-| 限定詞の中に、限定詞は書かない | ``Determined`` | `Nesting/OneDeterminer` | 3 |
 | 時制は節に付ける。中の動詞句には付かない | ``Nonfinite`` | `Nesting/TenseInPredicate` | 21 |
 | 否定と完了形は、中と外を合わせて1つだけ | ``Affirmative``, ``SimpleAspect`` | `Nesting/NegativeInsideAndOutside`, `Nesting/PerfectInsideAndOutside` | |
 | 準動詞の中に、主語は書かない | ``VerbPhrase``, ``Subjectless`` | `Nesting/SubjectInGerund` | |
@@ -171,7 +169,7 @@
 | 時制は1つの節に1回で、助動詞とは一緒に付かない | ``Finiteness``, ``UnstatedTense`` | `DotSyntax/TenseTwice`, `DotSyntax/TenseAfterModal` | 21 |
 | 副詞は、種類に合う場所にだけ書ける | ``MannerAdverb``, ``PlaceAdverb``, ``DirectionAdverb`` | `DotSyntax/FrequencyAsManner`, `DotSyntax/AdjectiveOnVerb`, `DotSyntax/HomeWithoutMotion` | |
 | asleep などは、名詞の前に置けない | ``AttributiveAdjective`` | `DotSyntax/AsleepBeforeNoun` | 5, 6 |
-| 可算名詞の単数は、1語では名詞句にならない | ``CountableNoun``, ``NounPhrase`` | `DotSyntax/BareNoun` | 1 |
+| `( )` にドットで書けるのは1語だけ。句は `{ }` の中に書く | ``PastTime``, ``PresentTime`` | `DotSyntax/PhraseInParentheses` | |
 
 ### runtimeが自動で直すこと
 
@@ -192,7 +190,7 @@
 
 - **意味:** She put the city on the phone. のような文も、文法が合えば通ります。
 - **人どうし以外の数:** They are a team. や The problem is my friends. が正しいので、制限していません。
-- **まったく同じ名詞句の入れ子:** ``Gap`` が見分けるのは名詞句の型です。`Phone().the()` の節の中に、もう1つ `Phone().the()` の節を入れると、取り違えを見つけられないことがあります。
+- **まったく同じ名詞句の入れ子:** ``Gap`` が見分けるのは名詞句の型です。`The { Phone() }` の節の中に、もう1つ `The { Phone() }` の節を入れると、取り違えを見つけられないことがあります。
 - **気持ちの理由を表す to 不定詞:** I am happy to see you. は、いまは目的の形で書けます。英文は同じですが、木では「何のために」と出ます。
 - **分詞:** a sleeping child や a phone made in Japan は、まだ書けません。
 - **ほかの従属節:** because や when の節（副詞節）、I think that … の節（名詞節）は、まだありません。

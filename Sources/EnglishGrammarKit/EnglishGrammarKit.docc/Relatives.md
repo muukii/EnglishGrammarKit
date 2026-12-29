@@ -11,8 +11,15 @@
 ```swift
 She {
   PickUp {
-    The { Phone() }.that { phone in
-      He { Leave { phone } }
+    The {
+      Phone()
+    }
+    .that { phone in
+      He {
+        Leave {
+          phone
+        }
+      }
     }
   }
 }
@@ -25,8 +32,15 @@ he left の後ろに目的語がないのは、`left` の目的語が `phone` �
 ```swift
 She {
   PickUp {
-    The { Phone() }.that { _ in
-      He { Leave { It() } }
+    The {
+      Phone()
+    }
+    .that { _ in
+      He {
+        Leave {
+          It()
+        }
+      }
     }
   }
 }
@@ -45,8 +59,19 @@ She {
 ```swift
 I {
   See {
-    The { Table() }.that { table in
-      He { Leave { It() } }.tense(.past).on { table }
+    The {
+      Table()
+    }
+    .that { table in
+      He {
+        Leave {
+          It()
+        }
+      }
+      .tense(.past)
+      .on {
+        table
+      }
     }
   }
 }
@@ -60,8 +85,16 @@ I {
 ```swift
 I {
   See {
-    The { Phone() }.that(.omitted) { phone in
-      He { Leave { phone } }.tense(.past)
+    The {
+      Phone()
+    }
+    .that(.omitted) { phone in
+      He {
+        Leave {
+          phone
+        }
+      }
+      .tense(.past)
     }
   }
 }
@@ -71,8 +104,14 @@ I {
 ```swift
 I {
   See {
-    The { Man() }.that(.omitted) { man in
-      man { Leave() }.tense(.past)
+    The {
+      Man()
+    }
+    .that(.omitted) { man in
+      man {
+        Leave()
+      }
+      .tense(.past)
     }
   }
 }
@@ -84,8 +123,14 @@ I {
 ```swift
 I {
   See {
-    The { Man() }.who { man in
-      man { Leave() }.tense(.past)
+    The {
+      Man()
+    }
+    .who { man in
+      man {
+        Leave()
+      }
+      .tense(.past)
     }
   }
 }
@@ -95,8 +140,15 @@ I {
 ```swift
 I {
   See {
-    The { Phone() }.who { phone in
-      He { Leave { phone } }
+    The {
+      Phone()
+    }
+    .who { phone in
+      He {
+        Leave {
+          phone
+        }
+      }
     }
   }
 }
@@ -110,8 +162,15 @@ I {
 ```swift
 I {
   See {
-    The { Phone() }.that { phone in
-      He { Leave { phone } }
+    The {
+      Phone()
+    }
+    .that { phone in
+      He {
+        Leave {
+          phone
+        }
+      }
     }
     .old()
   }
@@ -126,11 +185,21 @@ I {
 ```swift
 I {
   See {
-    The { Man() }.who { man in
+    The {
+      Man()
+    }
+    .who { man in
       man {
         Buy {
-          The { Phone() }.that { phone in
-            She { Leave { phone } }
+          The {
+            Phone()
+          }
+          .that { phone in
+            She {
+              Leave {
+                phone
+              }
+            }
           }
         }
       }
@@ -144,11 +213,19 @@ I {
 ```swift
 I {
   See {
-    The { Man() }.who { man in
+    The {
+      Man()
+    }
+    .who { man in
       She {
         Buy {
-          The { Phone() }.that { phone in
-            man { Leave() }
+          The {
+            Phone()
+          }
+          .that { phone in
+            man {
+              Leave()
+            }
           }
         }
       }

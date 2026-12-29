@@ -33,33 +33,65 @@
 可算名詞の単数は、語のままでは文に入れません。型で見ると、`Phone` は ``Noun`` に準拠していても、``NounPhrase`` には準拠していないからです。`Music` は両方に準拠しています。
 
 ```swift
-She { Like { Music() } }
+She {
+  Like {
+    Music()
+  }
+}
 // → She likes music.
 
-She { Like { Phone().plural() } }
+She {
+  Like {
+    Phone().plural()
+  }
+}
 // → She likes phones.
 ```
 
 ```swift
-She { Like { Phone() } }
+She {
+  Like {
+    Phone()
+  }
+}
 // error: 可算名詞の単数には a / the / my などが必要です
 
-She { Like { Water().plural() } }
+She {
+  Like {
+    Water().plural()
+  }
+}
 // error: 不可算名詞は複数形になりません
 ```
 
 coffee のような飲み物は、量で言うときは不可算名詞ですが、1杯ずつなら数えられます。つづりは同じでも、型は別です（``Beverage``, ``Serving``）。
 
 ```swift
-She { Buy { Coffee() } }
+She {
+  Buy {
+    Coffee()
+  }
+}
 // → She buys coffee.
 
-She { Buy { A { Coffee().serving() } } }
+She {
+  Buy {
+    A {
+      Coffee().serving()
+    }
+  }
+}
 // → She buys a coffee.
 ```
 
 ```swift
-She { Buy { A { Coffee() } } }
+She {
+  Buy {
+    A {
+      Coffee()
+    }
+  }
+}
 // error: 不可算名詞に a / every は付きません
 ```
 
@@ -68,12 +100,22 @@ She { Buy { A { Coffee() } } }
 ``Pronoun`` は名詞句の代わりをする語です。だから、``Word`` であり、``NounPhrase`` でもあります。she と her のどちらになるかは、置いた場所で決まります。
 
 ```swift
-She { Like { He() } }
+She {
+  Like {
+    He()
+  }
+}
 // → She likes him.
 ```
 
 ```swift
-She { Like { The { He() } } }
+She {
+  Like {
+    The {
+      He()
+    }
+  }
+}
 // error: 代名詞に冠詞や所有格は付きません
 ```
 
@@ -82,10 +124,18 @@ She { Like { The { He() } } }
 動詞の分類は、後ろに何が要るかの違いです。1つの動詞が、いくつもの分類に入ります。eat は自動詞でも他動詞でもあるので、両方に準拠しています。分類は <doc:Patterns> で説明します。
 
 ```swift
-She { Eat() }
+She {
+  Eat()
+}
 // → She eats.
 
-She { Eat { A { Apple() } } }
+She {
+  Eat {
+    A {
+      Apple()
+    }
+  }
+}
 // → She eats an apple.
 ```
 
@@ -94,13 +144,24 @@ She { Eat { A { Apple() } } }
 どの形容詞も補語になれます。名詞の前にも置けるのは ``AttributiveAdjective`` だけです。asleep や afraid は、名詞の前に置けません。
 
 ```swift
-The { Child() }.predicate { Be { Asleep() } }
+The {
+  Child()
+}
+.predicate {
+  Be {
+    Asleep()
+  }
+}
 // → The child is asleep.
 ```
 
 ```swift
 I {
-  See { The { Child().adjective(.asleep) } }
+  See {
+    The {
+      Child().adjective(.asleep)
+    }
+  }
 }
 // error: asleep は名詞の前に置けません。be などの補語にします
 ```
@@ -110,18 +171,32 @@ I {
 ``Adverb`` は動詞を説明します。様子を表す副詞は動詞の前か文の終わりに、頻度を表す副詞は一般動詞の前か be の後ろに入ります。場所はライブラリが選びます。
 
 ```swift
-She { Go() }.frequency(.always)
+She {
+  Go()
+}
+.frequency(.always)
 // → She always goes.
 
-She { Be { Busy() } }.frequency(.always)
+She {
+  Be {
+    Busy()
+  }
+}
+.frequency(.always)
 // → She is always busy.
 
-She { Work() }.manner(.hard)
+She {
+  Work()
+}
+.manner(.hard)
 // → She works hard.
 ```
 
 ```swift
-She { Work() }.manner(.good)
+She {
+  Work()
+}
+.manner(.good)
 // error: good は形容詞です。動詞を説明するのは副詞の well です
 ```
 
@@ -130,24 +205,30 @@ She { Work() }.manner(.good)
 `( )` に語を1つだけ渡す所は、ドットで書けます。SwiftUIの `.buttonStyle(.plain)` と同じ仕組みです。この本の例も、この書き方です。`.always` は `Always()` を短く書いたもので、`.frequency(Always())` と書いても同じ型になります。
 
 ```swift
-She { Go() }.frequency(.always)
+She {
+  Go()
+}
+.frequency(.always)
 // → She always goes.
 
-She { Work() }.with(.he)
-// → She works with him.
-
-She { Buy { A { Phone().adjective(.old) } } }
+She {
+  Buy {
+    A {
+      Phone().adjective(.old)
+    }
+  }
+}
 // → She buys an old phone.
 ```
 
 場所に合わない語は、ドットで書いても弾かれます。
 
 ```swift
-She { Work() }.manner(.always)
+She {
+  Work()
+}
+.manner(.always)
 // error: always は頻度を表す副詞です
-
-She { Work() }.with(.phone)
-// error: 可算名詞の単数には a / the / my などが必要です
 ```
 
 `{ }` の中では使えません。`{ .she }` だけでは、どの種類の語を探せばよいか、Swiftが決められないからです。中に書く部品は `Buy { It() }` のように書きます。1つだけ例外があり、`.degree { .very }` とは書けます。
@@ -179,10 +260,17 @@ let Drink = DrinkVerb()
 足した単語もドットで書きたいときは、その語を渡す場所のprotocolに、staticなプロパティを足します。
 
 ```swift
-struct Loudly: MannerAdverb { static let text = "loudly" }
-extension MannerAdverb where Self == Loudly { static var loudly: Self { Loudly() } }
+struct Loudly: MannerAdverb {
+  static let text = "loudly"
+}
+extension MannerAdverb where Self == Loudly {
+  static var loudly: Self { Loudly() }
+}
 
-// She { Work() }.manner(.loudly)
+// She {
+//   Work()
+// }
+// .manner(.loudly)
 ```
 
 形容詞は ``AdjectivePhrase``、代名詞と、1語で名詞句になる名詞は ``SubjectPosition``、助動詞は ``Modal``、時の語は ``TimeExpression`` に足します。

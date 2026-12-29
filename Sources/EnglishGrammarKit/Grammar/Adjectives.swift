@@ -178,7 +178,21 @@ public enum AdjectiveCategory: Int, Sendable, Hashable {
 
 extension NounHeaded where Form: TakesAdjective {
   /// 名詞の前に形容詞を置きます（限定用法）。
-  public func adjective<A: AdjectivePhrase & Adjectival>(_ adjective: A) -> ModifiedNoun<Self, A> { modified(adjective) }
+  public func adjective<A: AttributiveAdjective>(_ adjective: A) -> ModifiedNoun<Self, A> { modified(adjective) }
+
+  /// 程度の語が付いた形容詞は句なので、`{ }` の中に書きます。
+  ///
+  /// - 正: very old phone
+  ///
+  ///   ```swift
+  ///   Phone().adjective {
+  ///     Old().degree {
+  ///       Very()
+  ///     }
+  ///   }
+  ///   ```
+  public func adjective<A, W>(_ adjective: () -> Graded<A, W>) -> ModifiedNoun<Self, Graded<A, W>>
+  where Graded<A, W>: AdjectivePhrase & Adjectival { modified(adjective()) }
 
   public func good() -> ModifiedNoun<Self, Good> { modified(Good()) }
   public func great() -> ModifiedNoun<Self, Great> { modified(Great()) }
@@ -196,7 +210,9 @@ extension NounHeaded where Form: TakesAdjective {
 
 // 限定詞が付いたあとでも、限定詞の内側に入ります: an [old phone]
 extension DeterminedNoun {
-  public func adjective<A: AdjectivePhrase & Adjectival>(_ adjective: A) -> DeterminedNoun<ModifiedNoun<Content, A>, D> { inserting(adjective) }
+  public func adjective<A: AttributiveAdjective>(_ adjective: A) -> DeterminedNoun<ModifiedNoun<Content, A>, D> { inserting(adjective) }
+  public func adjective<A, W>(_ adjective: () -> Graded<A, W>) -> DeterminedNoun<ModifiedNoun<Content, Graded<A, W>>, D>
+  where Graded<A, W>: AdjectivePhrase & Adjectival { inserting(adjective()) }
 
   public func good() -> DeterminedNoun<ModifiedNoun<Content, Good>, D> { inserting(Good()) }
   public func great() -> DeterminedNoun<ModifiedNoun<Content, Great>, D> { inserting(Great()) }

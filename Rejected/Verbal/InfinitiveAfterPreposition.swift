@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  She { Talk() }.about(ToInfinitive { Buy { Gift().a() } })
+  She { Talk() }.about { ToInfinitive { Buy { A { Gift() } } } }

@@ -5,7 +5,7 @@ import Testing
 private let giftSentence =
   Gerund { Buy { Gift().plural() } }.predicate { Be { Stressful() } }
   .modal(Can())
-  .but(
+  .but {
     FormalIt {
       Be {
         Great()
@@ -15,7 +15,7 @@ private let giftSentence =
             Someone()
 
             Open {
-              Gift().a().that(.omitted) { gift in
+              A { Gift() }.that(.omitted) { gift in
                 You {
                   Buy {
                     TheySingular()
@@ -25,13 +25,13 @@ private let giftSentence =
               }
             }
           }
-          .purpose(See { Reaction().their() })
+          .purpose { See { Their { Reaction() } } }
         }
       }
     }
     .modal(Can())
     .focus(Also())
-  )
+  }
 
 @Suite struct GiftSentenceTests {
 
@@ -93,7 +93,7 @@ private let giftSentence =
     var sentence = giftSentence
     sentence = Gerund { Buy { Gift().plural() } }.predicate { Be { Stressful() } }
       .modal(Can())
-      .but(
+      .but {
         FormalIt {
           Be {
             Great()
@@ -103,7 +103,7 @@ private let giftSentence =
                 Someone()
 
                 Open {
-                  Gift().a().that(.omitted) { gift in
+                  A { Gift() }.that(.omitted) { gift in
                     You {
                       Buy {
                         TheySingular()
@@ -113,13 +113,13 @@ private let giftSentence =
                   }
                 }
               }
-              .purpose(See { Reaction().their() })
+              .purpose { See { Their { Reaction() } } }
             }
           }
           .focus(Also())
         }
         .modal(Can())
-      )
+      }
     #expect(sentence.render() == giftSentence.render())
   }
 
@@ -129,7 +129,7 @@ private let giftSentence =
     sentence = Gerund { Buy { Gift().plural() } }
       .predicate { Be { Stressful() } }
       .modal(Can())
-      .but(
+      .but {
         FormalIt {
           Be {
             Great()
@@ -148,13 +148,13 @@ private let giftSentence =
                   }
                 }
               }
-              .purpose(See { Their { Reaction() } })
+              .purpose { See { Their { Reaction() } } }
             }
           }
         }
         .modal(Can())
         .focus(Also())
-      )
+      }
     #expect(sentence.render() == giftSentence.render())
   }
 }

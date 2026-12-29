@@ -1,8 +1,29 @@
 // 動詞を中心にしたまとまり。主語があれば節、なければ動詞句です。
 //
-//     Buy { A { Gift() } }                        動詞句（VerbPhrase）
-//     She { Buy { A { Gift() } } }                節（Clause）、文にもなる
-//     She { Buy { A { Gift() } } }.tense(.past)
+//     // 動詞句（VerbPhrase）
+//     Buy {
+//       A {
+//         Gift()
+//       }
+//     }
+//
+//     // 節（Clause）、文にもなる
+//     She {
+//       Buy {
+//         A {
+//           Gift()
+//         }
+//       }
+//     }
+//
+//     She {
+//       Buy {
+//         A {
+//           Gift()
+//         }
+//       }
+//     }
+//     .tense(.past)
 //
 // 書く順は自由ですが、typeは1つに決まります。主語と述語、時制、否定、完了形には、typeの中に決まった場所があります。
 
@@ -104,9 +125,23 @@ where Saturation == Complete, Finiteness == UnstatedTense, Polarity == Affirmati
 /// どの順に書いても、同じ文なら同じ型になります。
 ///
 /// ```swift
-/// She { Leave() }.negative().tense(.past)
-/// She { Leave() }.tense(.past).negative()
-/// She { Leave().negative() }.tense(.past)
+/// She {
+///   Leave()
+/// }
+/// .negative()
+/// .tense(.past)
+///
+/// She {
+///   Leave()
+/// }
+/// .tense(.past)
+/// .negative()
+///
+/// She {
+///   Leave().negative()
+/// }
+/// .tense(.past)
+///
 /// // SubjectPredicate<Past<NoTime>, She, VerbFrame<LeaveVerb, SV, Subjectless>, Negative<Not>, SimpleAspect, Complete>
 /// ```
 ///
@@ -165,9 +200,34 @@ where Saturation == Complete, Finiteness == UnstatedTense, Polarity == Affirmati
 ///
 /// 主語に続けると、述語になります。動名詞や不定詞（``VerbalPhrase``）にすると、ほかの文の部品になります。
 ///
-/// - 正: `She { Buy { Gift().a() } }` → She buys a gift.
-/// - 正: `Gerund { Buy { Gift().plural() } }` → buying gifts
-/// - 誤: `Buy { Gift().plural() }.render()` → 主語がない
+/// - 正: She buys a gift.
+///
+///   ```swift
+///   She {
+///     Buy {
+///       A {
+///         Gift()
+///       }
+///     }
+///   }
+///   ```
+/// - 正: buying gifts
+///
+///   ```swift
+///   Gerund {
+///     Buy {
+///       Gift().plural()
+///     }
+///   }
+///   ```
+/// - 誤: 主語がない
+///
+///   ```swift
+///   Buy {
+///     Gift().plural()
+///   }
+///   .render()
+///   ```
 ///
 /// 用語: verb phrase（動詞句）。文法の用語です。
 ///
@@ -195,8 +255,15 @@ extension _VerbPhraseCore {
 /// 文に付けても、中の動詞句に付きます。
 ///
 /// ```swift
-/// She { Leave().manner(.quickly) }
-/// She { Leave() }.manner(.quickly)
+/// She {
+///   Leave().manner(.quickly)
+/// }
+///
+/// She {
+///   Leave()
+/// }
+/// .manner(.quickly)
+///
 /// // どちらも述語は ModifiedVerb<VerbFrame<LeaveVerb, SV, Subjectless>, Quickly>
 /// ```
 ///

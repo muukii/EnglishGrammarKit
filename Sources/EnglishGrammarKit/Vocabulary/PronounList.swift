@@ -77,7 +77,7 @@ public struct Something: IndefinitePronoun, RefersToThing {
 
 // MARK: - ドットで書く形
 //
-// .with(.he) は .with(He()) と同じ型です。主語にも目的語にもなれるので、SubjectPosition に足します。
+// Make(object: .he, …) は、He() を渡したときと同じ型です。主語にも目的語にもなれるので、SubjectPosition に足します。
 
 extension SubjectPosition where Self == I { public static var i: Self { I() } }
 extension SubjectPosition where Self == You { public static var you: Self { You() } }

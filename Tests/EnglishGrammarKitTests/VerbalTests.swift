@@ -8,12 +8,12 @@ import Testing
     // Singular, even with a plural right before the verb.
     #expect(buying { Be { Stressful() } }.render().text == "Buying gifts is stressful.")
     #expect(She { Like { buying } }.render().text == "She likes buying gifts.")
-    #expect(She { Talk() }.about(buying).render().text == "She talks about buying gifts.")
+    #expect(She { Talk() }.about { buying }.render().text == "She talks about buying gifts.")
     #expect(
       Gerund {
         Put {
           It()
-          On(Table().the())
+          On { The { Table() } }
         }.negative()
       }.predicate { Be { Good() } }.render().text
         == "Not putting it on the table is good.")
@@ -26,7 +26,7 @@ import Testing
       }.predicate { Be { Good() } }.render().text
         == "Quietly making him happy is good.")
     #expect(
-      Gerund { Be { Teacher().a() } }.predicate { Be { Stressful() } }.tense(Past()).render().text
+      Gerund { Be { A { Teacher() } } }.predicate { Be { Stressful() } }.tense(Past()).render().text
         == "Being a teacher was stressful.")
     #expect(
       Gerund { See { She() }.perfect() }.predicate { Be { Great() } }.render().text
@@ -35,12 +35,12 @@ import Testing
 
   @Test func purpose() {
     #expect(
-      She { Go() }.place(Home()).tense(Past(Last { Night() })).purpose(Sleep()).render().text
+      She { Go() }.place(Home()).tense(Past { Last { Night() } }).purpose { Sleep() }.render().text
         == "She went home last night to sleep.")
     #expect(
-      She { Leave() }.purpose(See { He() }.negative()).tense(Past()).render().text
+      She { Leave() }.purpose { See { He() }.negative() }.tense(Past()).render().text
         == "She left not to see him.")
-    #expect(She { Wait() }.purpose(PickUp { He() }).render().text == "She waits to pick him up.")
+    #expect(She { Wait() }.purpose { PickUp { He() } }.render().text == "She waits to pick him up.")
   }
 
   @Test func formalSubject() {
@@ -71,7 +71,7 @@ import Testing
   }
 
   @Test func bareInfinitives() {
-    let open = Open { Box().the() }
+    let open = Open { The { Box() } }
     #expect(
       She {
         Watch {
@@ -89,7 +89,7 @@ import Testing
     #expect(
       I {
         See {
-          Man().the().that { man in
+          The { Man() }.that { man in
             She {
               See {
                 man
@@ -116,7 +116,7 @@ import Testing
     let sentence = FormalIt {
       Be {
         Great()
-        ToInfinitive { Use { Phone().the().that { phone in He { Buy { phone } } } } }
+        ToInfinitive { Use { The { Phone() }.that { phone in He { Buy { phone } } } } }
       }
     }
     #expect(sentence.tense(Past()).render().text == "It was great to use the phone that he bought.")
@@ -124,21 +124,21 @@ import Testing
 
   /// The order of the modifiers makes no difference to the tense.
   @Test func tenseReachesWhatIsAttachedLater() {
-    let phone = Phone().the().that { phone in He { Buy { phone } } }
+    let phone = The { Phone() }.that { phone in He { Buy { phone } } }
     let left = She { Leave() }
     for text in [
-      left.tense(Past()).purpose(Use { phone }).render().text,
-      left.purpose(Use { phone }).tense(Past()).render().text,
+      left.tense(Past()).purpose { Use { phone } }.render().text,
+      left.purpose { Use { phone } }.tense(Past()).render().text,
     ] {
       #expect(text == "She left to use the phone that he bought.")
     }
     #expect(
-      She { Talk() }.tense(Past(Yesterday())).about(phone).render().text
+      She { Talk() }.tense(Past(Yesterday())).about { phone }.render().text
         == "She talked about the phone that he bought yesterday.")
   }
 
   @Test func someone() {
-    #expect(Someone { Leave { Phone().their() } }.tense(Past()).render().text == "Someone left their phone.")
+    #expect(Someone { Leave { Their { Phone() } } }.tense(Past()).render().text == "Someone left their phone.")
     #expect(I { See { Someone() } }.render().text == "I see someone.")
     #expect(
       I {
@@ -158,25 +158,25 @@ import Testing
   private let busy = She { Be { Busy() } }
 
   @Test func conjunctions() {
-    #expect(busy.but(He { Come() }.modal(Can())).render().text == "She is busy, but he can come.")
-    #expect(busy.so(I { Go() }.place(Home())).render().text == "She is busy, so I go home.")
+    #expect(busy.but { He { Come() }.modal(Can()) }.render().text == "She is busy, but he can come.")
+    #expect(busy.so { I { Go() }.place(Home()) }.render().text == "She is busy, so I go home.")
     #expect(
-      busy.and(He { Sleep() }).but(I { Work() }).render().text
+      busy.and { He { Sleep() } }.but { I { Work() } }.render().text
         == "She is busy, and he sleeps, but I work.")
   }
 
   @Test func eachClauseHasItsOwnTenseAndNegation() {
     #expect(
-      busy.tense(Past()).but(He { Be { Busy() } }.negative(.contracted)).render().text
+      busy.tense(Past()).but { He { Be { Busy() } }.negative(.contracted) }.render().text
         == "She was busy, but he isn't busy.")
   }
 
   @Test func theLastOneCanBeAQuestion() {
-    #expect(busy.but(She { Come() }.modal(Can()).question()).render().text == "She is busy, but can she come?")
+    #expect(busy.but { She { Come() }.modal(Can()).question() }.render().text == "She is busy, but can she come?")
   }
 
   @Test func tokensPointIntoTheText() {
-    let rendering = busy.but(She { Go() }.perfect(.contracted)).render()
+    let rendering = busy.but { She { Go() }.perfect(.contracted) }.render()
     #expect(rendering.text == "She is busy, but she's gone.")
     for token in rendering.tokens {
       let characters = Array(rendering.text)[token.range]

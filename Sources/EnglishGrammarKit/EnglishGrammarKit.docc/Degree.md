@@ -14,23 +14,58 @@
 程度の語は ``DegreeWord`` で、``Gradable`` な形容詞か副詞にだけ、1つ付きます。`.degree { }` の中に書きます。
 
 ```swift
-He { Run() }.adverb { Quickly() }
+He {
+  Run()
+}
+.adverb {
+  Quickly()
+}
 // → He runs quickly.
 
-He { Run() }.adverb { Quickly().degree { Very() } }
+He {
+  Run()
+}
+.adverb {
+  Quickly().degree {
+    Very()
+  }
+}
 // → He runs very quickly.
 
-He { Run() }.adverb { Quickly().degree { As() } }
+He {
+  Run()
+}
+.adverb {
+  Quickly().degree {
+    As()
+  }
+}
 // → He runs as quickly.
 ```
 
 最後の文は、だれと比べているかが、前の話で分かるときの言い方です。
 
 ```swift
-He { Be { Married().degree { Very() } } }
+He {
+  Be {
+    Married().degree {
+      Very()
+    }
+  }
+}
 // error: この形容詞には程度がない
 
-He { Run() }.adverb { Quickly().degree { As() }.degree { Very() } }
+He {
+  Run()
+}
+.adverb {
+  Quickly().degree {
+    As()
+  }
+  .degree {
+    Very()
+  }
+}
 // error: 程度の語は1つだけです
 ```
 
@@ -39,15 +74,39 @@ He { Run() }.adverb { Quickly().degree { As() }.degree { Very() } }
 程度が付いた語は ``Graded`` です。中心が副詞なら副詞の働き、形容詞なら形容詞の働きをします。長くなっても、入る場所は同じです。
 
 ```swift
-He { Be { Tall().degree { Very() } } }
+He {
+  Be {
+    Tall().degree {
+      Very()
+    }
+  }
+}
 // → He is very tall.
 
-She { Buy { A { Phone().adjective(Old().degree { Very() }) } } }.tense(.past)
+She {
+  Buy {
+    A {
+      Phone().adjective {
+        Old().degree {
+          Very()
+        }
+      }
+    }
+  }
+}
+.tense(.past)
 // → She bought a very old phone.
 ```
 
 ```swift
-He { Run() }.adverb { Tall().degree { Very() } }
+He {
+  Run()
+}
+.adverb {
+  Tall().degree {
+    Very()
+  }
+}
 // error: 形容詞は動詞にかかりません
 ```
 
@@ -63,18 +122,32 @@ He { Run() }.adverb { Tall().degree { Very() } }
 節を連れてくるのは1つめの as なので、`As { }` の中に節を書きます。very は節を取れません。
 
 ```swift
-He { Run() }.adverb {
+He {
+  Run()
+}
+.adverb {
   Quickly().degree {
-    As { She { Run() } }
+    As {
+      She {
+        Run()
+      }
+    }
   }
 }
 // → He runs as quickly as she runs.
 ```
 
 ```swift
-He { Run() }.adverb {
+He {
+  Run()
+}
+.adverb {
   Quickly().degree {
-    Very { She { Run() } }
+    Very {
+      She {
+        Run()
+      }
+    }
   }
 }
 // error: very は、比べる節を取れません
@@ -89,9 +162,16 @@ He { Run() }.adverb {
 助動詞で終えると、後ろの動詞句が省かれます。
 
 ```swift
-He { Run() }.adverb {
+He {
+  Run()
+}
+.adverb {
   Quickly().degree {
-    As { He { Can() } }
+    As {
+      He {
+        Can()
+      }
+    }
   }
 }
 // → He runs as quickly as he can.
@@ -103,7 +183,11 @@ be で終えると、後ろの補語が省かれます。
 He {
   Be {
     Tall().degree {
-      As { She { Be() } }
+      As {
+        She {
+          Be()
+        }
+      }
     }
   }
 }
@@ -113,7 +197,10 @@ He {
 省いた語は、英文には出ませんが、木には残ります。he can の後ろには run が、she is の後ろには tall があります。省いた節だけでは、何を省いたか分からないので、文にはなりません（``Elliptical``）。
 
 ```swift
-He { Can() }.render()
+He {
+  Can()
+}
+.render()
 // error: 省いた部分が何か分からない
 ```
 
@@ -122,82 +209,130 @@ He { Can() }.render()
 もとの形は as soon as **it is** possible です。it は形式主語で、本当の主語は、文の動詞と同じ to 不定詞です。
 
 ```swift
-She { Reply() }
-  .adverb {
-    Soon().degree {
-      As {
-        FormalIt {
-          Be {
-            Possible()
-            ToInfinitive { Reply() }
+She {
+  Reply()
+}
+.adverb {
+  Soon().degree {
+    As {
+      FormalIt {
+        Be {
+          Possible()
+          ToInfinitive {
+            Reply()
           }
         }
       }
     }
   }
+}
 // → She replies as soon as it is possible to reply.
 ```
 
 文の動詞と同じなので、to reply は省けます。省いたことは ``OmittedToInfinitive`` と書きます。
 
 ```swift
-She { Reply() }
-  .adverb {
-    Soon().degree {
-      As {
-        FormalIt {
-          Be {
-            Possible()
-            OmittedToInfinitive()
-          }
+She {
+  Reply()
+}
+.adverb {
+  Soon().degree {
+    As {
+      FormalIt {
+        Be {
+          Possible()
+          OmittedToInfinitive()
         }
       }
     }
   }
+}
 // → She replies as soon as it is possible.
 ```
 
 さらに、主語と be も省けます。
 
 ```swift
-She { Reply() }
-  .adverb {
-    Soon().degree {
-      As {
-        FormalIt {
-          Be {
-            Possible()
-            OmittedToInfinitive()
-          }
+She {
+  Reply()
+}
+.adverb {
+  Soon().degree {
+    As {
+      FormalIt {
+        Be {
+          Possible()
+          OmittedToInfinitive()
         }
-        .subjectAndBe(.omitted)
       }
+      .subjectAndBe(.omitted)
     }
   }
+}
 // → She replies as soon as possible.
 ```
 
 形容詞だけを書いても、同じ型になります。
 
 ```swift
-She { Reply() }.adverb { Soon().degree { As { Possible() } } }
+She {
+  Reply()
+}
+.adverb {
+  Soon().degree {
+    As {
+      Possible()
+    }
+  }
+}
 // → She replies as soon as possible.
 ```
 
 部品を入れ替えると、同じ文法の別の文になります。
 
 ```swift
-She { Reply() }.adverb { Quickly().degree { As { Possible() } } }.modal(.should)
+She {
+  Reply()
+}
+.adverb {
+  Quickly().degree {
+    As {
+      Possible()
+    }
+  }
+}
+.modal(.should)
 // → She should reply as quickly as possible.
 
-She { Reply() }.adverb { Soon().degree { As { She { Can() } } } }.modal(.will)
+She {
+  Reply()
+}
+.adverb {
+  Soon().degree {
+    As {
+      She {
+        Can()
+      }
+    }
+  }
+}
+.modal(.will)
 // → She will reply as soon as she can.
 ```
 
 形容詞だけを残せるのは、できるかどうかや必要かどうかを言うものです（``DescribesPossibility``）。
 
 ```swift
-She { Reply() }.adverb { Soon().degree { As { Happy() } } }
+She {
+  Reply()
+}
+.adverb {
+  Soon().degree {
+    As {
+      Happy()
+    }
+  }
+}
 // error: it is を省いて形容詞だけを残せるのは
 ```
 

@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  Water().many()
+  Many { Water() }

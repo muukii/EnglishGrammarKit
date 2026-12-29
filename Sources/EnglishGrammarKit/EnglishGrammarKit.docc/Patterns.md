@@ -20,18 +20,32 @@
 自動詞は目的語を取りません。他動詞は目的語が必要です。
 
 ```swift
-She { Sleep() }
+She {
+  Sleep()
+}
 // → She sleeps.
 
-She { Like { Music() } }
+She {
+  Like {
+    Music()
+  }
+}
 // → She likes music.
 ```
 
 ```swift
-She { Sleep { The { Room() } } }
+She {
+  Sleep {
+    The {
+      Room()
+    }
+  }
+}
 // error: sleep は自動詞です。目的語は取れません
 
-She { Like() }
+She {
+  Like()
+}
 // error: like は他動詞です。何が好きなのか、目的語が必要です
 ```
 
@@ -40,18 +54,38 @@ She { Like() }
 be や look は、主語と補語をつなぎます。名詞も補語にできるのは ``NominalLinkingVerb`` だけです。
 
 ```swift
-She { Look { Happy() } }
+She {
+  Look {
+    Happy()
+  }
+}
 // → She looks happy.
 
-She { Become { A { Teacher() } } }
+She {
+  Become {
+    A {
+      Teacher()
+    }
+  }
+}
 // → She becomes a teacher.
 ```
 
 ```swift
-She { Look { A { Teacher() } } }
+She {
+  Look {
+    A {
+      Teacher()
+    }
+  }
+}
 // error: look の後ろに名詞を続けるときは、ふつう look like a teacher とします
 
-She { Be { Teacher().plural() } }
+She {
+  Be {
+    Teacher().plural()
+  }
+}
 // error: 主語の人が単数なら、補語も単数にします
 ```
 
@@ -63,7 +97,9 @@ She { Be { Teacher().plural() } }
 She {
   Give {
     He()
-    A { Book() }
+    A {
+      Book()
+    }
   }
 }
 // → She gives him a book.
@@ -71,12 +107,21 @@ She {
 She {
   Give {
     It()
-    To { He() }
+    To {
+      He()
+    }
   }
 }
 // → She gives it to him.
 
-She { Buy { It() } }.for { He() }
+She {
+  Buy {
+    It()
+  }
+}
+.for {
+  He()
+}
 // → She buys it for him.
 ```
 
@@ -89,7 +134,14 @@ She {
 }
 // error: 直接目的語が代名詞のときは、give it to him の形にします
 
-She { Buy { It() } }.to { He() }
+She {
+  Buy {
+    It()
+  }
+}
+.to {
+  He()
+}
 // error: buy の受け手は to ではなく for で表します
 ```
 
@@ -101,7 +153,9 @@ She { Buy { It() } }.to { He() }
 She {
   Call {
     It()
-    A { Problem() }
+    A {
+      Problem()
+    }
   }
 }
 // → She calls it a problem.
@@ -109,7 +163,11 @@ She {
 She {
   Watch {
     He()
-    Open { The { Box() } }
+    Open {
+      The {
+        Box()
+      }
+    }
   }
 }
 // → She watches him open the box.
@@ -120,21 +178,53 @@ She {
 「〜を聞く」は listen to です。日本語の「を」につられると、前置詞を忘れます。
 
 ```swift
-She { Listen { To { Music() } } }
+She {
+  Listen {
+    To {
+      Music()
+    }
+  }
+}
 // → She listens to music.
 
-She { Wait { For { He() } } }
+She {
+  Wait {
+    For {
+      He()
+    }
+  }
+}
 // → She waits for him.
 ```
 
 ```swift
-She { Listen { Music() } }
+She {
+  Listen {
+    Music()
+  }
+}
 // error: listen は自動詞です。「〜を聞く」は listen to … で、To { … } に書きます
 
-She { Arrive() }.to { The { City() } }
+She {
+  Arrive()
+}
+.to {
+  The {
+    City()
+  }
+}
 // error: arrive には to ではなく at か in を使います
 
-She { Discuss { It() } }.about { The { Movie() } }
+She {
+  Discuss {
+    It()
+  }
+}
+.about {
+  The {
+    Movie()
+  }
+}
 // error: discuss は他動詞です。about は要りません
 ```
 
@@ -146,14 +236,22 @@ put は、どこに置くかまで言わないと文になりません。
 She {
   Put {
     It()
-    On { The { Table() } }
+    On {
+      The {
+        Table()
+      }
+    }
   }
 }
 // → She puts it on the table.
 ```
 
 ```swift
-She { Put { It() } }
+She {
+  Put {
+    It()
+  }
+}
 // error: put には場所も必要です
 ```
 

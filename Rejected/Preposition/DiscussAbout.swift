@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  She { Discuss { It() } }.about(Movie().the())
+  She { Discuss { It() } }.about { The { Movie() } }

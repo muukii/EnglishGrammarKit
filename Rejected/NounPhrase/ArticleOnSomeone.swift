@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  Someone().the()
+  The { Someone() }

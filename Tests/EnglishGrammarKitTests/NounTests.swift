@@ -9,44 +9,46 @@ import Testing
   }
 
   @Test func articleFollowsTheNextWord() {
-    #expect(object(Phone().a()) == "a phone")
-    #expect(object(Phone().a().old()) == "an old phone")
-    #expect(object(Phone().old().a()) == "an old phone")
-    #expect(object(Apple().a()) == "an apple")
-    #expect(object(Apple().a().red()) == "a red apple")
-    #expect(object(Umbrella().a()) == "an umbrella")
-    #expect(object(University().a()) == "a university")
-    #expect(object(University().a().interesting()) == "an interesting university")
+    #expect(object(A { Phone() }) == "a phone")
+    #expect(object(A { Phone() }.old()) == "an old phone")
+    #expect(object(A { Phone().old() }) == "an old phone")
+    #expect(object(A { Apple() }) == "an apple")
+    #expect(object(A { Apple() }.red()) == "a red apple")
+    #expect(object(A { Umbrella() }) == "an umbrella")
+    #expect(object(A { University() }) == "a university")
+    #expect(object(A { University() }.interesting()) == "an interesting university")
   }
 
   @Test func adjectiveOrder() {
-    #expect(object(Dog().a().black().old().beautiful().big()) == "a beautiful big old black dog")
+    #expect(object(A { Dog() }.black().old().beautiful().big()) == "a beautiful big old black dog")
     // The same category keeps the written order.
-    #expect(object(Dog().the().interesting().good()) == "the interesting good dog")
+    #expect(object(The { Dog() }.interesting().good()) == "the interesting good dog")
   }
 
   @Test func plurals() {
     #expect(object(Phone().plural()) == "phones")
-    #expect(object(City().plural().the()) == "the cities")
-    #expect(object(Box().plural().my()) == "my boxes")
+    #expect(object(The { City().plural() }) == "the cities")
+    #expect(object(My { Box().plural() }) == "my boxes")
     #expect(object(Child().plural().young()) == "young children")
-    #expect(object(Woman().plural().these()) == "these women")
-    #expect(object(Woman().this()) == "this woman")
-    #expect(object(Phone().plural().many()) == "many phones")
-    #expect(object(Phone().every().old()) == "every old phone")
+    #expect(object(These { Woman().plural() }) == "these women")
+    #expect(object(This { Woman() }) == "this woman")
+    #expect(object(Many { Phone().plural() }) == "many phones")
+    #expect(object(Every { Phone() }.old()) == "every old phone")
   }
 
   @Test func pluralStaysOnItsNoun() {
-    #expect(object(Phone().on(Table().the()).plural()) == "phones on the table")
-    #expect(object(Phone().on(Table().the().in(Room().my())).plural().the()) == "the phones on the table in my room")
+    #expect(object(Phone().on { The { Table() } }.plural()) == "phones on the table")
+    #expect(
+      object(The { Phone().on { The { Table() }.in { My { Room() } } }.plural() })
+        == "the phones on the table in my room")
   }
 
   @Test func uncountable() {
     #expect(object(Coffee()) == "coffee")
     #expect(object(Coffee().good()) == "good coffee")
     #expect(object(English()) == "English")
-    #expect(object(Water().this()) == "this water")
-    #expect(object(Water().much()) == "much water")
+    #expect(object(This { Water() }) == "this water")
+    #expect(object(Much { Water() }) == "much water")
   }
 
   @Test func pronounCase() {
@@ -55,7 +57,7 @@ import Testing
     #expect(
       I {
         Give {
-          Book().the()
+          The { Book() }
           To { They() }
         }
       }.tense(Past()).render().text == "I gave the book to them.")

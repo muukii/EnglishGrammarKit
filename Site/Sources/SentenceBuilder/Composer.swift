@@ -74,7 +74,7 @@ struct Composer {
   }
 
   private func addClause<N: NounHeaded>(to noun: N, omitted: Bool) throws(Rejection) -> any NounHeaded {
-    _ = try require(N.self, "NounPhrase", noun as? any NounPhrase, at: .determiner, otherwise: Explanation.nounBeforeClause)
+    _ = try require(N.self, "NounPhrase", noun as? any NounPhrase, at: .determiner, otherwise: Explanation.bareSingular)
     return try require(
       N.Form.self, "DescribableForm", Noun_<N>.self as? any TakesRelativeClause.Type, at: .description
     ).apply(noun, omitted: omitted)
@@ -271,19 +271,19 @@ struct Composer {
     func add(_ tense: some Tense) -> any Sentence {
       isQuestion ? clause.question().tense(tense) : clause.tense(tense)
     }
-    func present(_ time: some PresentTime) -> any Sentence { add(Present(time)) }
-    func past(_ time: some PastTime) -> any Sentence { add(Past(time)) }
+    func present(_ time: some PresentTime & Adverb) -> any Sentence { add(Present(time)) }
+    func past(_ time: some PastTime & Adverb) -> any Sentence { add(Past(time)) }
 
     switch value(.tense, Choices.tenses) {
     case .unstated:
       return isQuestion ? clause.question() : clause._structure
     case .present(let time):
-      let time = try require(Swift.type(of: time), "PresentTime", time as? any PresentTime, at: .tense)
+      let time = try require(Swift.type(of: time), "PresentTime", time as? any PresentTime & Adverb, at: .tense)
       return present(time)
     case .past(nil):
       return add(Past())
     case .past(let time?):
-      let time = try require(Swift.type(of: time), "PastTime", time as? any PastTime, at: .tense)
+      let time = try require(Swift.type(of: time), "PastTime", time as? any PastTime & Adverb, at: .tense)
       return past(time)
     }
   }

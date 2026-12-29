@@ -2,7 +2,9 @@
 //
 //     She {
 //       PickUp {
-//         The { Phone().old() }
+//         The {
+//           Phone().old()
+//         }
 //       }
 //     }
 //     .tense(.past)
@@ -34,24 +36,50 @@ public enum _Undecided: Polarity, Aspect {
 }
 
 extension SubjectPosition {
-  /// 述語を中に書いて、節にします。`.predicate(…)` と同じ型です。
+  /// 述語を中に書いて、節にします。
   ///
-  /// - 正: `She { Buy { A { Gift() } } }` → She buys a gift.
-  /// - 誤: `Phone { Be { Old() } }` → 可算名詞の単数は、まだ主語になれない
+  /// - 正: She buys a gift.
+  ///
+  ///   ```swift
+  ///   She {
+  ///     Buy {
+  ///       A {
+  ///         Gift()
+  ///       }
+  ///     }
+  ///   }
+  ///   ```
+  /// - 誤: 可算名詞の単数は、まだ主語になれない
+  ///
+  ///   ```swift
+  ///   Phone {
+  ///     Be {
+  ///       Old()
+  ///     }
+  ///   }
+  ///   ```
   public func callAsFunction<P: VerbHeaded, State: Saturation>(
     @_PredicateBuilder _ predicate: () -> _Predicated<Self, P, State>
   ) -> PredicateClause<Self, P, State> { joined(with: predicate().phrase) }
-
-  // The label `content` keeps this out of `.predicate(Be { … })`. Without it, the compiler tries both functions there
-  // and can't explain a mistake in a long sentence anymore.
 
   /// 述語を中に書いて、節にします。主語が長いときの形です。
   ///
   /// `The { … }` のすぐ後ろには、Swiftの構文で `{ }` を続けられないので、間に `predicate` と書きます。
   ///
-  /// - 正: `The { Phone().old() }.predicate { Be { Great() } }` → The old phone is great.
+  /// - 正: The old phone is great.
+  ///
+  ///   ```swift
+  ///   The {
+  ///     Phone().old()
+  ///   }
+  ///   .predicate {
+  ///     Be {
+  ///       Great()
+  ///     }
+  ///   }
+  ///   ```
   public func predicate<P: VerbHeaded, State: Saturation>(
-    @_PredicateBuilder content predicate: () -> _Predicated<Self, P, State>
+    @_PredicateBuilder _ predicate: () -> _Predicated<Self, P, State>
   ) -> PredicateClause<Self, P, State> { joined(with: predicate().phrase) }
 }
 
@@ -62,7 +90,7 @@ extension _BareSingular {
   ) -> PredicateClause<FormalIt, P, P.Saturation.WithSubject> where P.Saturation: _PredicateState { fatalError() }
   @available(*, unavailable, message: "可算名詞の単数には a / the / my などが必要です")
   public func predicate<P: VerbHeaded>(
-    content predicate: () -> P
+    _ predicate: () -> P
   ) -> PredicateClause<FormalIt, P, P.Saturation.WithSubject> where P.Saturation: _PredicateState { fatalError() }
 }
 
@@ -128,11 +156,41 @@ extension Verb {
   /// 2つ必要な動詞には、英語の語順で2つ並べます。どの文型になるかは、動詞と、中に書いたもので決まります。
   ///
   /// ```swift
-  /// Like { Music() }                       // SVO   like music
-  /// Give { He(); A { Book() } }            // SVOO  give him a book
-  /// Make { He(); Happy() }                 // SVOC  make him happy
-  /// Listen { To { Music() } }              // SVA   listen to music
-  /// Put { It(); On { The { Table() } } }   // SVOA  put it on the table
+  /// // SVO   like music
+  /// Like {
+  ///   Music()
+  /// }
+  ///
+  /// // SVOO  give him a book
+  /// Give {
+  ///   He()
+  ///   A {
+  ///     Book()
+  ///   }
+  /// }
+  ///
+  /// // SVOC  make him happy
+  /// Make {
+  ///   He()
+  ///   Happy()
+  /// }
+  ///
+  /// // SVA   listen to music
+  /// Listen {
+  ///   To {
+  ///     Music()
+  ///   }
+  /// }
+  ///
+  /// // SVOA  put it on the table
+  /// Put {
+  ///   It()
+  ///   On {
+  ///     The {
+  ///       Table()
+  ///     }
+  ///   }
+  /// }
   /// ```
   public func callAsFunction<Pattern, State>(
     @_PartsBuilder _ parts: () -> _Parts<Self, Pattern, State>

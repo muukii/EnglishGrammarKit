@@ -13,10 +13,21 @@ import EnglishGrammarKit
 
 let sentence = She {
   PickUp {
-    The { Phone().old() }.that { phone in
-      He { Leave { phone } }
-        .tense(.past)
-        .on { The { Table() } }
+    The {
+      Phone().old()
+    }
+    .that { phone in
+      He {
+        Leave {
+          phone
+        }
+      }
+      .tense(.past)
+      .on {
+        The {
+          Table()
+        }
+      }
     }
   }
 }
@@ -77,30 +88,55 @@ struct EatVerb: IntransitiveVerb, TransitiveVerb   // 自動詞でも他動詞�
 struct GiveVerb: GiveTypeVerb                      // 目的語を2つ取れて、to で書き換えられる
 ```
 
-`Phone()` は語で、`Phone().the()` は句です。主語や目的語になれるのは句だけなので、冠詞を忘れるとコンパイルできません。間違えると、理由がエラーに出ます。
+`Phone()` は語で、`The { Phone() }` は句です。主語や目的語になれるのは句だけなので、冠詞を忘れるとコンパイルできません。間違えると、理由がエラーに出ます。
 
 ```swift
-She { Buy { Phone() } }
+She {
+  Buy {
+    Phone()
+  }
+}
 // error: 可算名詞の単数には a / the / my などが必要です
 
-She { Buy { It() } }.modal(.can).tense(.past)
+She {
+  Buy {
+    It()
+  }
+}
+.modal(.can)
+.tense(.past)
 // error: 助動詞の後ろは原形です
 
 FormalIt {
   Be {
     Happy()
-    ToInfinitive { See { You() } }
+    ToInfinitive {
+      See {
+        You()
+      }
+    }
   }
 }
 // error: happy は人の気持ちです。it is ではなく I am happy to … とします
 
-She { Listen { Music() } }
+She {
+  Listen {
+    Music()
+  }
+}
 // error: listen は自動詞です。「〜を聞く」は listen to … で、To { … } に書きます
 
 She {
   PickUp {
-    The { Phone() }.that { _ in
-      He { Leave { It() } }
+    The {
+      Phone()
+    }
+    .that { _ in
+      He {
+        Leave {
+          It()
+        }
+      }
     }
   }
 }
@@ -112,7 +148,14 @@ She {
 単語も、限定詞も、時制も、1つずつが型です。文を書くと、書いたことがすべて型に残ります。
 
 ```swift
-let sentence = She { Like { The { Phone().old() } } }.tense(.past)
+let sentence = She {
+  Like {
+    The {
+      Phone().old()
+    }
+  }
+}
+.tense(.past)
 
 print(type(of: sentence))
 // SubjectPredicate<
@@ -133,8 +176,27 @@ print(MemoryLayout.size(ofValue: sentence))  // 0
 書く順は書きやすさのため、typeの順は文法のまとまりのためにあります。同じ文は、限定詞と形容詞、時制と副詞をどの順に書いても、同じ型になります。
 
 ```swift
-var sentence = She { Buy { A { Phone().old() } } }.tense(.past).manner(.quickly)
-sentence = She { Buy { A { Phone() }.old() } }.manner(.quickly).tense(.past)  // 同じ型なので、代入できる
+var sentence = She {
+  Buy {
+    A {
+      Phone().old()
+    }
+  }
+}
+.tense(.past)
+.manner(.quickly)
+
+// 同じ型なので、代入できる
+sentence = She {
+  Buy {
+    A {
+      Phone()
+    }
+    .old()
+  }
+}
+.manner(.quickly)
+.tense(.past)
 ```
 
 主語は述語の前、時制は節の先頭、限定詞は形容詞の外側に入ります。形容詞どうし、副詞や前置詞句どうしだけは、書いた順が型に残ります。
@@ -144,35 +206,52 @@ sentence = She { Buy { A { Phone() }.old() } }.manner(.quickly).tense(.past)  //
 次の文も書けて、これも0バイトです。
 
 ```swift
-Gerund { Buy { Gift().plural() } }
-  .predicate { Be { Stressful() } }
-  .modal(.can)
-  .but(
-    FormalIt {
-      Be {
-        Great()
-        ToInfinitive {
-          Watch {
-            Someone()
-            Open {
-              A { Gift() }.that(.omitted) { gift in
-                You {
-                  Buy {
-                    TheySingular()
-                    gift
-                  }
+Gerund {
+  Buy {
+    Gift().plural()
+  }
+}
+.predicate {
+  Be {
+    Stressful()
+  }
+}
+.modal(.can)
+.but {
+  FormalIt {
+    Be {
+      Great()
+      ToInfinitive {
+        Watch {
+          Someone()
+          Open {
+            A {
+              Gift()
+            }
+            .that(.omitted) { gift in
+              You {
+                Buy {
+                  TheySingular()
+                  gift
                 }
-                .perfect(.contracted)
               }
+              .perfect(.contracted)
             }
           }
-          .purpose(See { Their { Reaction() } })
+        }
+        .purpose {
+          See {
+            Their {
+              Reaction()
+            }
+          }
         }
       }
     }
-    .modal(.can)
-    .focus(.also)
-  )
+  }
+  .modal(.can)
+  .focus(.also)
+}
 // → Buying gifts can be stressful, but it can also be great to watch someone open a gift you've bought them to see their reaction.
 ```
 
@@ -183,15 +262,32 @@ Gerund { Buy { Gift().plural() } }
 2つ必要な動詞には、英語の語順で2つ並べます。
 
 ```swift
-She { Sleep() }          // SV   She sleeps.
-She { Look { Happy() } } // SVC  She looks happy.
-She { Like { Music() } } // SVO  She likes music.
+// SV   She sleeps.
+She {
+  Sleep()
+}
+
+// SVC  She looks happy.
+She {
+  Look {
+    Happy()
+  }
+}
+
+// SVO  She likes music.
+She {
+  Like {
+    Music()
+  }
+}
 
 // SVOO  She gives him a book.
 She {
   Give {
     He()
-    A { Book() }
+    A {
+      Book()
+    }
   }
 }
 
@@ -207,12 +303,56 @@ She {
 make him a teacher のように、make に名詞が2つ並んで文型が決まらないときだけは、名前を付けて書き分けます。同じ英文でも、構造が違えば木が変わります。
 
 ```swift
-She { Make(indirectObject: .he, directObject: A { Teacher() }) }  // 彼に先生を作る
-She { Make(object: .he, complement: A { Teacher() }) }            // 彼を先生にする
+// 彼に先生を作る
+She {
+  Make(
+    indirectObject: .he,
+    directObject: A {
+      Teacher()
+    }
+  )
+}
+
+// 彼を先生にする
+She {
+  Make(
+    object: .he,
+    complement: A {
+      Teacher()
+    }
+  )
+}
+
 // どちらも She makes him a teacher.
 
-I { See { The { Man() } } }.in { The { Room() } }   // in は see にかかる
-I { See { The { Man() }.in { The { Room() } } } }   // in は man にかかる
+// in は see にかかる
+I {
+  See {
+    The {
+      Man()
+    }
+  }
+}
+.in {
+  The {
+    Room()
+  }
+}
+
+// in は man にかかる
+I {
+  See {
+    The {
+      Man()
+    }
+    .in {
+      The {
+        Room()
+      }
+    }
+  }
+}
+
 // どちらも I see the man in the room.
 ```
 
@@ -221,22 +361,59 @@ I { See { The { Man() }.in { The { Room() } } } }   // in は man にかかる
 動詞に目的語などを渡すと、動詞句になります。それだけでは文になりませんが、主語の中に書くと節に、準動詞にすると、ほかの文の部品になります。
 
 ```swift
-Gerund { Buy { Gift().plural() } }.predicate { Be { Stressful() } }
+Gerund {
+  Buy {
+    Gift().plural()
+  }
+}
+.predicate {
+  Be {
+    Stressful()
+  }
+}
 // → Buying gifts is stressful.
 
-She { Want { ToInfinitive { Buy { Gift().plural() } } } }
+She {
+  Want {
+    ToInfinitive {
+      Buy {
+        Gift().plural()
+      }
+    }
+  }
+}
 // → She wants to buy gifts.
 
-She { Want { A { Book() }.to { book in Read { book } } } }
+She {
+  Want {
+    A {
+      Book()
+    }
+    .to { book in
+      Read {
+        book
+      }
+    }
+  }
+}
 // → She wants a book to read.
 
-She { Go() }.purpose(Buy { Gift().plural() })
+She {
+  Go()
+}
+.purpose {
+  Buy {
+    Gift().plural()
+  }
+}
 // → She goes to buy gifts.
 
 She {
   Watch {
     He()
-    Buy { Gift().plural() }
+    Buy {
+      Gift().plural()
+    }
   }
 }
 // → She watches him buy gifts.
@@ -249,10 +426,31 @@ She {
 very や as は、形容詞や副詞にかかる程度の語です。as soon as possible も、決まり文句ではなく、部品から組み立てます。
 
 ```swift
-He { Run() }.adverb { Quickly().degree { As { He { Can() } } } }
+He {
+  Run()
+}
+.adverb {
+  Quickly().degree {
+    As {
+      He {
+        Can()
+      }
+    }
+  }
+}
 // → He runs as quickly as he can.
 
-She { Reply() }.adverb { Soon().degree { As { Possible() } } }.modal(.should)
+She {
+  Reply()
+}
+.adverb {
+  Soon().degree {
+    As {
+      Possible()
+    }
+  }
+}
+.modal(.should)
 // → She should reply as soon as possible.
 ```
 
@@ -274,17 +472,50 @@ She { Reply() }.adverb { Soon().degree { As { Possible() } } }.modal(.should)
 `( )` に語を1つだけ渡す所は、`.buttonStyle(.plain)` のようにドットで書けます。`.past` は `Past()` を短く書いたもので、どちらでも同じ型になります。
 
 ```swift
-She { Work() }.tense(.past(.yesterday))
+She {
+  Work()
+}
+.tense(.past(.yesterday))
 // → She worked yesterday.
 
-She { Work() }.modal(.can).manner(.quickly, at: .end)
+She {
+  Work()
+}
+.modal(.can)
+.manner(.quickly, at: .end)
 // → She can work quickly.
 
-She { Work() }.with(.he)
-// → She works with him.
+She {
+  Buy {
+    A {
+      Phone().adjective(.old)
+    }
+  }
+}
+// → She buys an old phone.
 ```
 
-`{ }` の中の部品は、 `Buy { It() }` と書きます。
+2語以上の句や節は、`{ }` の中に書きます。
+
+```swift
+She {
+  Work()
+}
+.tense(
+  .past {
+    Last {
+      Night()
+    }
+  }
+)
+.but {
+  He {
+    Sleep()
+  }
+  .tense(.past)
+}
+// → She worked last night, but he slept.
+```
 
 ## 単語を足す
 
