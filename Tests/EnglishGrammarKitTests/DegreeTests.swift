@@ -12,7 +12,8 @@ private func text(_ sentence: some Sentence) -> String { sentence.render().text 
     #expect(
       text(He { Run() }.adverb { Quickly().degree { As { He { Can() } } } }) == "He runs as quickly as he can.")
     #expect(
-      text(She { Work() }.adverb { Hard().degree { Very() } }.at { School().the() }) == "She works very hard at the school.")
+      text(She { Work() }.adverb { Hard().degree { Very() } }.at { School().the() })
+        == "She works very hard at the school.")
     #expect(
       text(She { Work() }.adverb { Hard().degree { As { She { Could() } } } }.tense(Past()).at { School().the() })
         == "She worked at the school as hard as she could.")
@@ -36,18 +37,39 @@ private func text(_ sentence: some Sentence) -> String { sentence.render().text 
     #expect(text(He { Be { Tall().degree { As { She { Be() } } } } }.tense(Past())) == "He was as tall as she was.")
     #expect(text(They { Be { Tall().degree { As { I { Be() } } } } }) == "They are as tall as I am.")
     #expect(text(He { Be { Tall().degree { As { She { Be() } } } } }.negative()) == "He is not as tall as she is.")
-    #expect(text(She { Make { He(); Happy().degree { Very() } } }.tense(Past())) == "She made him very happy.")
     #expect(
-      text(FormalIt { Be { Good().degree { Very() }; ToInfinitive { See { She() } } } }) == "It is very good to see her.")
+      text(
+        She {
+          Make {
+            He()
+            Happy().degree { Very() }
+          }
+        }.tense(Past())) == "She made him very happy.")
     #expect(
-      text(She { Buy { A { Phone().adjective(Old().degree { Very() }) } } }.tense(Past())) == "She bought a very old phone.")
+      text(
+        FormalIt {
+          Be {
+            Good().degree { Very() }
+            ToInfinitive { See { She() } }
+          }
+        }) == "It is very good to see her.")
+    #expect(
+      text(She { Buy { A { Phone().adjective(Old().degree { Very() }) } } }.tense(Past()))
+        == "She bought a very old phone.")
   }
 
   @Test func asSoonAsPossible() {
     let full = She { Reply() }
       .adverb {
         Soon().degree {
-          As { FormalIt { Be { Possible(); OmittedToInfinitive() } } }
+          As {
+            FormalIt {
+              Be {
+                Possible()
+                OmittedToInfinitive()
+              }
+            }
+          }
         }
       }
       .modal(Should())
@@ -56,7 +78,14 @@ private func text(_ sentence: some Sentence) -> String { sentence.render().text 
     let reduced = She { Reply() }
       .adverb {
         Soon().degree {
-          As { FormalIt { Be { Possible(); OmittedToInfinitive() } }.subjectAndBe(.omitted) }
+          As {
+            FormalIt {
+              Be {
+                Possible()
+                OmittedToInfinitive()
+              }
+            }.subjectAndBe(.omitted)
+          }
         }
       }
       .modal(Should())
@@ -69,10 +98,23 @@ private func text(_ sentence: some Sentence) -> String { sentence.render().text 
     #expect(type(of: short) == type(of: reduced))
 
     #expect(
-      text(She { Reply() }.adverb { Soon().degree { As { FormalIt { Be { Possible(); ToInfinitive { Reply() } } } } } })
+      text(
+        She { Reply() }.adverb {
+          Soon().degree {
+            As {
+              FormalIt {
+                Be {
+                  Possible()
+                  ToInfinitive { Reply() }
+                }
+              }
+            }
+          }
+        })
         == "She replies as soon as it is possible to reply.")
     #expect(
-      text(She { Reply() }.adverb { Soon().degree { As { She { Can() } } } }.modal(Will())) == "She will reply as soon as she can.")
+      text(She { Reply() }.adverb { Soon().degree { As { She { Can() } } } }.modal(Will()))
+        == "She will reply as soon as she can.")
     #expect(
       text(She { Reply() }.adverb { Quickly().degree { As { Possible() } } }.modal(Should()).question())
         == "Should she reply as quickly as possible?")
@@ -133,6 +175,7 @@ private func text(_ sentence: some Sentence) -> String { sentence.render().text 
 
   @Test func insidePrint() {
     #expect(
-      "\(She { Reply() }.adverb { Soon().degree { As { Possible() } } }.render())" == "She replies as soon as possible.")
+      "\(She { Reply() }.adverb { Soon().degree { As { Possible() } } }.render())" == "She replies as soon as possible."
+    )
   }
 }

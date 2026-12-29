@@ -118,8 +118,8 @@ extension NounPhrase where Form: DescribableForm {
 
   /// that で説明します。人にも物にも使えます。
   ///
-  /// - 正: `Phone().the().that { He().predicate(Leave(object: $0)) }` → the phone that he left
-  /// - 誤: `Phone().the().that { _ in He().predicate(Leave(object: .it)) }` → the phone that he left it
+  /// - 正: `Phone().the().that { phone in He { Leave { phone } } }` → the phone that he left
+  /// - 誤: `Phone().the().that { _ in He { Leave { It() } } }` → the phone that he left it
   public func that<C: Clause>(_ clause: (Gap<Self>) -> C) -> DescribedNoun<Self, RelativeClause<RelativeThat, C>>
   where C.Saturation: Incomplete, C.Saturation.Missing == Self {
     described(RelativeClause(content: clause(Gap())))

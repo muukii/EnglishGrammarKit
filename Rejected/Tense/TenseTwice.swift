@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  Go(subject: She()).tense(Present()).tense(Past())
+  She { Go() }.tense(Present()).tense(Past())

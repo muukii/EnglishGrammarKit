@@ -1,7 +1,7 @@
 // 前置詞句。名詞に付ければ名詞に、節に付ければ動詞にかかります。
 //
-//     I().predicate(See(object: Man().the())).in(Room().the())   // 部屋で見た
-//     I().predicate(See(object: Man().the().in(Room().the())))   // 部屋にいる男を見た
+//     I { See { Man().the() } }.in(Room().the())   // 部屋で見た
+//     I { See { Man().the().in(Room().the()) } }   // 部屋にいる男を見た
 //
 // 型では、ModifiedNoun<…, On<…>> と ModifiedVerb<…, On<…>> の違いになります。
 
@@ -42,8 +42,8 @@ public protocol TakesActivityPlace: Preposition {}
 /// 名詞にかかれば形容詞の働き、動詞にかかれば副詞の働きをします。同じ句でも、付けた所で意味が変わります。
 ///
 /// ```swift
-/// I().predicate(See(object: Man().the().in(Room().the())))   // 部屋にいる男を見た（形容詞の働き）
-/// I().predicate(See(object: Man().the())).in(Room().the())   // 部屋で、男を見た（副詞の働き）
+/// I { See { Man().the().in(Room().the()) } }   // 部屋にいる男を見た（形容詞の働き）
+/// I { See { Man().the() } }.in(Room().the())   // 部屋で、男を見た（副詞の働き）
 /// ```
 ///
 /// 用語: prepositional phrase（前置詞句）。文法の用語です。
@@ -59,6 +59,8 @@ public struct PrepositionalPhrase<P: Preposition, Object: _Argument>: Phrase, Ad
   public init(_ object: () -> Object) where Object: PrepositionObject { self.object = object() }
   /// 本来の目的で行く場所: `At { School() }`
   public init(_ place: () -> Object) where Object: ActivityPlaceNoun, P: TakesActivityPlace { object = place() }
+  /// 目的語が空いた形: the music that she listens `to ▢`。動詞の `{ }` の中に書きます: `Listen { To { music } }`
+  public init<A: Antecedent>(_ gap: () -> Object) where Object == Gap<A> { object = gap() }
   init(gap: Object) { object = gap }
 
   public func _resolveRequired(in environment: _GrammarEnvironment) -> _ResolvedRequiredPhrase {

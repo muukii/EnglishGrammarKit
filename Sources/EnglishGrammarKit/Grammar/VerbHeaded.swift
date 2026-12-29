@@ -1,8 +1,8 @@
 // 動詞を中心にしたまとまり。主語があれば節、なければ動詞句です。
 //
-//     Buy(object: Gift().a())                              動詞句（VerbPhrase）
-//     She().predicate(Buy(object: Gift().a()))             節（Clause）、文にもなる
-//     She().predicate(Buy(object: Gift().a())).tense(.past)
+//     Buy { A { Gift() } }                        動詞句（VerbPhrase）
+//     She { Buy { A { Gift() } } }                節（Clause）、文にもなる
+//     She { Buy { A { Gift() } } }.tense(.past)
 //
 // 書く順は自由ですが、typeは1つに決まります。主語と述語、時制、否定、完了形には、typeの中に決まった場所があります。
 
@@ -17,7 +17,7 @@
 /// - `Aspect`: 完了形か（``EnglishGrammarKit/Aspect``）。
 /// - `Subject` と `Predicate`: 主語と、述語の動詞句。
 ///
-/// ないと壊れるもの（主語、目的語、補語）は引数に渡します。
+/// ないと壊れるもの（述語、目的語、補語）は `{ }` の中に書きます。
 /// 外しても成り立つもの（副詞の働きをするもの）は modifier で付けます。
 ///
 /// 用語: このパッケージの名前です。句の中心の語を head（主要部）と呼ぶことからとりました。
@@ -71,7 +71,7 @@ extension VerbHeaded {
 ///
 /// ```swift
 /// struct MorningRoutine: Clause, Sentence {
-///   var body: some PlainClause<EatVerb> { She().predicate(Eat()).frequency(.always) }
+///   var body: some PlainClause<EatVerb> { She { Eat() }.frequency(.always) }
 /// }
 /// ```
 ///
@@ -87,7 +87,7 @@ public protocol Clause<Head, Saturation>: VerbHeaded where Saturation: HasSubjec
 ///
 /// ```swift
 /// struct MorningRoutine: Clause, Sentence {
-///   var body: some PlainClause<EatVerb> { She().predicate(Eat()) }
+///   var body: some PlainClause<EatVerb> { She { Eat() } }
 /// }
 ///
 /// MorningRoutine().negative().tense(.past)  // She did not eat.
@@ -104,9 +104,9 @@ where Saturation == Complete, Finiteness == UnstatedTense, Polarity == Affirmati
 /// どの順に書いても、同じ文なら同じ型になります。
 ///
 /// ```swift
-/// She().predicate(Leave()).negative().tense(.past)
-/// She().predicate(Leave()).tense(.past).negative()
-/// Leave(subject: .she).tense(.past).negative()
+/// She { Leave() }.negative().tense(.past)
+/// She { Leave() }.tense(.past).negative()
+/// She { Leave().negative() }.tense(.past)
 /// // SubjectPredicate<Past<NoTime>, She, VerbFrame<LeaveVerb, SV, Subjectless>, Negative<Not>, SimpleAspect, Complete>
 /// ```
 ///
@@ -159,24 +159,15 @@ extension SubjectPredicate: VerbPhrase, Phrase where Saturation: LacksSubject {}
 extension SubjectPredicate: PlainClause
 where Saturation == Complete, Finiteness == UnstatedTense, Polarity == Affirmative, Aspect == SimpleAspect {}
 
-/// 動詞に主語まで渡した、まだ何も付いていない節。
-///
-/// 用語: このパッケージの名前です。文法では、ただの節です。
-///
-/// 出典: [Clause, Wikipedia](https://en.wikipedia.org/wiki/Clause)
-public typealias VerbClause<
-  Subject: SubjectPosition, Head: Verb, Pattern: SentencePattern, PhraseState: LacksSubject, State: Saturation
-> = SubjectPredicate<UnstatedTense, Subject, VerbFrame<Head, Pattern, PhraseState>, Affirmative, SimpleAspect, State>
-
 // MARK: - 動詞句
 
 /// 動詞句。動詞と、その目的語や補語、修飾語のまとまりです。主語はありません。
 ///
 /// 主語に続けると、述語になります。動名詞や不定詞（``VerbalPhrase``）にすると、ほかの文の部品になります。
 ///
-/// - 正: `She().predicate(Buy(object: Gift().a()))` → She buys a gift.
-/// - 正: `Gerund(Buy(object: Gift().plural()))` → buying gifts
-/// - 誤: `Buy(object: Gift().plural()).render()` → 主語がない
+/// - 正: `She { Buy { Gift().a() } }` → She buys a gift.
+/// - 正: `Gerund { Buy { Gift().plural() } }` → buying gifts
+/// - 誤: `Buy { Gift().plural() }.render()` → 主語がない
 ///
 /// 用語: verb phrase（動詞句）。文法の用語です。
 ///
@@ -204,8 +195,8 @@ extension _VerbPhraseCore {
 /// 文に付けても、中の動詞句に付きます。
 ///
 /// ```swift
-/// She().predicate(Leave().manner(.quickly))
-/// She().predicate(Leave()).manner(.quickly)
+/// She { Leave().manner(.quickly) }
+/// She { Leave() }.manner(.quickly)
 /// // どちらも述語は ModifiedVerb<VerbFrame<LeaveVerb, SV, Subjectless>, Quickly>
 /// ```
 ///

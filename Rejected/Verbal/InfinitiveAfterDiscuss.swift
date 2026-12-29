@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  Discuss(subject: She(), object: ToInfinitive(Buy(object: Gift().plural())))
+  She { Discuss { ToInfinitive { Buy { Gift().plural() } } } }

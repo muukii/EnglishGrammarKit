@@ -45,6 +45,7 @@
 | 目的語を2つ取れるのは授与動詞だけ（SVOO） | ``DitransitiveVerb`` | `ClausePattern/TwoObjects` | 9 |
 | give him it ではなく give it to him | ``DirectObjectForm`` | `ClausePattern/PronounAsDirectObject` | 10 |
 | 目的語の補語を取れる動詞は決まっている（SVOC） | ``ComplexTransitiveVerb`` | `ClausePattern/ObjectComplement` | 11 |
+| 目的語の補語が人なら、目的語と数をそろえる | ``ComplexTransitiveVerb`` | `ClausePattern/ObjectComplementNumber` | |
 | 目的語のあとに原形を続けられるのは、知覚動詞と使役動詞だけ | ``TakesBareInfinitive``, ``PerceptionVerb``, ``CausativeVerb`` | `ClausePattern/BareInfinitive` | 18, 19 |
 | put には場所も要る | ``PlacementVerb`` | `ClausePattern/MissingPlace` | 11 |
 | 人が人であると言うとき、主語と補語の数をそろえる | ``NominalLinkingVerb`` | `ClausePattern/SingularComplementForPlural`, `ClausePattern/PluralComplementForSingular`, `ClausePattern/SingularComplementInPredicate`, `ClausePattern/PluralComplementInPredicate` | |
@@ -109,7 +110,7 @@
 | 動詞句のままでは、主語や目的語になれない | ``VerbPhrase``, ``Nominal`` | `Verbal/VerbPhraseAsSubject` | |
 | to 不定詞や原形不定詞に、時制は付かない | ``Nonfinite`` | `Verbal/TenseInInfinitive`, `Verbal/TenseInBareInfinitive` | 18, 19 |
 | 知覚動詞や使役動詞の補語は、完了形にしない | ``TakesBareInfinitive``, ``SimpleAspect`` | `Verbal/PerfectBareInfinitive` | |
-| be の補語に動詞の原形を置けるのは、主語の中で do の目的語が空いているときだけ | ``SubjectWithDo``, ``NeedsSubjectWithDo`` | `Verbal/BareInfinitiveWithoutDo`, `Verbal/BareInfinitiveWithoutDoVerbFirst`, `Verbal/BareInfinitiveAfterAllHeLikes`, `Verbal/BareInfinitiveWhenDoHasObject`, `Verbal/BareInfinitiveAfterGap`, `Verbal/BareInfinitiveInInfinitive`, `Verbal/BareInfinitiveAfterLook`, `Verbal/TenseInActionComplement` | 34 |
+| be の補語に動詞の原形を置けるのは、主語の中で do の目的語が空いているときだけ | ``SubjectWithDo``, ``NeedsSubjectWithDo`` | `Verbal/BareInfinitiveWithoutDo`, `Verbal/BareInfinitiveAfterAllHeLikes`, `Verbal/BareInfinitiveWhenDoHasObject`, `Verbal/BareInfinitiveAfterGap`, `Verbal/BareInfinitiveInInfinitive`, `Verbal/BareInfinitiveAfterLook`, `Verbal/TenseInActionComplement` | 34 |
 | 準動詞にする動詞に、主語は書かない | ``VerbPhrase``, ``Subjectless`` | `Verbal/SubjectInGerund` | |
 | 動名詞は、主語や目的語、前置詞の目的語になれる | ``Gerund``, ``Nominal`` | | 22 |
 | 前置詞の後ろの動詞は、to 不定詞ではなく動名詞にする | ``PrepositionObject`` | `Verbal/InfinitiveAfterPreposition` | |
@@ -118,7 +119,7 @@
 | 目的語を取る動名詞に、冠詞は付かない | ``Gerund`` | `Verbal/ArticleOnGerund` | |
 | 目的は to 不定詞で表せる | ``ToInfinitive`` | | 23 |
 | 本当の主語を後ろに回すとき、前に置くのは形式主語の it | ``FormalIt``, ``TakesFormalSubject`` | `Verbal/RealItAsFormalSubject`, `Verbal/RealItAsFormalSubjectInPredicate` | 24 |
-| 形式主語の it には、本当の主語が要る | ``FormalIt``, ``NeedsFormalSubject`` | `Verbal/FormalItWithoutRealSubject`, `Verbal/FormalItWithoutRealSubjectVerbFirst` | |
+| 形式主語の it には、本当の主語が要る | ``FormalIt``, ``NeedsFormalSubject`` | `Verbal/FormalItWithoutRealSubject` | |
 | it is … to の … には、行為の評価を表す形容詞が入る。人の気持ちは入らない | ``DescribesAction`` | `Verbal/FeelingWithFormalSubject` | 23 |
 
 ### 9. 文と文をつなぐ
@@ -130,14 +131,14 @@
 
 ### 10. 入れ子で書く形
 
-`{ }` で書いても、同じ規則が働きます。型は、引数で書いたときと同じです。
+中心の語が必要とするものは、`{ }` の中に書きます。文型の規則は、3章と同じです。
 
 | 規則 | 型 | 弾かれる例 | 出典 |
 |---|---|---|---|
 | 主語の中には、述語を1つだけ書く | ``SubjectPosition``, ``VerbPhrase`` | `Nesting/ObjectAsPredicate`, `Nesting/ObjectAsLongPredicate`, `Nesting/TwoPredicates`, `Nesting/TwoSubjects`, `Nesting/SubjectInLongPredicate` | |
 | 動詞の中には、その動詞が必要とするものを書く。多くても2つ | ``SentencePattern`` | `Nesting/MissingObject`, `Nesting/ObjectOnIntransitive`, `Nesting/ThreeParts` | |
-| 名詞が2つ並んで、文型が決まらないときは、引数の名前で書き分ける | ``SVOO``, ``SVOC`` | `Nesting/AmbiguousNouns` | |
-| 可算名詞の単数は、`{ }` の中でも限定詞が要る | ``CountableNoun``, ``NounPhrase`` | `Nesting/SubjectNeedsDeterminer`, `Nesting/LongSubjectNeedsDeterminer`, `Nesting/ObjectNeedsDeterminer`, `Nesting/SecondObjectNeedsDeterminer`, `Nesting/NounAfterPreposition`, `Nesting/PrepositionNeedsDeterminer`, `Nesting/DeepInLongSentence` | 1 |
+| 名詞が2つ並んで、文型が決まらない make は、名前を付けて書き分ける | ``SVOO``, ``SVOC`` | `Nesting/AmbiguousNouns`, `ClausePattern/NamedPartNeedsDeterminer` | |
+| 可算名詞の単数は、`{ }` の中でも限定詞が要る | ``CountableNoun``, ``NounPhrase`` | `Nesting/LongSubjectNeedsDeterminer`, `Nesting/SecondObjectNeedsDeterminer`, `Nesting/NounAfterPreposition`, `Nesting/PrepositionNeedsDeterminer`, `Nesting/DeepInLongSentence` | 1 |
 | 前置詞の中には、目的語になる名詞句か動名詞を書く | ``PrepositionObject`` | `Nesting/VerbAfterPreposition` | |
 | どの前置詞を取れるかは、ドットでも動詞で決まる | ``TakesTo`` | `Nesting/PrepositionOfVerb` | 13, 14 |
 | 限定詞の中に、限定詞は書かない | ``Determined`` | `Nesting/OneDeterminer` | 3 |

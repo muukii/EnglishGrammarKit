@@ -4,5 +4,5 @@ import EnglishGrammarKit
 
 let sentence =
   Phone().the().that { phone in
-    See(subject: Man().the().that { _ in Leave(subject: He(), object: phone) }, object: phone)
+    Man().the().that { _ in He { Leave { phone } } }.predicate { See { phone } }
   }

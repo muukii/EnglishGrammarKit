@@ -4,23 +4,31 @@ import EnglishGrammarKit
 
 // The compiler has to find the reason before it gives up on a sentence of this length.
 let sentence =
-  Gerund(Buy(object: Gift().plural())).predicate(Be(complement: Stressful()))
-    .modal(Can())
-    .but(
-      FormalIt().predicate(
-        Be(
-          complement: Great(),
-          to: Watch(
-            object: Someone(),
-            complement: Open(
-              object: Gift().a().that(.omitted) { gift in
-                You().predicate(Buy(indirectObject: TheySingular(), directObject: It())).perfect(.contracted)
+  Gerund { Buy { Gift().plural() } }.predicate(Be { Stressful() })
+  .modal(Can())
+  .but(
+    FormalIt().predicate(
+      Be {
+        Great()
+        ToInfinitive {
+          Watch {
+            Someone()
+            Open {
+              Gift().a().that(.omitted) { gift in
+                You().predicate(
+                  Buy {
+                    TheySingular()
+                    It()
+                  }
+                )
+                .perfect(.contracted)
               }
-            )
-          )
-          .purpose(See(object: Reaction().their()))
-        )
-      )
-      .modal(Can())
-      .focus(Also())
+            }
+          }
+          .purpose(See { Reaction().their() })
+        }
+      }
     )
+    .modal(Can())
+    .focus(Also())
+  )

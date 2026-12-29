@@ -121,7 +121,7 @@ public struct OmittedComplement: _ComplementPosition {
 extension BeVerb {
   /// 補語を省いた be: as tall as she **is**
   public func callAsFunction() -> VerbFrame<BeVerb, SVC<OmittedComplement>, SubjectlessOmittingComplement> {
-    phrase(SVC(complement: OmittedComplement()))
+    VerbFrame(SVC(complement: OmittedComplement()))
   }
 }
 
@@ -187,7 +187,7 @@ extension Verb {
   func possibility<A: DescribesPossibility>(
     _ adjective: A
   ) -> VerbFrame<Self, FormalSVC<A, OmittedVerbPhrase>, SubjectlessOmittingRealSubject> {
-    phrase(FormalSVC(complement: adjective, realSubject: ToInfinitive(modifier: VerbFrame(SV()))))
+    VerbFrame(FormalSVC(complement: adjective, realSubject: ToInfinitive(modifier: VerbFrame(SV()))))
   }
 }
 

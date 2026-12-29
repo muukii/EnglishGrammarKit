@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  Like(subject: She())
+  She { Like() }

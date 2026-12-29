@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  Work(subject: She()).manner(Hard(), at: .beforeVerb)
+  She { Work() }.manner(Hard(), at: .beforeVerb)

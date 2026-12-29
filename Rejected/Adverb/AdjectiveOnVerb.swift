@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  Work(subject: She()).manner(Good())
+  She { Work() }.manner(Good())

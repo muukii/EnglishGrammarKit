@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  What { _ in PickUp(subject: She(), object: It()) }
+  What { _ in She { PickUp { It() } } }

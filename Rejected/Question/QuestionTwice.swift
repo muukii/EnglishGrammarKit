@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  She().predicate(Go()).question().question()
+  She { Go() }.question().question()

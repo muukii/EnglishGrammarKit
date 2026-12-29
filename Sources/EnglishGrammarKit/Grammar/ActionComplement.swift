@@ -73,26 +73,6 @@ extension _PredicateBuilder {
 
 // MARK: - be の中に、動詞の原形を書く
 
-extension BeVerb {
-  /// All he did was treat you.
-  public func callAsFunction<S: Nominal, C: VerbPhrase>(subject: S, complement: C)
-    -> VerbClause<S, Self, SVC<BareInfinitive<C>>, NeedsSubjectWithDo, Complete>
-  where S: SubjectWithDo, C.Saturation == Subjectless, C.Aspect == SimpleAspect {
-    clause(subject, SVC(complement: BareInfinitive(content: complement)))
-  }
-
-  @_disfavoredOverload
-  @available(*, unavailable, message: "be の後ろに動詞の原形を置けるのは、主語の中に do があるときだけです: All he did was treat you.")
-  public func callAsFunction<S: SubjectPosition, C: VerbPhrase>(subject: S, complement: C)
-    -> VerbClause<S, Self, SVC<BareInfinitive<C>>, NeedsSubjectWithDo, Complete> { fatalError() }
-
-  /// be treat you。主語にできるのは ``SubjectWithDo`` だけです。
-  public func callAsFunction<C: VerbPhrase>(complement: C) -> VerbFrame<Self, SVC<BareInfinitive<C>>, NeedsSubjectWithDo>
-  where C.Saturation == Subjectless, C.Aspect == SimpleAspect {
-    phrase(SVC(complement: BareInfinitive(content: complement)))
-  }
-}
-
 extension _PartsBuilder {
   // be treat you
   public static func buildBlock<C: VerbPhrase>(_ part: C) -> _Parts<BeVerb, SVC<BareInfinitive<C>>, NeedsSubjectWithDo>

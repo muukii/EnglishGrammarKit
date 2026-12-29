@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  Phone().the().that { _ in Leave(subject: He(), object: It()) }
+  Phone().the().that { _ in He { Leave { It() } } }

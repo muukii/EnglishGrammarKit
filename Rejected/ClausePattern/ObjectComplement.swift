@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  Use(subject: She(), object: He(), complement: Happy())
+  She { Use { He(); Happy() } }

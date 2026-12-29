@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  Gerund(Buy(object: Gift().plural())).the()
+  Gerund { Buy { Gift().plural() } }.the()

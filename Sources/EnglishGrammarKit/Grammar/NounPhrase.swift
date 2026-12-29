@@ -265,7 +265,7 @@ public protocol Pronoun: Word, _PrimitiveNounPhrase {}
 ///
 /// 主格と目的格は、置く場所から自動で決まります。`She()` を目的語に渡せば her になります。
 ///
-/// - 正: `She likes him.` ← `She().predicate(Like(object: .he))`
+/// - 正: `She likes him.` ← `She { Like { He() } }`
 /// - 誤: `Old she left.`
 ///
 /// 用語: personal pronoun（人称代名詞）。文法の用語です。
@@ -364,7 +364,7 @@ public struct ModifiedNoun<Content: NounHeaded, Modifier: Adjectival>: NounHeade
 }
 
 extension ModifiedNoun: _PrimitiveNounPhrase, NounPhrase, Phrase, PrepositionObject, Nominal, Complement,
-  _OrdinarySubject, SubjectPosition, _Argument, _ComplementPosition
+  SubjectPosition, _Argument, _ComplementPosition
 where Content: NounPhrase {}
 
 extension ModifiedNoun: _BareSingular where Content: _BareSingular {
@@ -383,8 +383,8 @@ extension NounHeaded {
 /// 節の中の空いた場所（``Gap``）は、説明されている名詞句（先行詞）の型を覚えています。
 /// だから、形容詞や限定詞は、節より先に付けます。
 ///
-/// - 正: `Phone().the().old().that { He().predicate(Leave(object: $0)) }`
-/// - 誤: `Phone().the().that { He().predicate(Leave(object: $0)) }.old()`
+/// - 正: `Phone().the().old().that { phone in He { Leave { phone } } }`
+/// - 誤: `Phone().the().that { phone in He { Leave { phone } } }.old()`
 ///
 /// 用語: このパッケージの名前です。後ろから説明する修飾語（postmodifier）の付いた名詞句です。
 ///

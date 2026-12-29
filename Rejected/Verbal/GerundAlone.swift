@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  Buy(object: Gift().plural()).render()
+  Buy { Gift().plural() }.render()

@@ -1,6 +1,6 @@
 // 主語から文を書く形。主語を決めてから、述語を続けます。
 //
-//     She().predicate(Buy(object: Phone().a().old())).tense(.past)
+//     She { Buy { A { Phone().old() } } }.tense(.past)
 //     // She bought an old phone.
 
 /// 主語の場所に置けるもの。名詞の働きをするもの（``Nominal``）か、空いた場所（``Gap``）です。
@@ -8,16 +8,7 @@
 /// 用語: このパッケージの名前です。主語（subject）の場所を表します。
 ///
 /// 出典: [Predicate (grammar), Wikipedia](https://en.wikipedia.org/wiki/Predicate_(grammar))
-public protocol SubjectPosition: _Argument {
-  /// この主語を置いた節の状態。ふつうは ``Complete``、空いた場所なら ``MissingSubject`` です。
-  associatedtype ClauseState: Saturation
-}
-
-/// A subject with a meaning of its own: anything but the formal "it".
-public protocol _OrdinarySubject: SubjectPosition {}
-extension Gap: _OrdinarySubject {}
-@available(*, unavailable, message: "形式主語の it には、本当の主語が必要です: FormalIt { Be { Great(); ToInfinitive { … } } }")
-extension FormalIt: _OrdinarySubject {}
+public protocol SubjectPosition: _Argument {}
 
 // MARK: - 述語が主語に求めること
 
@@ -87,10 +78,10 @@ extension SubjectPosition {
 extension Nominal {
   /// 述語を続けて、節にします。主語から文を書き始めるときの形です。
   ///
-  /// 述語は、主語を書かない動詞句です。`Buy(subject: .she, object: …)` と書いても、同じ型になります。
+  /// 述語は、主語を書かない動詞句です。`She { … }` と書いても、同じ型になります。
   ///
-  /// - 正: `She().predicate(Buy(object: Gift().a()))` → She buys a gift.
-  /// - 誤: `Phone().predicate(Be(complement: .old))` → 可算名詞の単数は、まだ主語になれない
+  /// - 正: `She().predicate(Buy { A { Gift() } })` → She buys a gift.
+  /// - 誤: `Phone().predicate(Be { Old() })` → 可算名詞の単数は、まだ主語になれない
   @_disfavoredOverload
   public func predicate<P: VerbHeaded>(_ phrase: P) -> PredicateClause<Self, P, P.Saturation.WithSubject>
   where P.Saturation: _PredicateState, P.Predicate._SubjectDemand == _AnySubject { joined(with: phrase) }

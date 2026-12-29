@@ -111,8 +111,8 @@ extension MissingPrepositionObject: _GapPredicateState {}
 
 /// 主語だけがない状態。
 ///
-/// - 正: `She buys gifts.` ← `She().predicate(Buy(object: Gift().plural()))`
-/// - 正: `Buying gifts is stressful.` ← `Gerund(Buy(object: Gift().plural()))`
+/// - 正: `She buys gifts.` ← `She { Buy { Gift().plural() } }`
+/// - 正: `Buying gifts is stressful.` ← `Gerund { Buy { Gift().plural() } }`
 /// - 誤: `Buying gifts.` → 主語と、時制のある動詞がない
 ///
 /// 用語: このパッケージの名前です。必要なものがそろっているか（``Saturation``）の段階です。

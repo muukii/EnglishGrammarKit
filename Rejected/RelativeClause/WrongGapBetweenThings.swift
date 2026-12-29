@@ -4,5 +4,5 @@ import EnglishGrammarKit
 
 let sentence =
   Table().the().that { table in
-    Leave(subject: She(), object: Phone().the().that { phone in Use(subject: He(), object: table) }).on(table)
+    She { Leave { Phone().the().that { phone in He { Use { table } } } } }.on(table)
   }

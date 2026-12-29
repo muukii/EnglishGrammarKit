@@ -20,16 +20,16 @@ extension ArriveVerb: TransitiveVerb {}
 @available(*, unavailable, message: "talk は自動詞です。話題は .about { … }、相手は .to { … } で書きます")
 extension TalkVerb: TransitiveVerb {}
 
-@available(*, unavailable, message: "listen は自動詞です。「〜を聞く」は listen to … で、to: か To { … } に書きます")
+@available(*, unavailable, message: "listen は自動詞です。「〜を聞く」は listen to … で、To { … } に書きます")
 extension ListenVerb: TransitiveVerb {}
 
-@available(*, unavailable, message: "reply は自動詞です。「〜に返信する」は reply to … で、to: か To { … } に書きます")
+@available(*, unavailable, message: "reply は自動詞です。「〜に返信する」は reply to … で、To { … } に書きます")
 extension ReplyVerb: TransitiveVerb {}
 
-@available(*, unavailable, message: "wait は自動詞です。「〜を待つ」は wait for … で、for: か For { … } に書きます")
+@available(*, unavailable, message: "wait は自動詞です。「〜を待つ」は wait for … で、For { … } に書きます")
 extension WaitVerb: TransitiveVerb {}
 
-@available(*, unavailable, message: "look は自動詞です。「〜を見る」は look at … で、at: か At { … } に書きます")
+@available(*, unavailable, message: "look は自動詞です。「〜を見る」は look at … で、At { … } に書きます")
 extension LookVerb: TransitiveVerb {}
 
 @available(*, unavailable, message: "come は自動詞です。来る場所は .to { … } か .place(.home) で書きます")
@@ -38,18 +38,9 @@ extension ComeVerb: TransitiveVerb {}
 @available(*, unavailable, message: "work は自動詞です。働く場所は .at(…) か .in(…) で書きます")
 extension WorkVerb: TransitiveVerb {}
 
-@available(*, unavailable, message: "be の後ろは、目的語ではなく補語です。complement: に書きます")
-extension BeVerb: TransitiveVerb {}
-
-@available(*, unavailable, message: "become の後ろは、目的語ではなく補語です。complement: に書きます")
-extension BecomeVerb: TransitiveVerb {}
-
-@available(*, unavailable, message: "seem の後ろは、目的語ではなく補語です。complement: に書きます")
-extension SeemVerb: TransitiveVerb {}
-
 // MARK: - 前置詞を取り違えてしまう
 
-@available(*, unavailable, message: "「〜を待つ」は wait to ではなく wait for … で、for: か For { … } に書きます")
+@available(*, unavailable, message: "「〜を待つ」は wait to ではなく wait for … で、For { … } に書きます")
 extension WaitVerb: TakesObjectWithTo {}
 
 // MARK: - 他動詞なのに、目的語を忘れてしまう

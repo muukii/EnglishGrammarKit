@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  FormalIt().predicate(Be(complement: Great()))
+  FormalIt { Be { Great() } }

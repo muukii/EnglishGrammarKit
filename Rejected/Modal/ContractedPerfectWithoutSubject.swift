@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  You().predicate(Buy(object: Gift().a()).perfect(.contracted))
+  You { Buy { Gift().a() }.perfect(.contracted) }

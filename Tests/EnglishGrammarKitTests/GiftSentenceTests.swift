@@ -3,22 +3,32 @@ import Testing
 
 /// Every word and every relation is in the type of this value.
 private let giftSentence =
-  Be(subject: Gerund(Buy(object: Gift().plural())), complement: Stressful())
+  Gerund { Buy { Gift().plural() } }.predicate { Be { Stressful() } }
   .modal(Can())
   .but(
-    Be(
-      subject: FormalIt(),
-      complement: Great(),
-      to: Watch(
-        object: Someone(),
-        complement: Open(
-          object: Gift().a().that(.omitted) { gift in
-            Buy(subject: You(), indirectObject: TheySingular(), directObject: gift).perfect(.contracted)
+    FormalIt {
+      Be {
+        Great()
+
+        ToInfinitive {
+          Watch {
+            Someone()
+
+            Open {
+              Gift().a().that(.omitted) { gift in
+                You {
+                  Buy {
+                    TheySingular()
+                    gift
+                  }
+                }.perfect(.contracted)
+              }
+            }
           }
-        )
-      )
-      .purpose(See(object: Reaction().their()))
-    )
+          .purpose(See { Reaction().their() })
+        }
+      }
+    }
     .modal(Can())
     .focus(Also())
   )
@@ -81,24 +91,33 @@ private let giftSentence =
   /// Subject first, and the modifiers in another order: still the same type.
   @Test func subjectFirst() {
     var sentence = giftSentence
-    sentence = Gerund(Buy(object: Gift().plural())).predicate(Be(complement: Stressful()))
+    sentence = Gerund { Buy { Gift().plural() } }.predicate { Be { Stressful() } }
       .modal(Can())
       .but(
-        FormalIt().predicate(
-          Be(
-            complement: Great(),
-            to: Watch(
-              object: Someone(),
-              complement: Open(
-                object: Gift().a().that(.omitted) { gift in
-                  You().predicate(Buy(indirectObject: TheySingular(), directObject: gift)).perfect(.contracted)
+        FormalIt {
+          Be {
+            Great()
+
+            ToInfinitive {
+              Watch {
+                Someone()
+
+                Open {
+                  Gift().a().that(.omitted) { gift in
+                    You {
+                      Buy {
+                        TheySingular()
+                        gift
+                      }
+                    }.perfect(.contracted)
+                  }
                 }
-              )
-            )
-            .purpose(See(object: Reaction().their()))
-          )
+              }
+              .purpose(See { Reaction().their() })
+            }
+          }
           .focus(Also())
-        )
+        }
         .modal(Can())
       )
     #expect(sentence.render() == giftSentence.render())

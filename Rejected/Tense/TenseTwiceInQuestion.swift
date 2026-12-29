@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  What { Buy(subject: She(), object: $0).tense(Present()) }.tense(Past())
+  What { thing in She { Buy { thing } }.tense(Present()) }.tense(Past())

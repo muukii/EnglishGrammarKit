@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  Buy(subject: She(), object: It()).perfect().tense(Present(Yesterday()))
+  She { Buy { It() } }.perfect().tense(Present(Yesterday()))

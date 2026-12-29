@@ -3,4 +3,4 @@
 import EnglishGrammarKit
 
 let sentence =
-  She().predicate(Buy(subject: He(), object: Phone().a()))
+  She().predicate(He { Buy { A { Phone() } } })

@@ -136,11 +136,8 @@ She { Go() }.frequency(.always)
 She { Work() }.with(.he)
 // → She works with him.
 
-Be(subject: .she, complement: .happy)
-// → She is happy.
-
-Listen(subject: .she, to: .music)
-// → She listens to music.
+She { Buy { A { Phone().adjective(.old) } } }
+// → She buys an old phone.
 ```
 
 場所に合わない語は、ドットで書いても弾かれます。
@@ -149,7 +146,7 @@ Listen(subject: .she, to: .music)
 She { Work() }.manner(.always)
 // error: always は頻度を表す副詞です
 
-She().predicate(Like(object: .phone))
+She { Work() }.with(.phone)
 // error: 可算名詞の単数には a / the / my などが必要です
 ```
 
