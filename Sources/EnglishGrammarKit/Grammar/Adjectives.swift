@@ -96,6 +96,8 @@ public protocol AdjectivePhrase: Phrase, Complement where _SubjectDemand == _Any
 /// - 正: `He is busy.` / `The child is asleep.`
 /// - 誤: `He is busily.`
 ///
+/// 辞書のラベル: `[after verb]`。``AttributiveAdjective`` ではない asleep などのラベルです。出典は未確認です（<doc:DictionaryLabels>）。
+///
 /// 用語: adjective（形容詞）。文法の用語です。
 ///
 /// 出典: [English adjectives, Wikipedia](https://en.wikipedia.org/wiki/English_adjectives)

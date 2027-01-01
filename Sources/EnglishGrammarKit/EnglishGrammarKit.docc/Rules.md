@@ -99,7 +99,12 @@
 | 関係代名詞の節は、疑問文の語順にならない | ``Statement`` | `Question/InsideRelativeClause` | |
 | 出来上がった疑問文から、あとで場所を空けない | ``Asked`` | `Question/GapAfterQuestion` | |
 | 疑問文にするのは1回だけ | ``Asked`` | `Question/QuestionTwice` | |
-| what や who で尋ねるものは、文から抜ける | ``Gap``, ``Question`` | `Question/WhatFilledTwice` | |
+| what や who で尋ねるものは、文から抜ける | ``Gap``, ``Question`` | `Question/WhatFilledTwice`, `IndirectQuestion/FilledTwice` | |
+| 間接疑問文は、平叙文の語順のまま。Yes / No の疑問文には whether が付く | ``IndirectQuestion`` | | 87, 88, 91, 93 |
+| 疑問文を中に入れられるかは、動詞で決まる。物を目的語に取れるかとは別 | ``TakesQuestion``, ``TransitiveVerb`` | `IndirectQuestion/ThingAfterWonder`, `IndirectQuestion/QuestionAfterLike`, `IndirectQuestion/QuestionAfterUse` | 88, 92 |
+| 相手と疑問文を並べられるのは、ask のように相手も取れる動詞だけ | ``TakesQuestion``, ``DitransitiveVerb`` | `IndirectQuestion/PersonAfterWonder` | |
+| 動詞の中に入れる節は、疑問文にする | ``IndirectQuestion``, ``Asked`` | `IndirectQuestion/StatementAfterWonder` | |
+| 間接疑問文の中では、外の名詞の場所を空けない | ``Gap`` | `IndirectQuestion/GapFromOutside` | |
 
 ### 8. 準動詞
 
@@ -190,7 +195,7 @@
 
 - **意味:** She put the city on the phone. のような文も、文法が合えば通ります。
 - **人どうし以外の数:** They are a team. や The problem is my friends. が正しいので、制限していません。
-- **まったく同じ名詞句の入れ子:** ``Gap`` が見分けるのは名詞句の型です。`The { Phone() }` の節の中に、もう1つ `The { Phone() }` の節を入れると、取り違えを見つけられないことがあります。
+- **まったく同じ名詞句の入れ子:** ``Gap`` が見分けるのは名詞句の型です。`The { Phone() }` の節の中に、もう1つ `The { Phone() }` の節を入れると、取り違えを見つけられないことがあります。疑問詞も同じです。`Who { … }` の中に、もう1つ `Who { … }` を入れ、内側で外側の人を使っても、見つけられません。
 - **気持ちの理由を表す to 不定詞:** I am happy to see you. は、いまは目的の形で書けます。英文は同じですが、木では「何のために」と出ます。
 - **分詞:** a sleeping child や a phone made in Japan は、まだ書けません。
 - **ほかの従属節:** because や when の節（副詞節）、I think that … の節（名詞節）は、まだありません。

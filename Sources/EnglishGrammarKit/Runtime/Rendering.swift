@@ -100,6 +100,7 @@ public enum Role: String, Sendable, Hashable, Codable, CaseIterable {
   case degree
   case comparisonClause
   case comparisonMarker
+  case questionMarker
   case coordinateClause
   case conjunction
 
@@ -132,6 +133,7 @@ public enum Role: String, Sendable, Hashable, Codable, CaseIterable {
     case .degree: "どのくらい \(head) か"
     case .comparisonClause: "\(head) が、何と同じくらいかを言う節"
     case .comparisonMarker: "比べる節をつなぐ"
+    case .questionMarker: "\(head) の節が「〜かどうか」という問いだと示す"
     case .coordinateClause: "\(head) の文と対等につながる文"
     case .conjunction: "\(head) の文を前の文につなぐ"
     }

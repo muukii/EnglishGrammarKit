@@ -49,6 +49,8 @@ She {
 // error: like は他動詞です。何が好きなのか、目的語が必要です
 ```
 
+辞書の `[I]` や `[T]` との対応は、<doc:DictionaryLabels> にあります。
+
 ### 補語が必要な動詞
 
 be や look は、主語と補語をつなぎます。名詞も補語にできるのは ``NominalLinkingVerb`` だけです。
@@ -278,6 +280,7 @@ She {
 - ``TransitiveVerb``
 - ``DitransitiveVerb``
 - ``ComplexTransitiveVerb``
+- ``TakesQuestion``
 - ``TakesBareInfinitive``
 - ``PerceptionVerb``
 - ``CausativeVerb``

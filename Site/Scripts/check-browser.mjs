@@ -101,7 +101,7 @@ expect("the address of that choice", decodeURI(new URL(page.url()).hash), "#subj
 // 3
 for (const example of await page.locator("#examples button").allTextContents()) {
   await page.setViewportSize({ width: 360, height: 800 });
-  await page.locator("#examples button", { hasText: example }).click();
+  await page.getByRole("button", { name: example, exact: true }).click();
   expect(`fits 360 px, ${example}`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   if (pictures) await page.screenshot({ path: join(pictures, `${example.replace(/\W+/g, "-")}.png`), fullPage: true });
 }

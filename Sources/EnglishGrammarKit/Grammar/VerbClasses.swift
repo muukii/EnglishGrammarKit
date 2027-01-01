@@ -38,6 +38,8 @@ public protocol Verb: Word {
 /// - 正: `She sleeps.`
 /// - 誤: `She sleeps the bed.` → 目的語は取れない
 ///
+/// 辞書のラベル: `[I]`。[Cambridge Learner's Dictionary の前付け](https://assets.cambridge.org/97805216/81964/frontmatter/9780521681964_frontmatter.pdf)にあります（<doc:DictionaryLabels>）。
+///
 /// 用語: intransitive verb（自動詞、完全自動詞）。文法の用語です。
 ///
 /// 出典: [Transitive verb, Wikipedia](https://en.wikipedia.org/wiki/Transitive_verb)、[川嶋正士「5文型の史的研究」](https://senshu-u.repo.nii.ac.jp/record/13506/files/2022HR07.pdf)
@@ -47,6 +49,8 @@ public protocol IntransitiveVerb: Verb {}
 ///
 /// - 正: `She looks happy.`
 /// - 誤: `She looks.` → 補語がない
+///
+/// 辞書のラベル: `[L only + adjective]`。``NominalLinkingVerb`` ではない look や seem のラベルです。出典は未確認です（<doc:DictionaryLabels>）。
 ///
 /// 用語: linking verb、copular verb（連結動詞）。文法の用語です。学校文法では不完全自動詞と呼びます。
 ///
@@ -61,6 +65,8 @@ public protocol LinkingVerb: Verb {}
 /// - 正: `She became a teacher.`
 /// - 誤: `She looks a teacher.` → look like a teacher
 ///
+/// 辞書のラベル: `[L]`。出典は未確認です（<doc:DictionaryLabels>）。
+///
 /// 用語: このパッケージの名前です。連結動詞（linking verb）のうち、後ろに置けるものが広いものです。
 ///
 /// 出典: [Link verbs, British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/link-verbs)
@@ -70,6 +76,8 @@ public protocol NominalLinkingVerb: LinkingVerb {}
 ///
 /// - 正: `She likes music.`
 /// - 誤: `She likes.` → 目的語がない
+///
+/// 辞書のラベル: `[T]`。[Cambridge Learner's Dictionary の前付け](https://assets.cambridge.org/97805216/81964/frontmatter/9780521681964_frontmatter.pdf)にあります（<doc:DictionaryLabels>）。
 ///
 /// 用語: transitive verb（他動詞、完全他動詞）。文法の用語です。
 ///
@@ -88,6 +96,8 @@ public enum _No: Sendable {}
 /// - 正: `She enjoys buying gifts.`
 /// - 誤: `She enjoys to buy gifts.`
 ///
+/// 辞書のラベル: `[+ -ing]`。出典は未確認です（<doc:DictionaryLabels>）。
+///
 /// 用語: このパッケージの名前です。後ろに動名詞と to 不定詞のどちらを取るか、という規則を名前にしました。
 ///
 /// 出典: [Verbs followed by '-ing' or infinitive, British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/a1-a2/verbs-followed-ing-or-infinitive)
@@ -98,10 +108,34 @@ public protocol TakesGerund: TransitiveVerb {}
 /// - 正: `She wants to buy a gift.`
 /// - 誤: `She wants buying a gift.`
 ///
+/// 辞書のラベル: `[+ to infinitive]`。出典は未確認です（<doc:DictionaryLabels>）。
+///
 /// 用語: このパッケージの名前です。後ろに動名詞と to 不定詞のどちらを取るか、という規則を名前にしました。
 ///
 /// 出典: [Verbs followed by '-ing' or infinitive, British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/a1-a2/verbs-followed-ing-or-infinitive)
 public protocol TakesToInfinitive: TransitiveVerb {}
+
+/// 疑問文を、文の中に入れて続けられる動詞: know, wonder, ask
+///
+/// 物を目的語に取れるかどうかとは、別の性質です。
+///
+/// | | 物 | 疑問文 |
+/// |---|---|---|
+/// | know | ○ know the man | ○ know what she bought |
+/// | wonder | × | ○ wonder what she bought |
+/// | like | ○ like the phone | × |
+///
+/// ask のように相手も取れる動詞（``DitransitiveVerb``）なら、相手と疑問文を並べられます。
+///
+/// - 正: `I know what she bought.` / `She asked him whether he can come.`
+/// - 誤: `I wonder the phone.` → wonder の後ろに来るのは、物ではなく問い
+///
+/// 辞書のラベル: `[+ question word]`。[Cambridge Learner's Dictionary の前付け](https://assets.cambridge.org/97805216/81964/frontmatter/9780521681964_frontmatter.pdf)にあります。相手も取る ask の形は `[+ obj + question word]` で、こちらの出典は未確認です（<doc:DictionaryLabels>）。
+///
+/// 用語: このパッケージの名前です。間接疑問文（indirect question）を取ることを表します。疑問文の部分を目的語と見て、wonder のこの使い方を他動詞に分ける辞書もあります。
+///
+/// 出典: [Embedded content questions, Essentials of Linguistics](https://ecampusontario.pressbooks.pub/essentialsoflinguistics2/chapter/embedded-content-questions/)、[Reporting verbs, EF](https://www.ef.com/ca/english-resources/english-grammar/reporting-verbs/)、[wonder, Merriam-Webster](https://www.merriam-webster.com/dictionary/wondering)
+public protocol TakesQuestion: Verb {}
 
 /// 授与動詞（第4文型 SVOO）。間接目的語と直接目的語を取れます。
 ///
@@ -109,6 +143,8 @@ public protocol TakesToInfinitive: TransitiveVerb {}
 ///
 /// - 正: `She gave him a book.`
 /// - 誤: `She used him a book.` → use は授与動詞ではない
+///
+/// 辞書のラベル: `[+ two objects]`。[Cambridge Learner's Dictionary の前付け](https://assets.cambridge.org/97805216/81964/frontmatter/9780521681964_frontmatter.pdf)にあります（<doc:DictionaryLabels>）。
 ///
 /// 用語: ditransitive verb（授与動詞、二重目的語動詞）。文法の用語です。
 ///
@@ -122,6 +158,8 @@ public protocol DitransitiveVerb: TransitiveVerb where _TakesTwoObjects == _Yes 
 /// - 正: `She made him happy.`
 /// - 誤: `She used him happy.` → use は補語を取れない
 ///
+/// 辞書のラベル: `[+ obj + noun or adjective]`。出典は未確認です（<doc:DictionaryLabels>）。
+///
 /// 用語: complex transitive verb（不完全他動詞）。文法の用語です。
 ///
 /// 出典: [English clause element, Wikipedia](https://en.wikipedia.org/wiki/English_clause_element)、[川嶋正士「5文型の史的研究」](https://senshu-u.repo.nii.ac.jp/record/13506/files/2022HR07.pdf)
@@ -133,6 +171,8 @@ public protocol ComplexTransitiveVerb: TransitiveVerb where _TakesNounComplement
 ///
 /// - 正: `She saw him go.` / `She made him go.`
 /// - 誤: `She saw him to go.` / `She used him go.`
+///
+/// 辞書のラベル: `[+ obj + infinitive without to]`。出典は未確認です（<doc:DictionaryLabels>）。
 ///
 /// 用語: このパッケージの名前です。原形不定詞（bare infinitive）を取ることを表します。
 ///

@@ -90,6 +90,15 @@
 84. [村岡宗一郎「英語における使役動詞と知覚動詞の補文における不定詞の選択制限に関する通時的・共時的研究」（要旨）](https://nihon-u.repo.nii.ac.jp/record/2002100/files/Muraoka-Soichiro-1.pdf)（日本語の「知覚動詞」「使役動詞」「原形不定詞」）
 85. [Adverbs for Focus, Grammar-Quizzes](https://www.grammar-quizzes.com/adv_focus.html)
 86. [不定詞の形容詞的用法, 英語ナビ](https://eigonavi.jp/grammar/036/)（名詞が、to の後ろの動詞の意味上の主語や目的語になること）
+87. [Content clause, Wikipedia](https://en.wikipedia.org/wiki/Content_clause)（間接疑問文は、直接の疑問文と違って倒置しません）
+88. [Embedded content questions, Essentials of Linguistics](https://ecampusontario.pressbooks.pub/essentialsoflinguistics2/chapter/embedded-content-questions/)（know、ask、wonder が疑問文を取ること。ベルファストの英語など、倒置する方言もあります）
+89. [wonder, Merriam-Webster](https://www.merriam-webster.com/dictionary/wondering)（自動詞と、疑問文を続ける他動詞に分けています）
+90. [Cambridge Learner's Dictionary の前付け](https://assets.cambridge.org/97805216/81964/frontmatter/9780521681964_frontmatter.pdf)（文法のラベルの説明）
+91. [Whether, Wikipedia](https://en.wikipedia.org/wiki/Whether)（whether と if は、節が疑問だと示す語です）
+92. [Reporting verbs, EF](https://www.ef.com/ca/english-resources/english-grammar/reporting-verbs/)（know、see、discuss、wonder などの後ろに、疑問詞の節が来ること）
+93. [Reported speech: questions, British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/b1-b2/reported-speech-questions?page=3)（ask や wonder の後ろの語順と、if / whether）
+94. [English relative words, Wikipedia](https://en.wikipedia.org/wiki/English_relative_words)（「〜するもの」の what と、疑問の what の違い）
+95. [間接疑問文, ネイティブキャンプ](https://nativecamp.net/blog/20230211-indirect_question)（日本語の「間接疑問文」と「名詞節」）
 
 語順の規則は、[Where adverbials go in a sentence](https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/where-adverbials-go-sentence)、[How often](https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/how-often)、[Word order in phrasal verbs](https://learnenglish.britishcouncil.org/grammar/c1-grammar/word-order-phrasal-verbs) で確かめました。also の位置は [Adverbs for Focus](https://www.grammar-quizzes.com/adv_focus.html) で確かめました。
 
