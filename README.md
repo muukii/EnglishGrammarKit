@@ -421,6 +421,39 @@ She {
 
 `Gerund { … }` や `The { … }` が主語のときは、Swiftの構文ですぐ後ろに `{ }` を続けられないので、`.predicate { … }` で述語を続けます。
 
+## 文の中の疑問文
+
+疑問文をそのまま動詞の中に入れると、間接疑問文になります。語順は平叙文に戻り、Yes / No の疑問文には whether が付きます。
+
+```swift
+I {
+  Know {
+    What { thing in
+      She {
+        Buy {
+          thing
+        }
+      }
+    }
+    .tense(.past)
+  }
+}
+// → I know what she bought.
+
+She {
+  Wonder {
+    He {
+      Come()
+    }
+    .question()
+    .modal(.can)
+  }
+}
+// → She wonders whether he can come.
+```
+
+中は the phone that she bought の節と同じく、1か所が空いています。関係代名詞の節は名詞を説明し、間接疑問文は名詞の働きをします。
+
 ## 程度と比較
 
 very や as は、形容詞や副詞にかかる程度の語です。as soon as possible も、決まり文句ではなく、部品から組み立てます。
@@ -561,6 +594,8 @@ sentence.node(containing: token)?.role       // .determiner
 - `something good` のように、後ろに置く形容詞
 - 従属接続詞（because, when, if）と、I think that … の節
 - When / Where / Why / How の疑問文、whose、on which の形
+- 「〜するもの」という意味の what（I like what she bought.）
+- 主語や前置詞の後ろの間接疑問文、whether の代わりの if
 - `picked the phone up` の語順
 - 英文からこのコードを作る、逆方向の変換
 

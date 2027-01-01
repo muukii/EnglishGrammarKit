@@ -151,6 +151,15 @@
 - ``StudyVerb``
 - ``Study``
 
+### 動詞: 疑問文を取る動詞
+
+- ``KnowVerb``
+- ``Know``
+- ``WonderVerb``
+- ``Wonder``
+- ``AskVerb``
+- ``Ask``
+
 ### 動詞: 授与動詞
 
 - ``GiveVerb``

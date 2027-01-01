@@ -77,11 +77,11 @@ struct Choice<Value: Sendable>: AnyChoice {
 
 /// 動詞の `{ }` の中に書くものの並び。
 enum Frame: String, Sendable {
-  case nothing, noun, adjective, to, `for`, at, personNoun, personAdjective, nounPlace, nounPerson, action
+  case nothing, noun, adjective, to, `for`, at, personNoun, personAdjective, nounPlace, nounPerson, action, question, whether, personQuestion
 
   var hasNoun: Bool {
     switch self {
-    case .nothing, .adjective, .personAdjective, .action: false
+    case .nothing, .adjective, .personAdjective, .action, .question, .whether, .personQuestion: false
     default: true
     }
   }
@@ -123,6 +123,7 @@ enum Choices {
     Choice("Like", "好む", Like), Choice("Buy", "買う", Buy), Choice("PickUp", "拾う", PickUp),
     Choice("Eat", "食べる", Eat), Choice("Leave", "置いていく、去る", Leave), Choice("Discuss", "話し合う", Discuss),
     Choice("Listen", "聞く", Listen), Choice("Wait", "待つ", Wait),
+    Choice("Know", "知っている", Know), Choice("Wonder", "〜だろうかと思う", Wonder), Choice("Ask", "尋ねる", Ask),
     Choice("Give", "与える", Give), Choice("Make", "作る、〜にする", Make), Choice("Put", "置く", Put),
   ]
 
@@ -138,6 +139,9 @@ enum Choices {
     Choice("nounPlace", "put it on", .nounPlace, label: "{ 名詞 On { … } }"),
     Choice("nounPerson", "give it to", .nounPerson, label: "{ 名詞 To { … } }"),
     Choice("action", "SVC 補語が原形", .action, label: "{ Treat { … } }"),
+    Choice("question", "間接疑問文 what", .question, label: "{ What { … } }"),
+    Choice("whether", "間接疑問文 whether", .whether, label: "{ ….question() }"),
+    Choice("personQuestion", "相手 + 間接疑問文", .personQuestion, label: "{ He() What { … } }"),
   ]
 
   static let determiners: [Choice<(any Determiner)?>] = [

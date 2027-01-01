@@ -12,6 +12,7 @@
 | ``Adverb`` | | | ○ | |
 | ``PrepositionalPhrase`` | | ○ | ○ | |
 | ``RelativeClause`` | | ○ | | |
+| ``IndirectQuestion`` | ○ | | | |
 | ``Gerund`` | ○ | | | ○ |
 | ``ToInfinitive`` | ○ | ○ | ○ | ○ |
 | ``BareInfinitive`` | | | | ○ |

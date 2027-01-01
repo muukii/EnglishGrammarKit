@@ -38,6 +38,9 @@ extension ComeVerb: TransitiveVerb {}
 @available(*, unavailable, message: "work は自動詞です。働く場所は .at { … } か .in { … } で書きます")
 extension WorkVerb: TransitiveVerb {}
 
+@available(*, unavailable, message: "wonder は自動詞です。後ろに来るのは問いです。物を続けるときは .about { … } と書きます")
+extension WonderVerb: TransitiveVerb {}
+
 // MARK: - 前置詞を取り違えてしまう
 
 @available(*, unavailable, message: "「〜を待つ」は wait to ではなく wait for … で、For { … } に書きます")
@@ -73,6 +76,11 @@ extension EnjoyVerb: IntransitiveVerb {}
 
 @available(*, unavailable, message: "want は他動詞です。何が欲しいのか、目的語が必要です")
 extension WantVerb: IntransitiveVerb {}
+
+// MARK: - 疑問文を取らない動詞に、疑問文を続けてしまう
+
+@available(*, unavailable, message: "like は間接疑問文を取りません。I like what she bought. の what は「買ったもの」という意味の関係代名詞で、まだ書けません")
+extension LikeVerb: TakesQuestion {}
 
 // MARK: - 場所を忘れてしまう
 

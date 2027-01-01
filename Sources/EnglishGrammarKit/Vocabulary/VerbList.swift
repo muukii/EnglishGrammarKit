@@ -1,4 +1,4 @@
-// 動詞の一覧。36個あります。
+// 動詞の一覧。39個あります。
 //
 // 1行目が、その動詞について知っておくことのすべてです。
 //
@@ -85,7 +85,7 @@ public let Do = DoVerb()
 public struct TreatVerb: TransitiveVerb, TakesTo { public static let forms = VerbForms("treat") }
 public let Treat = TreatVerb()
 
-public struct DiscussVerb: TakesGerund { public static let forms = VerbForms("discuss") }
+public struct DiscussVerb: TakesGerund, TakesQuestion { public static let forms = VerbForms("discuss") }
 public let Discuss = DiscussVerb()
 
 // MARK: - 自動詞にも他動詞にもなる動詞
@@ -93,7 +93,7 @@ public let Discuss = DiscussVerb()
 public struct LeaveVerb: IntransitiveVerb, TransitiveVerb { public static let forms = VerbForms("leave", past: "left") }
 public let Leave = LeaveVerb()
 
-public struct SeeVerb: IntransitiveVerb, PerceptionVerb { public static let forms = VerbForms("see", past: "saw", pastParticiple: "seen") }
+public struct SeeVerb: IntransitiveVerb, PerceptionVerb, TakesQuestion { public static let forms = VerbForms("see", past: "saw", pastParticiple: "seen") }
 public let See = SeeVerb()
 
 public struct EatVerb: IntransitiveVerb, TransitiveVerb { public static let forms = VerbForms("eat", past: "ate", pastParticiple: "eaten") }
@@ -104,6 +104,17 @@ public let Open = OpenVerb()
 
 public struct StudyVerb: IntransitiveVerb, TransitiveVerb { public static let forms = VerbForms("study") }
 public let Study = StudyVerb()
+
+// MARK: - 疑問文を取る動詞
+
+public struct KnowVerb: IntransitiveVerb, TransitiveVerb, TakesQuestion, TakesAbout { public static let forms = VerbForms("know", past: "knew", pastParticiple: "known") }
+public let Know = KnowVerb()
+
+public struct WonderVerb: IntransitiveVerb, TakesQuestion, TakesAbout { public static let forms = VerbForms("wonder") }
+public let Wonder = WonderVerb()
+
+public struct AskVerb: IntransitiveVerb, DitransitiveVerb, TakesQuestion, TakesAbout { public static let forms = VerbForms("ask") }
+public let Ask = AskVerb()
 
 // MARK: - 授与動詞
 

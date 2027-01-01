@@ -99,7 +99,12 @@
 | 関係代名詞の節は、疑問文の語順にならない | ``Statement`` | `Question/InsideRelativeClause` | |
 | 出来上がった疑問文から、あとで場所を空けない | ``Asked`` | `Question/GapAfterQuestion` | |
 | 疑問文にするのは1回だけ | ``Asked`` | `Question/QuestionTwice` | |
-| what や who で尋ねるものは、文から抜ける | ``Gap``, ``Question`` | `Question/WhatFilledTwice` | |
+| what や who で尋ねるものは、文から抜ける | ``Gap``, ``Question`` | `Question/WhatFilledTwice`, `IndirectQuestion/FilledTwice` | |
+| 間接疑問文は、平叙文の語順のまま。Yes / No の疑問文には whether が付く | ``IndirectQuestion`` | | 87, 88, 91, 93 |
+| 疑問文を中に入れられるかは、動詞で決まる。物を目的語に取れるかとは別 | ``TakesQuestion``, ``TransitiveVerb`` | `IndirectQuestion/ThingAfterWonder`, `IndirectQuestion/QuestionAfterLike`, `IndirectQuestion/QuestionAfterUse` | 88, 92 |
+| 相手と疑問文を並べられるのは、ask のように相手も取れる動詞だけ | ``TakesQuestion``, ``DitransitiveVerb`` | `IndirectQuestion/PersonAfterWonder` | |
+| 動詞の中に入れる節は、疑問文にする | ``IndirectQuestion``, ``Asked`` | `IndirectQuestion/StatementAfterWonder` | |
+| 間接疑問文の中では、外の名詞の場所を空けない | ``Gap`` | `IndirectQuestion/GapFromOutside` | |
 
 ### 8. 準動詞
 

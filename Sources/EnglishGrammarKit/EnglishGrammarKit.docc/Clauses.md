@@ -174,9 +174,9 @@ She {
 | 節 | 状態 | 例 |
 |---|---|---|
 | 独立節 | ``Independent`` | he left the phone |
-| 従属節 | ``Subordinate`` | that he left |
+| 従属節 | ``Subordinate`` | that he left, what he left |
 
-独立節は、それだけで文になれます（<doc:Sentences>）。従属節は、ほかの文の部品です。いま書けるのは、名詞にかかる関係代名詞の節です（<doc:Relatives>）。
+独立節は、それだけで文になれます（<doc:Sentences>）。従属節は、ほかの文の部品です。いま書けるのは、名詞にかかる関係代名詞の節（<doc:Relatives>）と、名詞の働きをする間接疑問文（<doc:Sentences>）です。
 
 ### 主語がなければ、文にならない
 

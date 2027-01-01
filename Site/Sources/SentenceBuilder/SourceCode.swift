@@ -38,6 +38,8 @@ struct SourceCode {
   private static func parts(_ selection: Selection) -> [Line] {
     let adjective: [Line] = [(0, [piece("\(id(.complement, selection))()", .complement)])]
     let him: [Line] = [(0, [piece("He()", .frame)])]
+    let whatSheBought = lines(
+      "What { thing in\n  She {\n    Buy {\n      thing\n    }\n  }\n}\n.tense(.past)", .frame)
     func preposition(_ word: String) -> [Line] { block([piece(word, .frame)], noun(selection)) }
 
     return switch selection.frame {
@@ -51,6 +53,9 @@ struct SourceCode {
     case .personAdjective: him + adjective
     case .nounPlace: noun(selection) + lines("On {\n  The {\n    Table()\n  }\n}", .frame)
     case .nounPerson: noun(selection) + lines("To {\n  He()\n}", .frame)
+    case .question: whatSheBought
+    case .whether: lines("He {\n  Come()\n}\n.question()\n.modal(.can)", .frame)
+    case .personQuestion: him + whatSheBought
     case .action: lines("Treat {\n  You()\n}\n.to {\n  A {\n    Coffee().serving()\n  }\n}", .frame)
     }
   }

@@ -158,6 +158,8 @@ public protocol Noun: Word, NounHeaded {}
 /// struct Hour: CountableNoun, RefersToThing { static let forms = CountableForms("hour", sound: .vowel) }
 /// ```
 ///
+/// 辞書のラベル: `[C]`。[Cambridge Learner's Dictionary の前付け](https://assets.cambridge.org/97805216/81964/frontmatter/9780521681964_frontmatter.pdf)にあります（<doc:DictionaryLabels>）。
+///
 /// 用語: count noun、countable noun（可算名詞）。文法の用語です。
 ///
 /// 出典: [Count nouns, British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/count-nouns)、[Mass noun, Wikipedia](https://en.wikipedia.org/wiki/Mass_noun)
@@ -204,6 +206,8 @@ extension ActivityPlaceNoun {
 /// ```
 ///
 /// coffee のような飲み物は、1杯ずつなら数えられます（``Serving``）。
+///
+/// 辞書のラベル: `[U]`。[Cambridge Learner's Dictionary の前付け](https://assets.cambridge.org/97805216/81964/frontmatter/9780521681964_frontmatter.pdf)にあります（<doc:DictionaryLabels>）。
 ///
 /// 用語: mass noun、uncountable noun（不可算名詞）。文法の用語です。
 ///

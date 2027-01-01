@@ -9,6 +9,8 @@ public struct _ResolvedNounPhrase: Sendable {
     case gerund(_ResolvedClause)
     /// "to buy gifts"
     case infinitive(_ResolvedClause)
+    /// "what she bought" in "know what she bought"
+    case question(_ResolvedClause)
     /// The subject of an infinitive or a gerund. It isn't spoken.
     case unspoken
   }
@@ -112,6 +114,8 @@ public struct _ResolvedClause: Sendable {
   var mood: _Mood
   /// The subject and "be" aren't spoken: "possible" for "it is possible".
   var isReduced = false
+  /// A question inside another clause keeps the word order of a statement.
+  var isEmbedded = false
 
   init(verb: VerbForms, arguments: _ResolvedArguments, in environment: _GrammarEnvironment) {
     self.verb = verb

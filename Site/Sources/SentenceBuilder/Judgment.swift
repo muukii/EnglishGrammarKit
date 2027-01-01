@@ -35,6 +35,7 @@ func require<T>(
 enum Explanation {
   static let bareSingular = member("_BareSingular / public func that<C: VerbHeaded>(_ clause: (Gap<Self>)")
   static let part = member("_PartsBuilder / public static func buildBlock<V: Verb, X>(_ part: X)")
+  static let question = member("_PartsBuilder / public static func buildBlock<V: Verb, C: Clause>(_ part: C)")
   static let noParts = member("Verb / public func callAsFunction()")
   static let twoNouns = member("_PartsBuilder / public static func buildBlock<V: Verb, O: _Argument, X: NounPhrase>(_ first: O, _ second: X)")
   static let ambiguousNouns = member(
@@ -45,7 +46,7 @@ enum Explanation {
   static let elliptical = member("VerbHeaded where Saturation: Elliptical / public func render()")
 
   static let all = [
-    bareSingular, part, noParts, twoNouns, ambiguousNouns, nounAndAdjective, twoParts, modalAfterTense,
+    bareSingular, part, question, noParts, twoNouns, ambiguousNouns, nounAndAdjective, twoParts, modalAfterTense,
     elliptical,
   ]
 

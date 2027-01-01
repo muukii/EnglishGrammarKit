@@ -98,11 +98,13 @@ struct Linearizer {
       front = node
     }
 
+    if clause.isEmbedded, clause.mood == .yesNoQuestion { speak("whether", .questionMarker, under: verb) }
+
     let isInverted =
       switch clause.mood {
       case .declarative: false
-      case .yesNoQuestion: true
-      case .question: !arguments.subject.isGap  // "Who left?" keeps its order.
+      case .yesNoQuestion: !clause.isEmbedded
+      case .question: !clause.isEmbedded && !arguments.subject.isGap  // "Who left?" keeps its order.
       }
     let group = VerbGroup(clause, form, isInverted: isInverted)
     let subjectRole: Role = arguments.subject.isFormalSubject ? .formalSubject : .subject
@@ -267,6 +269,11 @@ struct Linearizer {
       return
     case .infinitive(let clause):
       speak(clause, role, .toInfinitive, under: parent)
+      return
+    case .question(let clause):
+      let node = Node(role)
+      parent.children.append(node)
+      speak(clause, as: node, front: nil)
       return
     case .gap:
       // The word was already spoken at the front, or isn't spoken at all. Only its place in the tree is left.

@@ -60,6 +60,7 @@ public protocol Phrase: Constituent {}
 /// - 単文: 独立した節が1つ。He left.
 /// - 重文: 対等な節を and や but でつないだもの（``CompoundSentence``）。He left, but she came.
 /// - 複文: 節の中に、``RelativeClause`` などの従属節が入ったもの。I like the phone that he left.
+///   間接疑問文（``IndirectQuestion``）も従属節です。I know what he left.
 ///
 /// 節が文になれるのは、必要なものがすべてそろったときだけです（``Independent``）。
 ///

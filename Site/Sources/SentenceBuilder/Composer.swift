@@ -154,6 +154,20 @@ struct Composer {
       let verb = try require(type, "GiveTypeVerb", verb as? any GiveTypeVerb, at: .frame, otherwise: Explanation.twoParts)
       return Self.giveTo(verb, object)
 
+    case .question:
+      let verb = try require(type, "TakesQuestion", verb as? any TakesQuestion, at: .frame, otherwise: Explanation.question)
+      return Self.knowWhat(verb)
+
+    case .whether:
+      let verb = try require(type, "TakesQuestion", verb as? any TakesQuestion, at: .frame, otherwise: Explanation.question)
+      return Self.knowWhether(verb)
+
+    case .personQuestion:
+      guard let verb = verb as? any TakesQuestion & DitransitiveVerb else {
+        throw Rejection(message: Explanation.twoParts, type: "\(type)", rule: "TakesQuestion", slot: .frame)
+      }
+      return Self.askWhat(verb)
+
     case .action:
       guard verb is BeVerb else {
         throw Rejection(message: Explanation.part, type: "VerbPhrase", rule: "NounPhrase", slot: .frame)
@@ -172,6 +186,18 @@ struct Composer {
   private static func to(_ verb: some TakesObjectWithTo, _ object: some NounPhrase) -> any ReadyPredicate { verb { To { object } } }
   private static func `for`(_ verb: some TakesObjectWithFor, _ object: some NounPhrase) -> any ReadyPredicate { verb { For { object } } }
   private static func at(_ verb: some TakesObjectWithAt, _ object: some NounPhrase) -> any ReadyPredicate { verb { At { object } } }
+  private static func knowWhat(_ verb: some TakesQuestion) -> any ReadyPredicate {
+    verb { What { thing in She { Buy { thing } } }.tense(.past) }
+  }
+  private static func knowWhether(_ verb: some TakesQuestion) -> any ReadyPredicate {
+    verb { He { Come() }.question().modal(.can) }
+  }
+  private static func askWhat(_ verb: some TakesQuestion & DitransitiveVerb) -> any ReadyPredicate {
+    verb {
+      He()
+      What { thing in She { Buy { thing } } }.tense(.past)
+    }
+  }
   private static func beAt(_ object: some NounPhrase) -> any ReadyPredicate { Be { At { object } } }
 
   private static func give<V: DitransitiveVerb, O: NounPhrase>(_ verb: V, _ object: O) throws(Rejection) -> any ReadyPredicate {
