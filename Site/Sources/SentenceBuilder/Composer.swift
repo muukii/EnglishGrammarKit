@@ -169,10 +169,25 @@ struct Composer {
       return Self.askWhat(verb)
 
     case .action:
-      guard verb is BeVerb else {
-        throw Rejection(message: Explanation.part, type: "VerbPhrase", rule: "NounPhrase", slot: .frame)
-      }
-      return Be { Treat { You() }.to { A { Coffee().serving() } } }
+      if verb is BeVerb { return Be { Treat { You() }.to { A { Coffee().serving() } } } }
+      let verb = try require(
+        type, "TakesBareInfinitiveObject", verb as? any TakesBareInfinitiveObject, at: .frame, otherwise: Explanation.bareInfinitive)
+      return Self.helpTreat(verb)
+
+    case .personAction:
+      let verb = try require(
+        type, "TakesBareInfinitive", verb as? any TakesBareInfinitive, at: .frame, otherwise: Explanation.nounAndVerb)
+      return Self.helpHimCarry(verb)
+
+    case .toInfinitive:
+      if verb is BeVerb { return Be { ToInfinitive { Talk() } } }
+      let verb = try require(
+        type, "TakesToInfinitive", verb as? any TakesToInfinitive, at: .frame, otherwise: Explanation.toInfinitive)
+      return Self.getToTalk(verb)
+
+    case .toGerund:
+      let verb = try require(type, "TakesObjectWithTo", verb as? any TakesObjectWithTo, at: .frame, otherwise: Explanation.part)
+      return Self.getToTalking(verb)
     }
   }
 
@@ -198,6 +213,17 @@ struct Composer {
       What { thing in She { Buy { thing } } }.tense(.past)
     }
   }
+  private static func helpTreat(_ verb: some TakesBareInfinitiveObject) -> any ReadyPredicate {
+    verb { Treat { You() }.to { A { Coffee().serving() } } }
+  }
+  private static func helpHimCarry(_ verb: some TakesBareInfinitive) -> any ReadyPredicate {
+    verb {
+      He()
+      Carry { The { Box() } }
+    }
+  }
+  private static func getToTalk(_ verb: some TakesToInfinitive) -> any ReadyPredicate { verb { ToInfinitive { Talk() } } }
+  private static func getToTalking(_ verb: some TakesObjectWithTo) -> any ReadyPredicate { verb { To { Gerund { Talk() } } } }
   private static func beAt(_ object: some NounPhrase) -> any ReadyPredicate { Be { At { object } } }
 
   private static func give<V: DitransitiveVerb, O: NounPhrase>(_ verb: V, _ object: O) throws(Rejection) -> any ReadyPredicate {

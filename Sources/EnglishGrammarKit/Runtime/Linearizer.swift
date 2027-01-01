@@ -267,6 +267,9 @@ struct Linearizer {
     case .gerund(let clause):
       speak(clause, role, .gerund, under: parent)
       return
+    case .bareInfinitive(let clause):
+      speak(clause, role, .bareInfinitive, under: parent)
+      return
     case .infinitive(let clause):
       speak(clause, role, .toInfinitive, under: parent)
       return

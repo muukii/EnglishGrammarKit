@@ -9,6 +9,8 @@ public struct _ResolvedNounPhrase: Sendable {
     case gerund(_ResolvedClause)
     /// "to buy gifts"
     case infinitive(_ResolvedClause)
+    /// "carry the box" in "help carry the box"
+    case bareInfinitive(_ResolvedClause)
     /// "what she bought" in "know what she bought"
     case question(_ResolvedClause)
     /// The subject of an infinitive or a gerund. It isn't spoken.

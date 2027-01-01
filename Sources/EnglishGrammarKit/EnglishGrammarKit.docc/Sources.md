@@ -99,6 +99,11 @@
 93. [Reported speech: questions, British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/b1-b2/reported-speech-questions?page=3)（ask や wonder の後ろの語順と、if / whether）
 94. [English relative words, Wikipedia](https://en.wikipedia.org/wiki/English_relative_words)（「〜するもの」の what と、疑問の what の違い）
 95. [間接疑問文, ネイティブキャンプ](https://nativecamp.net/blog/20230211-indirect_question)（日本語の「間接疑問文」と「名詞節」）
+96. [McEnery & Xiao (2005)「HELP or HELP to」](https://www.lancaster.ac.uk/fass/projects/corpus/ZJU/xpapers/Xiao_help.pdf)（help の4つの形。to のあるなしと、目的語のあるなしの両方を選べる動詞は help だけだとしています）
+97. [get, Oxford Learner's Dictionaries](https://www.oxfordlearnersdictionaries.com/definition/english/get)（get to do は「〜する機会がある」で、くだけた言い方の自動詞。過去分詞の got と gotten）
+98. [get to, Merriam-Webster](https://merriam-webster.com/dictionary/get%20to)（「〜し始める」の意味で、後ろは -ing の形）
+99. [Does this usage get you to thinking?, Grammarphobia](https://grammarphobia.com/blog/2010/06/does-this-usage-get-you-to-thinking.html)（get to thinking は、話し言葉でよく使う、くだけた言い方）
+100. [-ing forms after prepositions, DocuGrammar](https://learnercraft.github.io/docugrammar/english-grammar/peu/peu_entries/grammar/infinitives-ing-forms-and-past-participles-after-nouns-verbs-etc/ing-forms-after-prepositions-without-breaking-eggs)（不定詞の to と前置詞の to の違いと、look forward to の後ろの形）
 
 語順の規則は、[Where adverbials go in a sentence](https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/where-adverbials-go-sentence)、[How often](https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/how-often)、[Word order in phrasal verbs](https://learnenglish.britishcouncil.org/grammar/c1-grammar/word-order-phrasal-verbs) で確かめました。also の位置は [Adverbs for Focus](https://www.grammar-quizzes.com/adv_focus.html) で確かめました。
 

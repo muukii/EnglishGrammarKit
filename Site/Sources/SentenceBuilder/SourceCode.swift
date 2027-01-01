@@ -56,6 +56,9 @@ struct SourceCode {
     case .question: whatSheBought
     case .whether: lines("He {\n  Come()\n}\n.question()\n.modal(.can)", .frame)
     case .personQuestion: him + whatSheBought
+    case .personAction: him + lines("Carry {\n  The {\n    Box()\n  }\n}", .frame)
+    case .toInfinitive: lines("ToInfinitive {\n  Talk()\n}", .frame)
+    case .toGerund: lines("To {\n  Gerund {\n    Talk()\n  }\n}", .frame)
     case .action: lines("Treat {\n  You()\n}\n.to {\n  A {\n    Coffee().serving()\n  }\n}", .frame)
     }
   }

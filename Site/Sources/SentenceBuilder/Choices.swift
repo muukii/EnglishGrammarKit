@@ -77,11 +77,11 @@ struct Choice<Value: Sendable>: AnyChoice {
 
 /// 動詞の `{ }` の中に書くものの並び。
 enum Frame: String, Sendable {
-  case nothing, noun, adjective, to, `for`, at, personNoun, personAdjective, nounPlace, nounPerson, action, question, whether, personQuestion
+  case nothing, noun, adjective, to, `for`, at, personNoun, personAdjective, nounPlace, nounPerson, action, personAction, toInfinitive, toGerund, question, whether, personQuestion
 
   var hasNoun: Bool {
     switch self {
-    case .nothing, .adjective, .personAdjective, .action, .question, .whether, .personQuestion: false
+    case .nothing, .adjective, .personAdjective, .action, .personAction, .toInfinitive, .toGerund, .question, .whether, .personQuestion: false
     default: true
     }
   }
@@ -123,7 +123,9 @@ enum Choices {
     Choice("Like", "好む", Like), Choice("Buy", "買う", Buy), Choice("PickUp", "拾う", PickUp),
     Choice("Eat", "食べる", Eat), Choice("Leave", "置いていく、去る", Leave), Choice("Discuss", "話し合う", Discuss),
     Choice("Listen", "聞く", Listen), Choice("Wait", "待つ", Wait),
-    Choice("Know", "知っている", Know), Choice("Wonder", "〜だろうかと思う", Wonder), Choice("Ask", "尋ねる", Ask),
+    Choice("Know", "知っている", Know), Choice("Want", "〜したい、ほしい", Want), Choice("Help", "手伝う", Help), Choice("Get", "得る、着く", Get),
+    Choice("LookForward", "楽しみにする（to が要る）", LookForward),
+    Choice("Wonder", "〜だろうかと思う", Wonder), Choice("Ask", "尋ねる", Ask),
     Choice("Give", "与える", Give), Choice("Make", "作る、〜にする", Make), Choice("Put", "置く", Put),
   ]
 
@@ -138,7 +140,10 @@ enum Choices {
     Choice("personAdjective", "SVOC", .personAdjective, label: "{ He() 形容詞 }"),
     Choice("nounPlace", "put it on", .nounPlace, label: "{ 名詞 On { … } }"),
     Choice("nounPerson", "give it to", .nounPerson, label: "{ 名詞 To { … } }"),
-    Choice("action", "SVC 補語が原形", .action, label: "{ Treat { … } }"),
+    Choice("action", "原形: be treat, help treat", .action, label: "{ Treat { … } }"),
+    Choice("personAction", "人 + 原形: help him carry", .personAction, label: "{ He() Carry { … } }"),
+    Choice("toInfinitive", "to 不定詞: get to talk", .toInfinitive, label: "{ ToInfinitive { … } }"),
+    Choice("toGerund", "前置詞 to + 動名詞: get to talking", .toGerund, label: "{ To { Gerund { … } } }"),
     Choice("question", "間接疑問文 what", .question, label: "{ What { … } }"),
     Choice("whether", "間接疑問文 whether", .whether, label: "{ ….question() }"),
     Choice("personQuestion", "相手 + 間接疑問文", .personQuestion, label: "{ He() What { … } }"),

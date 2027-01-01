@@ -103,7 +103,9 @@ public enum _No: Sendable {}
 /// 出典: [Verbs followed by '-ing' or infinitive, British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/a1-a2/verbs-followed-ing-or-infinitive)
 public protocol TakesGerund: TransitiveVerb {}
 
-/// to 不定詞を目的語に取れる動詞: want, help, like
+/// to 不定詞を目的語に取れる動詞: want, help, like, get
+///
+/// get to do は「〜する機会がある」という意味です。後ろが動名詞の get to doing とは、to の種類が違います（<doc:Verbals>）。
 ///
 /// - 正: `She wants to buy a gift.`
 /// - 誤: `She wants buying a gift.`
@@ -112,8 +114,24 @@ public protocol TakesGerund: TransitiveVerb {}
 ///
 /// 用語: このパッケージの名前です。後ろに動名詞と to 不定詞のどちらを取るか、という規則を名前にしました。
 ///
-/// 出典: [Verbs followed by '-ing' or infinitive, British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/a1-a2/verbs-followed-ing-or-infinitive)
+/// 出典: [Verbs followed by '-ing' or infinitive, British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/a1-a2/verbs-followed-ing-or-infinitive)、[get, Oxford Learner's Dictionaries](https://www.oxfordlearnersdictionaries.com/definition/english/get)
 public protocol TakesToInfinitive: TransitiveVerb {}
+
+/// 動詞の原形を、すぐ後ろに続けられる動詞: help
+///
+/// to 不定詞から to が落ちた形です。to があっても、意味はほぼ同じです。このように使える動詞は、help のほかにほとんどありません。
+///
+/// 目的語のあとに原形を続ける形（help him carry it）は、``TakesBareInfinitive`` です。help は両方に準拠します。
+///
+/// - 正: `She helped carry the box.` / `She helped to carry the box.`
+/// - 誤: `She wanted carry the box.` → want の後ろは to 不定詞
+///
+/// 辞書のラベル: `[+ infinitive without to]`。出典は未確認です（<doc:DictionaryLabels>）。
+///
+/// 用語: このパッケージの名前です。原形不定詞（bare infinitive）が、to 不定詞と同じ目的語の場所に来ることを表します。
+///
+/// 出典: [McEnery & Xiao (2005)](https://www.lancaster.ac.uk/fass/projects/corpus/ZJU/xpapers/Xiao_help.pdf)
+public protocol TakesBareInfinitiveObject: TakesToInfinitive {}
 
 /// 疑問文を、文の中に入れて続けられる動詞: know, wonder, ask
 ///
@@ -167,9 +185,9 @@ public protocol ComplexTransitiveVerb: TransitiveVerb where _TakesNounComplement
 
 /// 目的語のあとに、動詞の原形を続けられる動詞（第5文型 SVOC の一種）。
 ///
-/// 目的語が、後ろの動詞の意味上の主語になります。him = go の人です。to は付きません。
+/// 目的語が、後ろの動詞の意味上の主語になります。him = go の人です。to は付きません。help だけは、to を付けた help him to go も正しい英語ですが、まだ書けません。
 ///
-/// - 正: `She saw him go.` / `She made him go.`
+/// - 正: `She saw him go.` / `She made him go.` / `She helped him go.`
 /// - 誤: `She saw him to go.` / `She used him go.`
 ///
 /// 辞書のラベル: `[+ obj + infinitive without to]`。出典は未確認です（<doc:DictionaryLabels>）。
@@ -284,7 +302,9 @@ public protocol TakesAbout: Verb {}
 /// 出典: [English phrasal verbs, Wikipedia](https://en.wikipedia.org/wiki/English_phrasal_verbs)
 public protocol PrepositionalVerb: Verb {}
 
-/// to で相手を表す動詞: listen to, write to
+/// to で相手を表す動詞: listen to, write to, get to, look forward to
+///
+/// この to は前置詞なので、後ろに動詞を続けるときは動名詞にします: look forward to seeing
 ///
 /// 用語: このパッケージの名前です。前置詞付き動詞（prepositional verb）を、前置詞で分けたものです。
 ///

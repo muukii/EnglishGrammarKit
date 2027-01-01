@@ -267,8 +267,15 @@ extension _SingularDeterminer {
 /// 用語: bare infinitive（原形不定詞）。文法の用語です。
 ///
 /// 出典: [Infinitive, Wikipedia](https://en.wikipedia.org/wiki/Infinitive)、[村岡宗一郎「英語における使役動詞と知覚動詞の補文における不定詞の選択制限に関する通時的・共時的研究」（要旨）](https://nihon-u.repo.nii.ac.jp/record/2002100/files/Muraoka-Soichiro-1.pdf)
-public struct BareInfinitive<Content: VerbPhrase>: VerbalPhrase, Complement {
+public struct BareInfinitive<Content: VerbPhrase>: VerbalPhrase, Complement, _Argument {
   let content: Content
+
+  public func _resolveArgument(
+    _ grammaticalCase: _GrammaticalCase, in environment: _GrammarEnvironment
+  ) -> _ResolvedNounPhrase {
+    _ResolvedNounPhrase(
+      head: .bareInfinitive(content._resolve(in: environment.innerClause())), agreement: .thirdSingular)
+  }
 
   public func _resolveComplement(in environment: _GrammarEnvironment) -> _ResolvedComplement {
     .bareInfinitive(content._resolve(in: environment.innerClause()))

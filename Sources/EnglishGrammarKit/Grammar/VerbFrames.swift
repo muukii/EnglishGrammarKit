@@ -35,6 +35,7 @@
 /// | 第4文型 SVOO | ``SVOO`` | ``DitransitiveVerb`` | 間接目的語、直接目的語 |
 /// | 第4文型を第3文型に | ``SVOA`` | ``GiveTypeVerb`` | 目的語、`To { … }` |
 /// | 第5文型 SVOC | ``SVOC`` | ``ComplexTransitiveVerb`` | 目的語、補語 |
+/// | 第3文型で O が原形 | ``SVO`` | ``TakesBareInfinitiveObject`` | 動詞句 |
 /// | 第5文型で C が原形 | ``SVOC`` | ``TakesBareInfinitive`` | 目的語、動詞句 |
 /// | 形式主語 | ``FormalSVC`` | ``TakesFormalSubject`` | 補語、`ToInfinitive { … }` |
 /// | 前置詞で相手を取る | ``SVA`` | ``PrepositionalVerb`` | `To { … }` / `For { … }` / `At { … }` |

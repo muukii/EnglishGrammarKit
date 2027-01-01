@@ -85,7 +85,7 @@ public protocol PrepositionObject: Nominal {}
 
 // MARK: - 文型の場所
 
-/// Anything that can stand where a subject or an object goes: a ``Nominal``, or something unspoken.
+/// Anything that can stand where a subject or an object goes: a ``Nominal``, something unspoken, or the ``BareInfinitive`` after "help".
 public protocol _Argument: Sendable {
   func _resolveArgument(_ grammaticalCase: _GrammaticalCase, in environment: _GrammarEnvironment)
     -> _ResolvedNounPhrase

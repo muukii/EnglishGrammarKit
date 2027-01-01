@@ -164,7 +164,7 @@ She {
 | 動詞 | protocol | 例 |
 |---|---|---|
 | enjoy, discuss | ``TakesGerund`` | She enjoys buying gifts. |
-| want, help | ``TakesToInfinitive`` | She wants to buy a gift. |
+| want, help, get | ``TakesToInfinitive`` | She wants to buy a gift. |
 | like | 両方 | She likes buying gifts. / She likes to buy gifts. |
 
 ```swift
@@ -208,7 +208,7 @@ She {
 
 ### 原形不定詞
 
-see や watch、make の補語になります。to は付きません。
+see や watch、make、help の補語になります。to は付きません。
 
 ```swift
 She {
@@ -237,8 +237,176 @@ She {
     .perfect()
   }
 }
-// error: 知覚動詞や使役動詞の補語は、完了形にしません
+// error: 動詞の後ろに続ける原形は、完了形にしません
 ```
+
+### help と原形
+
+help の後ろでは、to を付けても付けなくてもかまいません。このように使える動詞は、ほかにほとんどありません。
+
+```swift
+She {
+  Help {
+    Carry {
+      The {
+        Box()
+      }
+    }
+  }
+}
+.tense(.past)
+// → She helped carry the box.
+
+She {
+  Help {
+    ToInfinitive {
+      Carry {
+        The {
+          Box()
+        }
+      }
+    }
+  }
+}
+.tense(.past)
+// → She helped to carry the box.
+```
+
+手伝う相手を書くと、watch him carry it と同じ第5文型の形になります。運ぶのは him です。
+
+```swift
+She {
+  Help {
+    He()
+    Carry {
+      The {
+        Box()
+      }
+    }
+  }
+}
+.tense(.past)
+// → She helped him carry the box.
+```
+
+2つの形は、別のprotocolです。help は両方に準拠します。
+
+| 形 | protocol | 動詞 |
+|---|---|---|
+| help carry it | ``TakesBareInfinitiveObject`` | help |
+| help him carry it | ``TakesBareInfinitive`` | help, see, watch, make |
+
+want や like の後ろに、原形は続けられません。
+
+```swift
+She {
+  Want {
+    Go()
+  }
+}
+// error: この動詞のすぐ後ろに、動詞の原形は続けられません
+```
+
+### 2つの to
+
+to には、不定詞の to と、前置詞の to があります。後ろに来る形で見分けます。
+
+| | 不定詞の to | 前置詞の to |
+|---|---|---|
+| 型 | ``ToInfinitive`` | ``To`` |
+| 後ろに来るもの | 動詞の原形 | 名詞、動名詞 |
+| 例 | want to talk | listen to music |
+
+get は両方を取るので、後ろの形で意味が変わります。
+
+```swift
+We {
+  Get {
+    ToInfinitive {
+      Talk()
+    }
+  }
+}
+.tense(.past)
+// → We got to talk.
+
+We {
+  Get {
+    To {
+      Gerund {
+        Talk()
+      }
+    }
+  }
+}
+.tense(.past)
+// → We got to talking.
+```
+
+- **get to talk:** 「話す機会があった」です。くだけた言い方です。
+- **get to talking:** 「話し始めた」です。これもくだけた言い方で、think や talk でよく使います。
+
+前置詞の to は、get to the city の to と同じです。着く先が、場所の代わりに「話すこと」になっています。
+
+```swift
+We {
+  Get {
+    To {
+      The {
+        City()
+      }
+    }
+  }
+}
+.tense(.past)
+// → We got to the city.
+```
+
+木でも、to の場所が違います。
+
+```
+got  … 文の中心
+├─ We  … got の主語
+└─ talk  … got の目的語
+   └─ to  … talk を to 不定詞にする
+
+got  … 文の中心
+├─ We  … got の主語
+└─ to  … got にかかる前置詞句
+   └─ talking  … to の目的語
+```
+
+look forward to の後ろが -ing になるのも、この to が前置詞だからです。look forward to the movie と言えるので、前置詞だと分かります。
+
+```swift
+She {
+  LookForward {
+    To {
+      Gerund {
+        See {
+          He()
+        }
+      }
+    }
+  }
+}
+// → She looks forward to seeing him.
+```
+
+```swift
+She {
+  LookForward {
+    ToInfinitive {
+      See {
+        He()
+      }
+    }
+  }
+}
+// error: look forward to の to は前置詞です
+```
+
+get to do の to 不定詞は、want to do と同じく、目的語の場所に入れています。自動詞の使い方に分ける辞書もあります。
 
 ### be の後ろの原形
 
@@ -381,6 +549,7 @@ FormalIt {
 
 - ``TakesGerund``
 - ``TakesToInfinitive``
+- ``TakesBareInfinitiveObject``
 
 ### 名詞にかかる to 不定詞
 

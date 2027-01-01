@@ -1,4 +1,4 @@
-// 動詞の一覧。39個あります。
+// 動詞の一覧。42個あります。
 //
 // 1行目が、その動詞について知っておくことのすべてです。
 //
@@ -42,6 +42,9 @@ public let Reply = ReplyVerb()
 public struct WaitVerb: IntransitiveVerb, TakesObjectWithFor { public static let forms = VerbForms("wait") }
 public let Wait = WaitVerb()
 
+public struct LookForwardVerb: TakesObjectWithTo { public static let forms = VerbForms("look", particle: "forward") }
+public let LookForward = LookForwardVerb()
+
 // MARK: - 連結動詞
 
 public struct BeVerb: NominalLinkingVerb, TakesFormalSubject { public static let forms = VerbForms.be }
@@ -70,8 +73,15 @@ public let Enjoy = EnjoyVerb()
 public struct WantVerb: TakesToInfinitive { public static let forms = VerbForms("want") }
 public let Want = WantVerb()
 
-public struct HelpVerb: IntransitiveVerb, TakesToInfinitive { public static let forms = VerbForms("help") }
+public struct HelpVerb: IntransitiveVerb, TakesBareInfinitiveObject, TakesBareInfinitive { public static let forms = VerbForms("help") }
 public let Help = HelpVerb()
+
+/// 過去分詞の gotten は、北アメリカの形です。イギリスでは got です。
+public struct GetVerb: TakesToInfinitive, TakesObjectWithTo { public static let forms = VerbForms("get", past: "got", pastParticiple: "gotten", ing: "getting") }
+public let Get = GetVerb()
+
+public struct CarryVerb: TransitiveVerb { public static let forms = VerbForms("carry") }
+public let Carry = CarryVerb()
 
 public struct UseVerb: TransitiveVerb { public static let forms = VerbForms("use") }
 public let Use = UseVerb()

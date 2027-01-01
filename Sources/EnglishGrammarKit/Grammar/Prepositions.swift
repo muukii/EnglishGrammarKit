@@ -130,6 +130,9 @@ public struct PrepositionalPhrase<P: Preposition, Object: _Argument>: Phrase, Ad
   /// }
   /// ```
   public init<A: Antecedent>(_ gap: () -> Object) where Object == Gap<A> { object = gap() }
+  @available(*, unavailable, message: "前置詞の後ろに動詞を続けるときは、動名詞にします。To { Gerund { … } } のように書きます: get to talking")
+  public init<C: VerbPhrase>(_ phrase: () -> C) where Object == Gerund<C> { fatalError() }
+
   init(filledWith object: Object) { self.object = object }
 
   public func _resolveRequired(in environment: _GrammarEnvironment) -> _ResolvedRequiredPhrase {

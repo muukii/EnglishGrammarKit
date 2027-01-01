@@ -103,6 +103,8 @@
 - ``Reply``
 - ``WaitVerb``
 - ``Wait``
+- ``LookForwardVerb``
+- ``LookForward``
 
 ### 動詞: 連結動詞
 
@@ -127,6 +129,10 @@
 - ``Want``
 - ``HelpVerb``
 - ``Help``
+- ``GetVerb``
+- ``Get``
+- ``CarryVerb``
+- ``Carry``
 - ``UseVerb``
 - ``Use``
 - ``WatchVerb``
