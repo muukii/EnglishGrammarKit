@@ -46,7 +46,7 @@
 | give him it ではなく give it to him | ``DirectObjectForm`` | `ClausePattern/PronounAsDirectObject` | 10 |
 | 目的語の補語を取れる動詞は決まっている（SVOC） | ``ComplexTransitiveVerb`` | `ClausePattern/ObjectComplement` | 11 |
 | 目的語の補語が人なら、目的語と数をそろえる | ``ComplexTransitiveVerb`` | `ClausePattern/ObjectComplementNumber` | |
-| 目的語のあとに原形を続けられるのは、知覚動詞と使役動詞だけ | ``TakesBareInfinitive``, ``PerceptionVerb``, ``CausativeVerb`` | `ClausePattern/BareInfinitive` | 18, 19 |
+| 目的語のあとに原形を続けられるのは、知覚動詞と使役動詞、help だけ | ``TakesBareInfinitive``, ``PerceptionVerb``, ``CausativeVerb`` | `ClausePattern/BareInfinitive`, `Verbal/BareInfinitiveAfterWantHim` | 18, 19, 96 |
 | put には場所も要る | ``PlacementVerb`` | `ClausePattern/MissingPlace` | 11 |
 | 人が人であると言うとき、主語と補語の数をそろえる | ``NominalLinkingVerb`` | `ClausePattern/SingularComplementForPlural`, `ClausePattern/PluralComplementForSingular` | |
 
@@ -114,11 +114,13 @@
 | 主語がなければ、文にならない | ``VerbPhrase``, ``Sentence`` | `Verbal/GerundAlone` | |
 | 動詞句のままでは、主語や目的語になれない | ``VerbPhrase``, ``Nominal`` | `Verbal/VerbPhraseAsSubject` | |
 | to 不定詞や原形不定詞に、時制は付かない | ``Nonfinite`` | `Verbal/TenseInInfinitive`, `Verbal/TenseInBareInfinitive` | 18, 19 |
-| 知覚動詞や使役動詞の補語は、完了形にしない | ``TakesBareInfinitive``, ``SimpleAspect`` | `Verbal/PerfectBareInfinitive` | |
+| 動詞のすぐ後ろに原形を続けられるのは、help だけ | ``TakesBareInfinitiveObject`` | `Verbal/BareInfinitiveAfterWant`, `Verbal/BareInfinitiveAfterLike`, `Verbal/BareInfinitiveAfterGet` | 96 |
+| 動詞の後ろに続ける原形は、完了形にしない | ``TakesBareInfinitive``, ``TakesBareInfinitiveObject``, ``SimpleAspect`` | `Verbal/PerfectBareInfinitive`, `Verbal/PerfectAfterHelp` | |
 | be の補語に動詞の原形を置けるのは、主語の中で do の目的語が空いているときだけ | ``SubjectWithDo``, ``NeedsSubjectWithDo`` | `Verbal/BareInfinitiveWithoutDo`, `Verbal/BareInfinitiveAfterAllHeLikes`, `Verbal/BareInfinitiveWhenDoHasObject`, `Verbal/BareInfinitiveAfterGap`, `Verbal/BareInfinitiveInInfinitive`, `Verbal/BareInfinitiveAfterLook`, `Verbal/TenseInActionComplement` | 34 |
 | 準動詞にする動詞に、主語は書かない | ``VerbPhrase``, ``Subjectless`` | `Verbal/SubjectInGerund` | |
 | 動名詞は、主語や目的語、前置詞の目的語になれる | ``Gerund``, ``Nominal`` | | 22 |
-| 前置詞の後ろの動詞は、to 不定詞ではなく動名詞にする | ``PrepositionObject`` | `Verbal/InfinitiveAfterPreposition` | |
+| 前置詞の後ろの動詞は、to 不定詞ではなく動名詞にする | ``PrepositionObject`` | `Verbal/InfinitiveAfterPreposition`, `Verbal/VerbPhraseAfterPreposition` | 100 |
+| look forward to の to は前置詞なので、後ろの動詞は動名詞にする | ``TakesObjectWithTo``, ``Gerund`` | `Verbal/InfinitiveAfterLookForward`, `Verbal/GerundAfterLookForward` | 100 |
 | 目的語に動名詞を取るか、to 不定詞を取るかは、動詞で決まる | ``TakesGerund``, ``TakesToInfinitive`` | `Verbal/InfinitiveAfterEnjoy`, `Verbal/InfinitiveAfterDiscuss`, `Verbal/GerundAfterWant`, `Verbal/GerundAsObject` | 26 |
 | 名詞にかかる to 不定詞では、名詞にあたる場所が空く | ``ToInfinitive``, ``IncompleteInfinitive`` | `Verbal/InfinitiveFilledTwice`, `Verbal/SubjectInInfinitive`, `Verbal/ModalInNounInfinitive`, `Verbal/TenseInNounInfinitive` | 23 |
 | 目的語を取る動名詞に、冠詞は付かない | ``Gerund`` | `Verbal/ArticleOnGerund` | |
@@ -196,6 +198,7 @@
 - **意味:** She put the city on the phone. のような文も、文法が合えば通ります。
 - **人どうし以外の数:** They are a team. や The problem is my friends. が正しいので、制限していません。
 - **まったく同じ名詞句の入れ子:** ``Gap`` が見分けるのは名詞句の型です。`The { Phone() }` の節の中に、もう1つ `The { Phone() }` の節を入れると、取り違えを見つけられないことがあります。疑問詞も同じです。`Who { … }` の中に、もう1つ `Who { … }` を入れ、内側で外側の人を使っても、見つけられません。
+- **get to talking の動詞:** think や talk のような動詞でよく使う形です。ほかの動詞を入れても通ります。
 - **気持ちの理由を表す to 不定詞:** I am happy to see you. は、いまは目的の形で書けます。英文は同じですが、木では「何のために」と出ます。
 - **分詞:** a sleeping child や a phone made in Japan は、まだ書けません。
 - **ほかの従属節:** because や when の節（副詞節）、I think that … の節（名詞節）は、まだありません。

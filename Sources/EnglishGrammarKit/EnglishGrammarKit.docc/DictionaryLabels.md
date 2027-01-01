@@ -24,6 +24,7 @@ struct WonderVerb: IntransitiveVerb, TakesQuestion, TakesAbout
 | `[L only + adjective]` | 後ろに形容詞だけが来る連結動詞 | ``LinkingVerb`` だけ | look | 未確認 |
 | `[+ two objects]` | 目的語を2つ取る | ``DitransitiveVerb`` | give | 90 |
 | `[+ obj + noun or adjective]` | 目的語のあとに、名詞か形容詞 | ``ComplexTransitiveVerb`` | make | 未確認 |
+| `[+ infinitive without to]` | 後ろに原形不定詞 | ``TakesBareInfinitiveObject`` | help | 未確認 |
 | `[+ obj + infinitive without to]` | 目的語のあとに、原形不定詞 | ``TakesBareInfinitive`` | watch | 未確認 |
 | `[+ to infinitive]` | 後ろに to 不定詞 | ``TakesToInfinitive`` | want | 未確認 |
 | `[+ -ing]` | 後ろに -ing の形 | ``TakesGerund`` | enjoy | 未確認 |
@@ -38,7 +39,7 @@ struct WonderVerb: IntransitiveVerb, TakesQuestion, TakesAbout
 ### ラベルがあって、まだ書けない形
 
 - `[+ that clause]`: I know that she left.
-- `[+ obj + to infinitive]`: I want her to go.
+- `[+ obj + to infinitive]`: I want her to go. / She helped him to go.
 - `[+ obj + ing verb]`: I saw him running.
 
 ### 辞書とずれる所

@@ -36,6 +36,9 @@ enum Explanation {
   static let bareSingular = member("_BareSingular / public func that<C: VerbHeaded>(_ clause: (Gap<Self>)")
   static let part = member("_PartsBuilder / public static func buildBlock<V: Verb, X>(_ part: X)")
   static let question = member("_PartsBuilder / public static func buildBlock<V: Verb, C: Clause>(_ part: C)")
+  static let bareInfinitive = member("_PartsBuilder / public static func buildBlock<V: Verb, C: VerbPhrase>(_ part: C)")
+  static let toInfinitive = member("_PartsBuilder / public static func buildBlock<V: Verb, C: VerbPhrase>(_ part: ToInfinitive<C>)")
+  static let nounAndVerb = member("_PartsBuilder / public static func buildBlock<V: Verb, O: _Argument, C: VerbPhrase>(_ first: O, _ second: C)")
   static let noParts = member("Verb / public func callAsFunction()")
   static let twoNouns = member("_PartsBuilder / public static func buildBlock<V: Verb, O: _Argument, X: NounPhrase>(_ first: O, _ second: X)")
   static let ambiguousNouns = member(
@@ -46,7 +49,7 @@ enum Explanation {
   static let elliptical = member("VerbHeaded where Saturation: Elliptical / public func render()")
 
   static let all = [
-    bareSingular, part, question, noParts, twoNouns, ambiguousNouns, nounAndAdjective, twoParts, modalAfterTense,
+    bareSingular, part, question, bareInfinitive, toInfinitive, nounAndVerb, noParts, twoNouns, ambiguousNouns, nounAndAdjective, twoParts, modalAfterTense,
     elliptical,
   ]
 

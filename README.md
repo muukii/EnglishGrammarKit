@@ -454,6 +454,55 @@ She {
 
 中は the phone that she bought の節と同じく、1か所が空いています。関係代名詞の節は名詞を説明し、間接疑問文は名詞の働きをします。
 
+## help と get to
+
+help の後ろには、動詞の原形を続けられます。want go のような文は、コンパイルできません。
+
+```swift
+She {
+  Help {
+    He()
+    Carry {
+      The {
+        Box()
+      }
+    }
+  }
+}
+.tense(.past)
+// → She helped him carry the box.
+```
+
+get to の to は2つあり、型も別です。
+
+```swift
+// 不定詞の to: 話す機会があった
+We {
+  Get {
+    ToInfinitive {
+      Talk()
+    }
+  }
+}
+.tense(.past)
+// → We got to talk.
+
+// 前置詞の to: 話し始めた
+We {
+  Get {
+    To {
+      Gerund {
+        Talk()
+      }
+    }
+  }
+}
+.tense(.past)
+// → We got to talking.
+```
+
+look forward to seeing him が -ing になるのも、to が前置詞だからです。
+
 ## 程度と比較
 
 very や as は、形容詞や副詞にかかる程度の語です。as soon as possible も、決まり文句ではなく、部品から組み立てます。
@@ -596,6 +645,7 @@ sentence.node(containing: token)?.role       // .determiner
 - When / Where / Why / How の疑問文、whose、on which の形
 - 「〜するもの」という意味の what（I like what she bought.）
 - 主語や前置詞の後ろの間接疑問文、whether の代わりの if
+- help him to go や want her to go のように、目的語のあとに続ける to 不定詞
 - `picked the phone up` の語順
 - 英文からこのコードを作る、逆方向の変換
 

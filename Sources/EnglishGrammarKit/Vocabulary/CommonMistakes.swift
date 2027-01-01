@@ -32,6 +32,9 @@ extension WaitVerb: TransitiveVerb {}
 @available(*, unavailable, message: "look は自動詞です。「〜を見る」は look at … で、At { … } に書きます")
 extension LookVerb: TransitiveVerb {}
 
+@available(*, unavailable, message: "「〜を楽しみにする」は look forward to … で、To { … } に書きます")
+extension LookForwardVerb: TransitiveVerb {}
+
 @available(*, unavailable, message: "come は自動詞です。来る場所は .to { … } か .place(.home) で書きます")
 extension ComeVerb: TransitiveVerb {}
 
@@ -70,6 +73,12 @@ extension WantVerb: TakesGerund {}
 
 @available(*, unavailable, message: "discuss の後ろの動詞は、to 不定詞ではなく動名詞にします: discuss buying gifts")
 extension DiscussVerb: TakesToInfinitive {}
+
+@available(*, unavailable, message: "look forward の後ろには、前置詞の to が要ります。To { Gerund { … } } と書きます: look forward to seeing her")
+extension LookForwardVerb: TakesGerund {}
+
+@available(*, unavailable, message: "look forward to の to は前置詞です。後ろの動詞は動名詞にして、To { Gerund { … } } と書きます: look forward to seeing her")
+extension LookForwardVerb: TakesToInfinitive {}
 
 @available(*, unavailable, message: "enjoy は他動詞です。何を楽しむのか、目的語が必要です")
 extension EnjoyVerb: IntransitiveVerb {}

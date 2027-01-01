@@ -243,12 +243,24 @@ public enum _PartsBuilder {
   public static func buildBlock<V: TakesToInfinitive, C: VerbPhrase>(_ part: ToInfinitive<C>) -> _Parts<V, SVO<ToInfinitive<C>>, Subjectless>
   { _Parts(SVO(object: part)) }
 
+  // help carry the box
+  public static func buildBlock<V: TakesBareInfinitiveObject, C: VerbPhrase>(_ part: C) -> _Parts<V, SVO<BareInfinitive<C>>, Subjectless>
+  where C.Saturation == Subjectless, C.Aspect == SimpleAspect { _Parts(SVO(object: BareInfinitive(content: part))) }
+
+  @available(*, unavailable, message: "動詞の後ろに続ける原形は、完了形にしません: help carry it, watch him open it")
+  public static func buildBlock<V: TakesBareInfinitiveObject, C: VerbPhrase>(_ part: C) -> _Parts<V, SVO<BareInfinitive<C>>, Subjectless>
+  where C.Saturation == Subjectless, C.Aspect: _IsPerfect { fatalError() }
+
   // listen to music
   public static func buildBlock<V: TakesObjectWithTo, O: PrepositionObject>(_ part: To<O>) -> _Parts<V, SVA<To<O>>, Subjectless>
   { _Parts(SVA(phrase: part)) }
 
   // music to listen to ▢
   public static func buildBlock<V: TakesObjectWithTo, A: Antecedent>(_ part: To<Gap<A>>) -> _Parts<V, SVA<To<Gap<A>>>, SubjectlessMissingObject<A>>
+  { _Parts(SVA(phrase: part)) }
+
+  // get to school
+  public static func buildBlock<P: ActivityPlaceNoun>(_ part: To<P>) -> _Parts<GetVerb, SVA<To<P>>, Subjectless>
   { _Parts(SVA(phrase: part)) }
 
   // wait for him
@@ -325,7 +337,7 @@ public enum _PartsBuilder {
   public static func buildBlock<V: TakesBareInfinitive, A: Antecedent, C: VerbPhrase>(_ first: Gap<A>, _ second: C) -> _Parts<V, SVOC<Gap<A>, BareInfinitive<C>>, SubjectlessMissingObject<A>>
   where C.Saturation == Subjectless, C.Aspect == SimpleAspect { _Parts(SVOC(object: first, complement: BareInfinitive(content: second))) }
 
-  @available(*, unavailable, message: "知覚動詞や使役動詞の補語は、完了形にしません: watch him open it")
+  @available(*, unavailable, message: "動詞の後ろに続ける原形は、完了形にしません: help carry it, watch him open it")
   public static func buildBlock<V: TakesBareInfinitive, O: _Argument, C: VerbPhrase>(_ first: O, _ second: C) -> _Parts<V, SVOC<O, BareInfinitive<C>>, Subjectless>
   where C.Saturation == Subjectless, C.Aspect: _IsPerfect { fatalError() }
 
@@ -384,6 +396,10 @@ public enum _PartsBuilder {
   public static func buildBlock<V: Verb, C: VerbPhrase>(_ part: ToInfinitive<C>) -> _Parts<V, SV, Subjectless> { fatalError() }
 
   @_disfavoredOverload
+  @available(*, unavailable, message: "この動詞のすぐ後ろに、動詞の原形は続けられません。続けられるのは help です。want は ToInfinitive { … }、enjoy は Gerund { … } にします")
+  public static func buildBlock<V: Verb, C: VerbPhrase>(_ part: C) -> _Parts<V, SV, Subjectless> { fatalError() }
+
+  @_disfavoredOverload
   @available(*, unavailable, message: "この動詞の中に、これは置けません。目的語や補語に何を取れるかは、動詞の protocol で決まります")
   public static func buildBlock<V: Verb, X>(_ part: X) -> _Parts<V, SV, Subjectless> { fatalError() }
 
@@ -396,8 +412,12 @@ public enum _PartsBuilder {
   public static func buildBlock<V: Verb, O: _Argument, C: AdjectivePhrase>(_ first: O, _ second: C) -> _Parts<V, SV, Subjectless> { fatalError() }
 
   @_disfavoredOverload
-  @available(*, unavailable, message: "この動詞の目的語のあとに、動詞の原形は続けられません。続けられるのは see や make などです")
+  @available(*, unavailable, message: "この動詞の目的語のあとに、動詞の原形は続けられません。続けられるのは see や make、help などです")
   public static func buildBlock<V: Verb, O: _Argument, C: VerbPhrase>(_ first: O, _ second: C) -> _Parts<V, SV, Subjectless> { fatalError() }
+
+  @_disfavoredOverload
+  @available(*, unavailable, message: "目的語のあとに続けられるのは、動詞の原形です: watch him open it。help him to open it や want her to go の形は、まだ書けません")
+  public static func buildBlock<V: Verb, O: _Argument, C: VerbPhrase>(_ first: O, _ second: ToInfinitive<C>) -> _Parts<V, SV, Subjectless> { fatalError() }
 
   @_disfavoredOverload
   @available(*, unavailable, message: "この動詞は、この2つの組み合わせを取りません。何を取れるかは、動詞の protocol で決まります")
